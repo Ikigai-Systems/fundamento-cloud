@@ -52,9 +52,11 @@ RSpec.configure do |config|
   config.before(:suite) do
     DatabaseCleaner.strategy = :transaction
     DatabaseCleaner.clean_with(:truncation)
-    Oaken.loader.seed "test/core"
+    Oaken.loader.seed "core"
   end
 
+  # The test dataset lives in spec/seeds, apart from the dev seeds in db/seeds
+  Oaken.lookup_paths.replace(["spec/seeds"])
   config.include Oaken.loader.context
 
   config.around(:each) do |example|
