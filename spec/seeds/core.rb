@@ -1,5 +1,5 @@
 # Shared test dataset, seeded once per suite (spec/rails_helper.rb). Keep it minimal: specs that
-# need more load an opt-in case with `seed "test/cases/<name>"`.
+# need more load an opt-in case with `seed "cases/<name>"`.
 
 pawel = users.create :pawel, id: "user_pawel", first_name: "Pawel", last_name: "Wiadomski", email: "pawel@ikigai.systems"
 stefan = users.create :stefan, id: "user_stefan", first_name: "Stefan", last_name: "Piotrowski", email: "stefan@ikigai.systems"
