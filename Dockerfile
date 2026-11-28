@@ -154,6 +154,7 @@ ENV VITE_RUBY_AUTO_BUILD=false
 
 COPY --from=build /rails/spec/e2e ./spec/e2e
 COPY --from=build /rails/spec/fixtures ./spec/fixtures
+COPY --from=build /rails/spec/seeds ./spec/seeds
 
 RUN echo "RAILS_ENV is $RAILS_ENV"
 

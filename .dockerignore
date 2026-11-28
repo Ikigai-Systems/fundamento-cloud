@@ -43,6 +43,7 @@
 /spec/
 !/spec/e2e
 !/spec/fixtures
+!/spec/seeds
 
 # Ignore any seeds
 /db/seeds/
