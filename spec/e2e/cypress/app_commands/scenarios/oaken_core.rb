@@ -1,1 +1,2 @@
-Oaken.loader.seed "test/core"
+Oaken.lookup_paths.replace(["spec/seeds"])
+Oaken.loader.seed "core"

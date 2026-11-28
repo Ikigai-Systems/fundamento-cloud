@@ -108,8 +108,7 @@ COPY --from=build /rails/config.ru /rails/Rakefile /rails/version.txt ./
 COPY --from=build /rails/public ./public
 COPY --from=build /rails/lib ./lib
 COPY --from=build /rails/bin ./bin
-COPY --from=build /rails/db/migrate ./db/migrate
-COPY --from=build /rails/db/schema.rb /rails/db/seeds.rb ./db/
+COPY --from=build /rails/db ./db
 COPY --from=build /rails/config ./config
 COPY --from=build /rails/Gemfile* ./
 COPY --from=build /rails/app ./app
@@ -155,8 +154,7 @@ ENV VITE_RUBY_AUTO_BUILD=false
 
 COPY --from=build /rails/spec/e2e ./spec/e2e
 COPY --from=build /rails/spec/fixtures ./spec/fixtures
-# Oaken seeds for E2E scenarios; the other stages never contain db/seeds
-COPY --from=build /rails/db/seeds ./db/seeds
+COPY --from=build /rails/spec/seeds ./spec/seeds
 
 RUN echo "RAILS_ENV is $RAILS_ENV"
 
