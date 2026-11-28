@@ -14,5 +14,5 @@ labels:
     workflows: [package-fundamento-cloud.yaml, package-fundamento-standalone.yaml]
     dockerignore: true
     # The production and standalone Dockerfile stages copy named folders from the build stage,
-    # never spec/ (only the e2e stage does) or root Markdown, though both are in the context.
-    skippable: ["spec/**/*", "*.md"]
+    # never spec/ or db/seeds/ (only the e2e stage does) or root Markdown, though all are in the context.
+    skippable: ["spec/**/*", "db/seeds/**/*", "*.md"]

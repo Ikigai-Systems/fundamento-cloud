@@ -13,6 +13,8 @@ RSpec.describe CiLabels::Rules do
     ["spec/models/organization_membership_spec.rb"] => [false, true, true],
     ["spec/e2e/cypress/e2e/devices/journeys.cy.js", ".claude/rules/e2e-writing-specs.md"] => [true, false, true],
     ["spec/fixtures/automations.yml"] => [false, false, true],
+    ["db/seeds/test/core.rb"] => [false, false, true],
+    ["db/seeds.rb"] => [false, false, false],
     [".github/workflows/run-tests.yaml"] => [false, true, true],
     [".github/workflows/lint-and-typecheck.yaml"] => [true, true, true],
     [".github/workflows/package-fundamento-cloud.yaml"] => [true, true, false],
