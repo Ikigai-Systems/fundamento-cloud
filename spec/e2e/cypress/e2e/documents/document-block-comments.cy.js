@@ -87,6 +87,15 @@ describe("Comments on a block of a document", function () {
       // A synthetic click leaves the focus in the document, so the typing would land there.
       cy.get(`turbo-frame#new_object_comment_block_${firstBlockId} [data-comment-editor] [role='textbox']`, {timeout: 10000})
         .realClick();
+
+      // The form sits inside the document's own blocks, so BlockNote would take the comment's first
+      // block for a nested one: indent it and draw the guide line that joins it to its parent.
+      cy.get(`turbo-frame#new_object_comment_block_${firstBlockId} [data-comment-editor] .bn-editor > .bn-block-group`).then(($group) => {
+        const win = $group[0].ownerDocument.defaultView;
+        expect(win.getComputedStyle($group[0]).marginLeft, "indent").to.eq("0px");
+        expect(win.getComputedStyle($group.find("> .bn-block-outer")[0], "::before").display, "guide line").to.eq("none");
+      });
+
       cy.realType("About the first one");
       cy.get(`turbo-frame#new_object_comment_block_${firstBlockId}`).contains("input[type=submit]", "Add").click();
 

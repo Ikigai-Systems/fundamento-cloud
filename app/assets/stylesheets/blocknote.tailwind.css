@@ -91,6 +91,20 @@
 }
 
 /*
+ * A comment editor on a block sits inside that document's own block group, so BlockNote takes its
+ * top-level blocks for nested ones: it indents them and draws the guide line that joins a block to
+ * its children. Only the comment's own children (a group inside its group) should get either.
+ * The doubled class raises the specificity above BlockNote's rules, whose styles load after this file.
+ */
+.bn-container[data-comment-editor] .bn-editor > .bn-block-group.bn-block-group {
+    margin-left: 0;
+
+    & > .bn-block-outer:not([data-prev-depth-changed])::before {
+        display: none;
+    }
+}
+
+/*
  * Fix BlockNote checklist checkboxes to use Tailwind forms plugin styling.
  *
  * BlockNote renders a check list item as `<div contenteditable="false"><input type="checkbox"></div><p>`
