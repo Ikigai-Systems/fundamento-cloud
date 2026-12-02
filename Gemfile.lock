@@ -552,10 +552,10 @@ GEM
       rack (>= 2.0.9)
     warning (1.6.0)
     websocket (1.2.11)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.1)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     y-rb (0.7.0)
       rake (~> 13.2)
       rb_sys (~> 0.9.110)
