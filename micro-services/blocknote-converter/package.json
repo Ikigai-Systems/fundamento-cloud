@@ -25,7 +25,7 @@
     "concurrently": "^10.0.7",
     "esbuild": "^0.28.2",
     "esbuild-register": "^3.6.0",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "globals": "^17.14.0",
     "happy-dom": "^21.0.4",
     "jsdom": "^31.0.1",
