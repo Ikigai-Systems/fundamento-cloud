@@ -90,7 +90,7 @@ jobs:
       # migrations first. Master only.
       - name: Configure AWS credentials
         if: github.event.workflow_run.head_branch == 'master'
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6.3.1
         with:
           role-to-assume: arn:aws:iam::471112519766:role/prod-github-actions-ecs-deploy-role
           aws-region: us-east-1
