@@ -127,6 +127,8 @@ describe("Space sidebar tabs", function () {
     // documents(:two) has a version fixture, so it renders in show mode with a star button —
     // a draft would redirect to /edit, which has none.
     cy.visit("/d/two");
+    // The starred row arrives over the cable: subscribe before the first click.
+    cy.waitForStreams();
     cy.openSidebar().find("#starred").click();
     cy.contains("No starred items").should("be.visible");
 
@@ -154,6 +156,7 @@ describe("Space sidebar tabs", function () {
     `);
 
     cy.visit("/t/startable");
+    cy.waitForStreams();
     cy.openSidebar().find("#starred").click();
     cy.contains("No starred items").should("be.visible");
 
