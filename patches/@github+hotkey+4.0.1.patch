@@ -1,8 +1,8 @@
 diff --git a/node_modules/@github/hotkey/dist/index.js b/node_modules/@github/hotkey/dist/index.js
-index 26330ca..00eb4a2 100644
+index aee0a91..c9178b9 100644
 --- a/node_modules/@github/hotkey/dist/index.js
 +++ b/node_modules/@github/hotkey/dist/index.js
-@@ -311,6 +311,7 @@ function isFormField(element) {
+@@ -290,6 +290,7 @@ function isFormField(element) {
      const name = element.nodeName.toLowerCase();
      const type = (element.getAttribute('type') || '').toLowerCase();
      return (name === 'select' ||
