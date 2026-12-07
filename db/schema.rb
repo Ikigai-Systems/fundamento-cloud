@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_171941) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gin"
   enable_extension "pg_catalog.plpgsql"
@@ -385,6 +385,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100100) do
     t.datetime "revoked_at"
     t.string "scopes", default: "", null: false
     t.string "token", null: false
+    t.string "code_challenge"
+    t.string "code_challenge_method"
     t.index ["application_id"], name: "index_oauth_access_grants_on_application_id"
     t.index ["organization_membership_id"], name: "index_oauth_access_grants_on_organization_membership_id"
     t.index ["token"], name: "index_oauth_access_grants_on_token", unique: true
