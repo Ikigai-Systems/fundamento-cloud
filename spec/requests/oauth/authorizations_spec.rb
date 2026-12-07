@@ -126,6 +126,39 @@ RSpec.describe "OAuth authorization", type: :request do
     end
   end
 
+  # Clients that register themselves are public: no secret, so PKCE is all that protects the code.
+  describe "a self-registered client" do
+    before do
+      sign_in users(:maria)
+      post "/oauth/register", params: { redirect_uris: [application.redirect_uri] }, as: :json
+      authorize_params[:client_id] = response.parsed_body.fetch("client_id")
+      get oauth_authorization_path(authorize_params)
+      post oauth_authorization_path, params: authorize_params
+    end
+
+    def exchange(verifier)
+      post oauth_token_path, params: {
+        grant_type: "authorization_code",
+        code: Rack::Utils.parse_query(URI(response.location).query).fetch("code"),
+        redirect_uri: application.redirect_uri,
+        client_id: authorize_params[:client_id],
+        code_verifier: verifier,
+      }
+    end
+
+    it "exchanges the code for a token" do
+      exchange(code_verifier)
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "refuses a code presented with the wrong verifier" do
+      exchange(SecureRandom.urlsafe_base64(48))
+
+      expect(response.parsed_body).to include("error" => "invalid_grant")
+    end
+  end
+
   describe "using a token" do
     it "accepts a token whose membership belongs to its owner" do
       call_mcp("is-access-token")
