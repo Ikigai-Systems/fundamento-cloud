@@ -66,8 +66,8 @@ or above that baseline, push and read CI instead of contorting the spec.
   `clean.rb` retries the truncation up to 3 times on `ActiveRecord::Deadlocked`, so one reaching a
   `before each` means every attempt deadlocked: look for a writer that stays busy, not a one-off.
 - `documents/document-editing-sessions.cy.js` is **not** flaky: treat a failure there as broken
-  real-time collaboration (it caught the BlockNote 0.52 sync regression). One failure is still
-  unexplained, below: if it recurs, investigate it rather than re-running.
+  real-time collaboration (it caught the BlockNote 0.52 sync regression). One of its failures is
+  still unexplained, below: if it recurs, investigate it rather than re-running.
 
 ## Unexplained: `Editing session for <email> was not created in time`
 
@@ -87,6 +87,25 @@ logged it, so it is neither confirmed nor ruled out. The spec was not run locall
 
 Next time: keep the run's `docker-compose-app-logs` artifact, then land that log line in the rescue
 or record in the page when the subscription is confirmed.
+
+## Unexplained: `"First paragraph and typed" was not stored in time`
+
+In `documents/document-server-updates.cy.js`, 2026-12-03 and 2026-12-07, both on dependency-bump
+branches, in two different examples ("keeps what the person typed when the API changes another
+paragraph" and "keeps the change when the person types afterwards"). The spec has no retries. If it
+recurs, investigate it rather than re-running.
+
+Known from the 2026-12-07 failure:
+- The editor showed the typed text, but the server had not stored it after 20s.
+- No `could not be saved` error was logged. The client's update was processed only as the socket
+  closed (`Ignoring message processed after the WebSocket was closed`).
+- Not known: whether the update waited in a server-side queue or the browser sent it late.
+
+Tried: 10 local runs, then 10 with Chrome's CPU throttled 20x (not checked that the throttle took
+effect), all passed. It did not recur in 12 full-suite CI runs on `master`.
+
+Next time: log when the browser sends each update (`WebSocket#send`, recorded in the page, see
+`e2e-writing-specs.md`) and compare it with when `DocumentChannel#receive` runs.
 
 To decide flaky vs. regression, run the spec 3–5× on the PR branch **and** on master on the same
 machine. Don't infer flakiness from one CI run, or from sitting next to a genuinely flaky spec.
