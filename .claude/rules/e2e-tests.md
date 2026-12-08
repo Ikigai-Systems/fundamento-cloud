@@ -65,9 +65,28 @@ or above that baseline, push and read CI instead of contorting the spec.
   background job or the previous spec's in-flight request). Match on the message, not the spec.
   `clean.rb` retries the truncation up to 3 times on `ActiveRecord::Deadlocked`, so one reaching a
   `before each` means every attempt deadlocked: look for a writer that stays busy, not a one-off.
-- `documents/document-editing-sessions.cy.js` is **not** flaky. It passes deterministically on
-  master; a failure there means real-time collaboration is broken (it caught the BlockNote 0.52
-  sync regression).
+- `documents/document-editing-sessions.cy.js` is **not** flaky: treat a failure there as broken
+  real-time collaboration (it caught the BlockNote 0.52 sync regression). One failure is still
+  unexplained, below: if it recurs, investigate it rather than re-running.
+
+## Unexplained: `Editing session for <email> was not created in time`
+
+Seen once, 2026-12-07, in `documents/document-editing-sessions.cy.js` on an unchanged `master`:
+both examples failed on all 3 attempts, so the whole run was stuck, not one attempt delayed (the
+spec header's dropped-packet explanation does not fit).
+
+Known from that run:
+- The server logged `DocumentChannel is streaming from document/one` on each attempt, but no
+  `DocumentEditingSession` row appeared.
+- `DocumentChannel#subscribed` sends `RecordInvalid` / `RecordNotFound` from creating that row to
+  Sentry only, so E2E logs don't show them.
+- `Document sync one could not be saved` is noise: passing runs log it too.
+
+Tried: 8 full-suite CI runs with that rescue also logging the exception. All passed and none
+logged it, so it is neither confirmed nor ruled out. The spec was not run locally.
+
+Next time: keep the run's `docker-compose-app-logs` artifact, then land that log line in the rescue
+or record in the page when the subscription is confirmed.
 
 To decide flaky vs. regression, run the spec 3–5× on the PR branch **and** on master on the same
 machine. Don't infer flakiness from one CI run, or from sitting next to a genuinely flaky spec.
