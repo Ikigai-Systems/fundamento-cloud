@@ -16,8 +16,8 @@ The known flaky specs and their signatures are in `.claude/rules/e2e-tests.md`; 
 is the single list. One nuance for a sweep: `documents/document-editing-sessions.cy.js`
 carries `retries: {runMode: 2}` for a CI-runner delay whose signature is
 `Edit by <email> was not recorded server-side in time`. Any other message from it is a
-regression. A bot PR's checks expire once anything merges to master: see
-`.claude/rules/ci-merge-order.md`.
+regression, or the unexplained failure recorded in `e2e-tests.md`: investigate both. A bot PR's
+checks expire once anything merges to master: see `.claude/rules/ci-merge-order.md`.
 
 ## E2E artifacts
 
