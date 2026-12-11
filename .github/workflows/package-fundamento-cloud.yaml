@@ -40,7 +40,7 @@ jobs:
   # Runs that skip the deploy (failed tests, skip-deploy) never reach the group, so they can't
   # take the waiting slot from one that deploys.
   build-and-push-images:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     needs: decide
     if: needs.decide.outputs.skip_deploy != 'true'
     concurrency:
@@ -74,6 +74,7 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
+          platforms: linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
