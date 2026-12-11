@@ -44,7 +44,8 @@ jobs:
 
   run-e2e-tests:
     name: run-e2e-tests (${{ matrix.device }}${{ matrix.shard && format(' {0}/{1}', matrix.shard, matrix.shards) || '' }})
-    runs-on: ubuntu-latest
+    # arm64, like the image we deploy. RSpec (run-tests.yaml) stays on x86, so both are covered.
+    runs-on: ubuntu-24.04-arm
     # A normal desktop shard takes about 7 minutes. Without a limit a hung step runs to
     # GitHub's 6-hour default.
     timeout-minutes: 45
