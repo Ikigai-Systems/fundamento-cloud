@@ -27,7 +27,7 @@ echo -e "${GREEN}Building Docker image for target: ${TARGET}${NC}"
 echo "Using RAILS_ENV: ${RAILS_ENV}"
 
 if [ "$PUSH" = true ]; then
-  echo "Mode: pushing the image to GitHub repository (linux/amd64 → ghcr.io)"
+  echo "Mode: pushing the image to GitHub repository (linux/arm64 → ghcr.io)"
 else
   echo "Mode: building the image for local consumption (native arch → local daemon)"
 fi
@@ -38,16 +38,17 @@ if [ "$PUSH" = true ]; then
   GIT_SHA=$(git rev-parse --short HEAD)
   REGISTRY="ghcr.io/ikigai-systems/fundamento-cloud"
 
+  # Production runs arm64. On an x86 machine this needs QEMU and is slow.
   echo -e "${YELLOW}Setting up buildx for cross-platform build...${NC}"
-  docker buildx inspect fundamento-amd64 > /dev/null 2>&1 \
-    || docker buildx create --name fundamento-amd64 --driver docker-container --bootstrap
+  docker buildx inspect fundamento-arm64 > /dev/null 2>&1 \
+    || docker buildx create --name fundamento-arm64 --driver docker-container --bootstrap
 
-  echo -e "${YELLOW}Building and pushing linux/amd64 image...${NC}"
+  echo -e "${YELLOW}Building and pushing linux/arm64 image...${NC}"
   docker buildx build \
-    --builder fundamento-amd64 \
+    --builder fundamento-arm64 \
     --file Dockerfile \
     --target "${TARGET}" \
-    --platform linux/amd64 \
+    --platform linux/arm64 \
     --build-arg RAILS_ENV="${RAILS_ENV}" \
     --build-arg NODE_MAJOR=24 \
     --tag "${REGISTRY}:${TIMESTAMP}" \
