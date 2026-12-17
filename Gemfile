@@ -39,7 +39,7 @@ gem "tzinfo-data"
 gem "bootsnap", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2 no longer depends on ruby-vips, which Active Storage variants use.
 # Not required at boot, so the app starts on machines without libvips.
 gem "ruby-vips", "~> 2.3", require: false
@@ -111,7 +111,7 @@ gem "recaptcha"
 
 gem "initials"
 
-gem "mcp", "~> 1.12"
+gem "mcp", "~> 1.13"
 gem "doorkeeper"
 gem "audited", "~> 5.8"
 gem "blueprinter", "~> 1.1"
