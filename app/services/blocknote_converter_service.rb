@@ -88,7 +88,22 @@ module BlocknoteConverterService
   # the parent waits on the process blocks forever, which is the other way this could hang --
   # and the reason not to simply wrap Open3.capture3 in Timeout.timeout, which would leave the
   # subprocess running and the pipes full.
+  #
+  # Each run is a span on the surrounding request or job, so Sentry shows how often the
+  # converter runs and how long it takes, per subcommand. The subprocess is otherwise invisible
+  # to tracing. Outside a transaction (a console, a rake task) there is no span to attach to and
+  # the call is untouched.
   def self.run(subcommand, stdin_data, description, *flags, timeout: TIMEOUT)
+    Sentry.with_child_span(op: "converter.run", description: subcommand) do |span|
+      span&.set_data("converter.input_bytes", stdin_data.to_s.bytesize)
+      execute(subcommand, stdin_data, description, *flags, timeout:)
+    end
+  end
+  private_class_method :run
+
+  # Kept apart from run so the span block never exits through a `return`, which would skip
+  # finishing the span.
+  def self.execute(subcommand, stdin_data, description, *flags, timeout:)
     Open3.popen3(build_env, "node", SCRIPT, subcommand, *flags) do |stdin, out, err, process|
       # popen3 takes no binmode: option -- that is a capture3 convenience -- and the payloads
       # here are binary both ways, so the streams are switched over by hand.
@@ -121,7 +136,7 @@ module BlocknoteConverterService
         "Unable to convert #{description}: #{diagnostics.to_s.lines.last(5).join.strip}"
     end
   end
-  private_class_method :run
+  private_class_method :execute
 
   # With an option set, the converter reads a JSON envelope instead of the bare payload.
   def self.markdown_input(markdown, existing_ids)
