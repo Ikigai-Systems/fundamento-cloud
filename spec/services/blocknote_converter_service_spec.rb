@@ -92,6 +92,50 @@ RSpec.describe BlocknoteConverterService do
     end
   end
 
+  # The subprocess is invisible to tracing unless it is a span of its own. Sentry is switched on
+  # for these examples only (it is off in the test environment) and closed again, so the
+  # `expect(Sentry)` examples elsewhere keep an uninitialised client.
+  describe "tracing" do
+    let(:transaction) { Sentry.start_transaction(name: "converter spec", op: "spec") }
+
+    before do
+      Sentry.init do |config|
+        config.dsn = "http://key@localhost/1"
+        config.traces_sample_rate = 1.0
+        config.transport.transport_class = Sentry::DummyTransport
+        config.background_worker_threads = 0
+      end
+    end
+
+    after { Sentry.close }
+
+    def inside_transaction = Sentry.get_current_scope.set_span(transaction)
+
+    def converter_spans = transaction.span_recorder.spans.select { |span| span.op == "converter.run" }
+
+    it "records a span per run, named for the subcommand, with the input size" do
+      inside_transaction
+      described_class.markdown_to_blocks("Hello")
+
+      expect(converter_spans.map(&:description)).to eq(["convert-markdown-to-blocks"])
+      expect(converter_spans.first.data["converter.input_bytes"]).to eq(5)
+      expect(converter_spans.first.timestamp).to be_present
+    end
+
+    it "finishes the span and still raises when the converter fails" do
+      inside_transaction
+      expect { described_class.yjs_to_blocks("not yjs") }.to raise_error(described_class::ConversionError)
+
+      expect(converter_spans.size).to eq(1)
+      expect(converter_spans.first.timestamp).to be_present
+      expect(converter_spans.first.status).to eq("internal_error")
+    end
+
+    it "runs unchanged outside a transaction" do
+      expect(described_class.markdown_to_blocks("Hello")).to be_an(Array)
+    end
+  end
+
   # There was no timeout here, and one document that never came back hung a production
   # migration for over an hour mid-transaction. The converter is replaced with a script that
   # deliberately never exits, so the test is of the timeout rather than of a slow document.

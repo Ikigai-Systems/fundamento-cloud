@@ -46,7 +46,7 @@ module BlocknoteConverterService
     [Base64.strict_decode64(result["update"]), Base64.strict_decode64(result["state"])]
   end
 
-  # The converter writes UTF-8, but run reads it in binary mode for the Yjs payloads.
+  # The converter writes UTF-8, but the runner reads it in binary mode for the Yjs payloads.
   #
   # block_ids writes an Obsidian-style " ^id" marker after the blocks it names, so their ids
   # survive markdown: :all, or a list of ids. Without it the markdown carries no ids.
@@ -81,14 +81,29 @@ module BlocknoteConverterService
     [result["blocks"], Base64.strict_decode64(result["yjs"])]
   end
 
-  # One place that knows how to run the converter, so the timeout cannot be added to some
-  # callers and forgotten for others.
+  # The one entry point that runs the converter, so the timeout and the span cannot be added to
+  # some callers and forgotten for others.
+  #
+  # Each run is a span on the surrounding request or job, so Sentry shows how often the
+  # converter runs and how long it takes, per subcommand. The subprocess is otherwise invisible
+  # to tracing. Outside a transaction (a console, a rake task) there is no span to attach to and
+  # the call is untouched.
+  def self.run(subcommand, stdin_data, description, *flags, timeout: TIMEOUT)
+    Sentry.with_child_span(op: "converter.run", description: subcommand) do |span|
+      span&.set_data("converter.input_bytes", stdin_data.to_s.bytesize)
+      execute(subcommand, stdin_data, description, *flags, timeout:)
+    end
+  end
+  private_class_method :run
+
+  # Kept apart from run so the span block never exits through a `return`, which would skip
+  # finishing the span. This is where the timeout is enforced.
   #
   # stdout and stderr are drained on their own threads. A child that fills a pipe buffer while
   # the parent waits on the process blocks forever, which is the other way this could hang --
   # and the reason not to simply wrap Open3.capture3 in Timeout.timeout, which would leave the
   # subprocess running and the pipes full.
-  def self.run(subcommand, stdin_data, description, *flags, timeout: TIMEOUT)
+  def self.execute(subcommand, stdin_data, description, *flags, timeout:)
     Open3.popen3(build_env, "node", SCRIPT, subcommand, *flags) do |stdin, out, err, process|
       # popen3 takes no binmode: option -- that is a capture3 convenience -- and the payloads
       # here are binary both ways, so the streams are switched over by hand.
@@ -121,7 +136,7 @@ module BlocknoteConverterService
         "Unable to convert #{description}: #{diagnostics.to_s.lines.last(5).join.strip}"
     end
   end
-  private_class_method :run
+  private_class_method :execute
 
   # With an option set, the converter reads a JSON envelope instead of the bare payload.
   def self.markdown_input(markdown, existing_ids)
