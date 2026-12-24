@@ -111,7 +111,7 @@ gem "recaptcha"
 
 gem "initials"
 
-gem "mcp", "~> 1.13"
+gem "mcp", "~> 1.14"
 gem "doorkeeper"
 gem "audited", "~> 5.8"
 gem "blueprinter", "~> 1.1"
