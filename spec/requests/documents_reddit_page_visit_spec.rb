@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Reddit PAGE_VISIT on first space home visit", type: :request do
-  fixtures :versions
-  before { seed "cases/space_memberships" }
+  before { seed "cases/versions", "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

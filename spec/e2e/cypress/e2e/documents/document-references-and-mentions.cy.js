@@ -9,9 +9,10 @@ describe("Document References and Mentions", function () {
 
     // Load fixtures
     cy.appScenario("oaken_core");
+    cy.appScenario("oaken_cases", { cases: ["versions"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["versions", "tables/tables"]
+      fixtures: ["tables/tables"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

@@ -15,11 +15,7 @@ describe("Attachment links in documents", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["public_links"] });
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["versions"]
-    });
+    cy.appScenario("oaken_cases", { cases: ["public_links", "versions"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

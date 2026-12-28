@@ -10,7 +10,8 @@ require "rails_helper"
 RSpec.describe "tenant archive round trip" do
   # Deliberately every table a fixture or the seed fills: the point of this spec is breadth, and a
   # table with no rows proves nothing about its restore path.
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells", "tables/change_events", :object_contents, :versions, :api_tokens, :attachments, :object_references, :document_editing_sessions, :import_sessions, :import_files, :automations, :automation_invocations, :devise_invitations, :oauth_applications, :oauth_access_grants, :oauth_access_tokens, :active_storage_blobs, :active_storage_attachments, :active_storage_variant_records, :object_visitors, :organization_membership_properties
+  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells", "tables/change_events", :api_tokens, :attachments, :import_sessions, :import_files, :automations, :automation_invocations, :devise_invitations, :oauth_applications, :oauth_access_grants, :oauth_access_tokens, :active_storage_blobs, :active_storage_attachments, :active_storage_variant_records, :object_visitors, :organization_membership_properties
+  before { seed "cases/document_content", "cases/versions", "cases/object_references", "cases/document_editing_sessions" }
   before { seed "cases/tags", "cases/object_tags", "cases/object_comments", "cases/object_reactions",
                 "cases/space_memberships", "cases/teams", "cases/team_space_membership", "cases/public_links", "cases/favorites" }
 
@@ -20,7 +21,7 @@ RSpec.describe "tenant archive round trip" do
   # (RestoreOrder::DEFERRED), and a reference to a version, whose id is reassigned.
   before do
     spaces.is_default.update!(home_document: documents.one)
-    document_editing_sessions(:session_pawel_doc_two).update!(version: versions(:two_version_1))
+    document_editing_sessions.session_pawel_doc_two.update!(version: versions.two_version_1)
   end
 
   # Columns whose value cannot survive a round trip by design, and why.

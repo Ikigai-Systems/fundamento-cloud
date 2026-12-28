@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe DocumentEditingSession, type: :model do
-  fixtures :document_editing_sessions
+  before { seed "cases/document_editing_sessions" }
 
   describe "associations" do
-    let(:session) { document_editing_sessions(:session_pawel_doc_one) }
+    let(:session) { document_editing_sessions.session_pawel_doc_one }
 
     it "belongs to a document" do
       expect(session.document).to eq(documents.one)
@@ -20,7 +20,7 @@ RSpec.describe DocumentEditingSession, type: :model do
   end
 
   describe "NPI primary key" do
-    let(:session) { document_editing_sessions(:session_pawel_doc_one) }
+    let(:session) { document_editing_sessions.session_pawel_doc_one }
 
     it "has a string id" do
       expect(session.id).to be_a(String)
@@ -30,15 +30,15 @@ RSpec.describe DocumentEditingSession, type: :model do
   describe ".editors" do
     it "returns only sessions where edited is true" do
       editors = DocumentEditingSession.where(document: documents.one).editors
-      expect(editors).to include(document_editing_sessions(:session_pawel_doc_one))
-      expect(editors).not_to include(document_editing_sessions(:session_stefan_doc_one))
+      expect(editors).to include(document_editing_sessions.session_pawel_doc_one)
+      expect(editors).not_to include(document_editing_sessions.session_stefan_doc_one)
     end
   end
 
   describe ".unlinked" do
     it "returns only sessions with no version" do
       unlinked = DocumentEditingSession.unlinked
-      expect(unlinked).to include(document_editing_sessions(:session_pawel_doc_two))
+      expect(unlinked).to include(document_editing_sessions.session_pawel_doc_two)
     end
   end
 end

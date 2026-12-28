@@ -6,6 +6,7 @@
 register ObjectTag
 register ObjectComment
 register ObjectReaction
+register ObjectReference
 
 section :user_defaults do
   users.defaults password: "password"

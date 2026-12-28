@@ -5,9 +5,10 @@ describe("Table duration column", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
+    cy.appScenario("oaken_cases", { cases: ["versions"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["versions", "tables/tables", "tables/columns", "tables/rows", "tables/cells"],
+      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"],
     });
 
     // The Start + Duration = End table from a project plan. Start is stored as YYYY-MM-DD.

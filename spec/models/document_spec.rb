@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Document, type: :model do
-  fixtures :object_references
+  before { seed "cases/versions", "cases/object_references" }
 
   describe "#contributors" do
-    fixtures :document_editing_sessions
+    before { seed "cases/document_editing_sessions" }
 
     it "returns unique users from editing sessions ordered by name" do
       document = documents.one
@@ -99,7 +99,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "nullifies the target of references pointing at it" do
-      reference = object_references(:doc_mention_to_doc)
+      reference = object_references.doc_mention_to_doc
       expect(reference.target_id).to eq("two")
 
       documents.two.destroy!
@@ -132,8 +132,6 @@ RSpec.describe Document, type: :model do
   end
 
   describe "comments on blocks the document no longer has" do
-    fixtures :versions, :document_blocks
-
     let(:document) { documents.two }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 

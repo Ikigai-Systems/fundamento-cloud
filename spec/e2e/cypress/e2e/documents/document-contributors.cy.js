@@ -15,10 +15,7 @@ describe("Document contributors", function () {
   beforeEach(() => {
     cy.app("clean");
     cy.appScenario("oaken_core");
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["versions"],
-    });
+    cy.appScenario("oaken_cases", { cases: ["versions"] });
     cy.appScenario("document_with_many_contributors", {document_id: "two"});
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
