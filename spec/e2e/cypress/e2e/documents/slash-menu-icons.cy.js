@@ -13,10 +13,6 @@ describe("Slash menu icons", function () {
 
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["versions"] });
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: []
-    });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

@@ -132,7 +132,6 @@ RSpec.describe Document, type: :model do
   end
 
   describe "comments on blocks the document no longer has" do
-
     let(:document) { documents.two }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 

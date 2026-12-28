@@ -7,10 +7,6 @@ describe("Document Tags", function () {
     // Load fixtures
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["tags", "object_tags", "versions"] });
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: []
-    });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

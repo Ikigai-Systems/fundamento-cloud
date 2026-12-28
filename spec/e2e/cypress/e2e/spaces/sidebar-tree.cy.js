@@ -205,7 +205,7 @@ describe("Space sidebar tree", function () {
   });
 
   it("drops the Draft lozenge once the document is saved", function () {
-    // No versions fixture is loaded, so both documents start as drafts.
+    // No versions case is seeded, so both documents start as drafts.
     cy.visit("/d/one");
     cy.url().should("include", "/d/one/edit");
 

@@ -99,7 +99,7 @@ RSpec.describe Documents::VersionsController, type: :request do
     end
 
     it "allows querying editors vs present members on the version" do
-      # Link the pre-existing fixture session to a previous version so it won't be claimed
+      # Link the seeded editing session to a previous version so it won't be claimed
       previous_version = document.versions.create!(content_blocks: [], created_by: pawel)
       document_editing_sessions.session_pawel_doc_two.update!(version: previous_version)
 
