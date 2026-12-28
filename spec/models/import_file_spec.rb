@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ImportFile, type: :model do
-  fixtures :import_sessions
+  before { seed "cases/import_sessions" }
 
-  let(:session) { import_sessions(:is_session_uploading) }
+  let(:session) { import_sessions.is_session_uploading }
 
   describe "validations" do
     it "requires import_session and relative_path" do

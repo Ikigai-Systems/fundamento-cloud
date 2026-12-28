@@ -84,7 +84,7 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
     end
 
     describe "who may trigger it" do
-      fixtures :automations
+      before { seed "cases/automations" }
 
       def token_for(membership)
         ApiToken.create!(organization: membership.organization, organization_membership: membership, title: "Webhook")
@@ -101,7 +101,7 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
 
       it "does not find an automation of another organization" do
         expect {
-          trigger(automations(:hc_webhook_automation).id, organization_memberships.om_is_stefan)
+          trigger(automations.hc_webhook_automation.id, organization_memberships.om_is_stefan)
         }.not_to change(AutomationInvocation, :count)
 
         expect(response).to have_http_status(:not_found)
@@ -110,7 +110,7 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
 
       it "refuses a member who cannot edit the automation's space" do
         expect {
-          trigger(automations(:hc_restricted_automation).id, organization_memberships.om_hc_maria)
+          trigger(automations.hc_restricted_automation.id, organization_memberships.om_hc_maria)
         }.not_to change(AutomationInvocation, :count)
 
         expect(response).to have_http_status(:forbidden)
@@ -119,7 +119,7 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
 
       it "accepts a member who can edit the automation's space" do
         expect {
-          trigger(automations(:hc_webhook_automation).id, organization_memberships.om_hc_maria)
+          trigger(automations.hc_webhook_automation.id, organization_memberships.om_hc_maria)
         }.to change(AutomationInvocation, :count).by(1)
 
         expect(response).to have_http_status(:created)

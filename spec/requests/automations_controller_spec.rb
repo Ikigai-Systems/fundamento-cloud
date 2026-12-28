@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe AutomationsController, type: :request do
-  fixtures :automations
-  before { seed "cases/space_memberships" }
+  before { seed "cases/automations", "cases/space_memberships" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }
@@ -10,7 +9,7 @@ RSpec.describe AutomationsController, type: :request do
   let(:public_space) { spaces.hc_default }
   let(:restricted_space) { spaces.hc_restricted }
   let(:private_space) { spaces.hc_pawels }
-  let(:automation) { automations(:hc_webhook_automation) }
+  let(:automation) { automations.hc_webhook_automation }
 
   describe "GET #index" do
     context "as a manager" do
@@ -211,7 +210,7 @@ RSpec.describe AutomationsController, type: :request do
       end
 
       it "denies access" do
-        restricted_automation = automations(:hc_restricted_automation)
+        restricted_automation = automations.hc_restricted_automation
         get edit_space_automation_path(restricted_space, restricted_automation)
 
         expect(response).to have_http_status(:forbidden)
@@ -276,7 +275,7 @@ RSpec.describe AutomationsController, type: :request do
       end
 
       it "denies access" do
-        restricted_automation = automations(:hc_restricted_automation)
+        restricted_automation = automations.hc_restricted_automation
         patch space_automation_path(restricted_space, restricted_automation), params: {
           automation: {
             title: "Unauthorized Update"
@@ -332,7 +331,7 @@ RSpec.describe AutomationsController, type: :request do
       end
 
       it "denies access" do
-        restricted_automation = automations(:hc_restricted_automation)
+        restricted_automation = automations.hc_restricted_automation
         delete space_automation_path(restricted_space, restricted_automation)
 
         expect(response).to have_http_status(:forbidden)

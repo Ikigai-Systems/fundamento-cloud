@@ -9,9 +9,9 @@ require "rails_helper"
 # test it. Each example runs inside DatabaseCleaner's transaction, so the added column rolls
 # back with everything else; only Rails' column cache needs clearing by hand.
 RSpec.describe "resolving an attachment during the id transition" do
-  fixtures :attachments
+  before { seed "cases/attachments" }
 
-  let(:attachment) { attachments(:one) }
+  let(:attachment) { attachments.one }
 
   describe "while the npi column exists" do
     let(:npi) { "b3d3f6b9-9268-48d5-a12a-9db03b251c88" }
@@ -42,7 +42,7 @@ RSpec.describe "resolving an attachment during the id transition" do
     end
 
     it "resolves several, by either identifier, within the scope, without their file data" do
-      other = attachments(:two)
+      other = attachments.two
       found = Attachment.resolve_many([npi, other.id], scope: attachment.organization.attachments)
 
       expect(found.map(&:id)).to match_array([attachment.id, other.id].select { |id| attachment.organization.attachments.exists?(id: id) })

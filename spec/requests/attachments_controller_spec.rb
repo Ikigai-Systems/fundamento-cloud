@@ -132,7 +132,7 @@ RSpec.describe AttachmentsController, type: :request do
   end
 
   describe "POST /attachments" do
-    let(:file) { fixture_file_upload("spec/fixtures/attachments.yml", "text/plain") }
+    let(:file) { fixture_file_upload("spec/fixtures/test.md", "text/plain") }
 
     it "creates an attachment with Active Storage only" do
       expect {
@@ -150,7 +150,7 @@ RSpec.describe AttachmentsController, type: :request do
       attachment = Attachment.last
       expect(attachment.data).to be_nil  # No database storage
       expect(attachment.file.attached?).to be true  # Active Storage only
-      expect(attachment.filename).to eq("attachments.yml")
+      expect(attachment.filename).to eq("test.md")
       expect(attachment.mime_type).to eq("text/plain")
       expect(attachment.organization).to eq(organization)
       expect(attachment.parent).to eq(document)
