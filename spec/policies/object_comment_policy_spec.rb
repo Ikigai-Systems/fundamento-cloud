@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ObjectCommentPolicy, type: :policy do
-  fixtures :object_comments
+  before { seed "cases/object_comments" }
 
-  let(:comment) { object_comments(:one) }
+  let(:comment) { object_comments.one }
 
   describe "#update?" do
     it "allows the comment author" do

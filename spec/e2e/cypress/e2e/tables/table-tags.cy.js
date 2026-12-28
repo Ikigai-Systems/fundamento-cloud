@@ -6,9 +6,10 @@ describe("Table Tags", function () {
 
     // Load fixtures
     cy.appScenario("oaken_base");
+    cy.appScenario("oaken_cases", { cases: ["tags"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["tags", "object_tags", "tables/tables", "tables/tags"]
+      fixtures: ["tables/tables", "tables/tags"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

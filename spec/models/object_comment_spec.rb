@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ObjectComment, type: :model do
-  fixtures :object_comments
+  before { seed "cases/object_comments" }
 
   let(:document) { documents.one }
   let(:content) { [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}] }
@@ -83,7 +83,7 @@ RSpec.describe ObjectComment, type: :model do
 
     it "tells the comments on a block from the comments on the document" do
       expect(document.comments.on_block("block-1").count).to eq(1)
-      expect(document.comments.unanchored).to contain_exactly(object_comments(:one))
+      expect(document.comments.unanchored).to contain_exactly(object_comments.one)
     end
   end
 
@@ -96,6 +96,10 @@ RSpec.describe ObjectComment, type: :model do
 
       ActionCable.server.pubsub.broadcasts(stream).map { |message| JSON.parse(message)[/target="([^"]+)"/, 1] }
     end
+
+    # Seeding the shared comment broadcast too; start from a clean stream so only the comment
+    # under test is counted.
+    before { ActionCable.server.pubsub.clear_messages(Turbo::StreamsChannel.send(:stream_name_from, [:object_comments, document])) }
 
     it "reloads the document's list for a comment on the document" do
       build_comment.save!

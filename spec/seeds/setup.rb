@@ -1,6 +1,12 @@
 # Oaken setup for the test dataset: defaults and helpers. The dev seeds' own setup (db/seeds/setup.rb)
 # is not loaded in specs or E2E, so a change to the dev seeds can't break them.
 
+# Oaken guesses the class for `object_tags` by trying `Object::Tag` first, and Ruby resolves that to
+# the top-level `Tag`. Register the Object* models by hand so each stash is the model its name says.
+register ObjectTag
+register ObjectComment
+register ObjectReaction
+
 section :user_defaults do
   users.defaults password: "password"
 
