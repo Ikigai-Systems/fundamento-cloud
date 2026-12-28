@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SidebarColorField, type: :component do
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:editable) { true }
 
   def html

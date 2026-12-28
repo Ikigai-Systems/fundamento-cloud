@@ -380,7 +380,7 @@ RSpec.describe ImportDocumentJob, type: :job do
     before { seed "cases/document_content" }
 
     it "reproduces title, tags, icon and color" do
-      source = documents.one
+      source = documents.draft
       source.assign_title_and_icon(title: "Plan: Q4 \"launch\" #1 {{x}}", icon: "🔥")
       source.assign_color("indigo")
       source.save!

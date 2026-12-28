@@ -100,18 +100,18 @@ RSpec.describe DocumentService do
       end
 
       it "stores the new state and sends the change after the commit, for a document with content" do
-        expect(documents.one.content.sync).to be_present
+        expect(documents.draft.content.sync).to be_present
         expect(BlocknoteConverterService).to receive(:blocks_to_yjs_update).and_return(["change", "new state"])
-        expect(DocumentChannel).to receive(:broadcast_update).with(documents.one.id, "change")
+        expect(DocumentChannel).to receive(:broadcast_update).with(documents.draft.id, "change")
 
-        service.update!(document_id: documents.one.id, markdown: "Body")
+        service.update!(document_id: documents.draft.id, markdown: "Body")
 
-        expect(documents.one.reload.content.sync).to eq("new state")
+        expect(documents.draft.reload.content.sync).to eq("new state")
       end
     end
 
     describe "#update! and block ids" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
       let(:blocks) { [{"id" => "keep-1", "type" => "paragraph", "children" => [{"id" => "keep-2"}]}] }
 
       it "passes the ids of the saved version and of the live content when the markdown carries a marker" do
@@ -135,7 +135,7 @@ RSpec.describe DocumentService do
 
     describe "#update!" do
       let(:document) do
-        documents.one.tap do |doc|
+        documents.draft.tap do |doc|
           doc.assign_color("crimson")
           doc.assign_title_and_icon(icon: "🌱")
           doc.save!
@@ -178,7 +178,7 @@ RSpec.describe DocumentService do
   end
 
   describe "frontmatter title" do
-    let(:document) { documents.one }
+    let(:document) { documents.draft }
 
     it "#create! names the document after it when no title is given" do
       created = service.create!(space_id: space.id, title: nil, markdown: with_frontmatter("title: From the file"))
@@ -255,7 +255,7 @@ RSpec.describe DocumentService do
   describe "round trip of an exported frontmatter block" do
     let(:title) { "Plan: Q4 \"launch\" #1 {{x}}" }
     let(:source) do
-      documents.one.tap do |doc|
+      documents.draft.tap do |doc|
         doc.assign_title_and_icon(title: title, icon: "🔥")
         doc.assign_color("indigo")
         doc.save!
@@ -269,7 +269,7 @@ RSpec.describe DocumentService do
     end
 
     it "update! reproduces icon, color and tags" do
-      target = documents.two
+      target = documents.published
 
       service.update!(document_id: target.id, markdown: exported)
 

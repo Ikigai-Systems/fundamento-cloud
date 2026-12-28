@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ObjectContent do
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   it "stores the sync blob for its owner" do
     document.create_content!(sync: "yjs-bytes".b)
@@ -58,7 +58,7 @@ RSpec.describe ObjectContent do
   end
 
   it "orders Document.recently_updated by content edits" do
-    other = documents.two
+    other = documents.published
     document.update_column(:updated_at, 1.week.ago)
     other.update_column(:updated_at, 1.day.ago)
 
@@ -82,11 +82,11 @@ RSpec.describe ObjectContent do
   end
 
   it "keeps content for different owners apart" do
-    documents.one.create_content!(sync: "one".b)
-    documents.two.create_content!(sync: "two".b)
+    documents.draft.create_content!(sync: "one".b)
+    documents.published.create_content!(sync: "two".b)
 
-    expect(documents.one.reload.content.sync).to eq("one".b)
-    expect(documents.two.reload.content.sync).to eq("two".b)
+    expect(documents.draft.reload.content.sync).to eq("one".b)
+    expect(documents.published.reload.content.sync).to eq("two".b)
   end
 
   # The blob is rewritten on essentially every keystroke, so an audit row per write would

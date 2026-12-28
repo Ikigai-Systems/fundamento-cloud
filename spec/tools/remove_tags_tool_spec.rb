@@ -4,7 +4,7 @@ RSpec.describe RemoveTagsTool, type: :model do
   before { seed "cases/document_content", "cases/space_memberships" }
 
   let(:user) { users.pawel }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:organization) { document.organization }
   let(:space) { document.space }
 

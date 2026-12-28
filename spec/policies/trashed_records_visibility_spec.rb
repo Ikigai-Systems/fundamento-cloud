@@ -20,7 +20,7 @@ RSpec.describe "trashed records are not visible through policy scopes" do
   end
 
   it "excludes a trashed document" do
-    document = documents.one
+    document = documents.draft
     expect(scope_for(Document)).to include(document)
 
     document.trash!(by: user)

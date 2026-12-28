@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe ObjectReferenceReconciler do
   let(:organization) { organizations.is }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   def mention_block(id:, entity:, entity_id:, title: "Test")
     {
@@ -31,7 +31,7 @@ RSpec.describe ObjectReferenceReconciler do
   describe ".reconcile" do
     it "creates object_references for new mention nodes" do
       uuid = SecureRandom.uuid
-      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id, title: "Two")]
+      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id, title: "Two")]
 
       expect {
         create_version(document, blocks)
@@ -41,7 +41,7 @@ RSpec.describe ObjectReferenceReconciler do
       expect(om.source_type).to eq("Document")
       expect(om.source_id).to eq(document.id)
       expect(om.target_type).to eq("Document")
-      expect(om.target_id).to eq(documents.two.id)
+      expect(om.target_id).to eq(documents.published.id)
       expect(om.title).to eq("Two")
       expect(om.current).to be true
       expect(om.organization_id).to eq(organization.id)
@@ -78,13 +78,13 @@ RSpec.describe ObjectReferenceReconciler do
         source_node_id: uuid,
         source: document,
         target_type: "Document",
-        target_id: documents.two.id,
+        target_id: documents.published.id,
         title: "Two",
         current: false,
         organization: organization
       )
 
-      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
 
       expect {
         create_version(document, blocks)
@@ -95,7 +95,7 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "sets current: false for mentions removed from latest version" do
       uuid = SecureRandom.uuid
-      blocks_v1 = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      blocks_v1 = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       create_version(document, blocks_v1)
 
       expect(ObjectReference.find_by!(source_node_id: uuid).current).to be true
@@ -155,12 +155,12 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "updates title from target object when target exists" do
       uuid = SecureRandom.uuid
-      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id, title: "Old Title")]
+      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id, title: "Old Title")]
 
       create_version(document, blocks)
 
       om = ObjectReference.find_by!(source_node_id: uuid)
-      expect(om.title).to eq(documents.two.title)
+      expect(om.title).to eq(documents.published.title)
     end
 
     it "preserves title from mention node when target does not exist" do
@@ -173,7 +173,7 @@ RSpec.describe ObjectReferenceReconciler do
     end
 
     it "skips mention nodes with empty id" do
-      blocks = [mention_block(id: "", entity: "document", entity_id: documents.two.id)]
+      blocks = [mention_block(id: "", entity: "document", entity_id: documents.published.id)]
 
       expect {
         create_version(document, blocks)
@@ -191,7 +191,7 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "is idempotent — running twice produces same result" do
       uuid = SecureRandom.uuid
-      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      blocks = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
 
       version = create_version(document, blocks)
       expect {
@@ -202,7 +202,7 @@ RSpec.describe ObjectReferenceReconciler do
     it "sets source_version_id to the version's id" do
       uuid = SecureRandom.uuid
       version = document.versions.create!(
-        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)],
+        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)],
         created_by: users.pawel
       )
 
@@ -214,7 +214,7 @@ RSpec.describe ObjectReferenceReconciler do
       uuid = SecureRandom.uuid
       old_time = 3.days.ago.change(usec: 0)
       version = document.versions.create!(
-        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)],
+        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)],
         created_by: users.pawel,
         created_at: old_time
       )
@@ -227,14 +227,14 @@ RSpec.describe ObjectReferenceReconciler do
       uuid = SecureRandom.uuid
       old_time = 3.days.ago.change(usec: 0)
       v1 = document.versions.create!(
-        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)],
+        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)],
         created_by: users.pawel,
         created_at: old_time
       )
 
       # Newer version still has the same mention
       document.versions.create!(
-        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)],
+        content_blocks: [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)],
         created_by: users.pawel
       )
 
@@ -323,7 +323,7 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "creates object_references from comment content" do
       uuid = SecureRandom.uuid
-      content = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       comment = create_comment(object: document, content: content)
 
       ref = ObjectReference.find_by!(source_node_id: uuid)
@@ -332,13 +332,13 @@ RSpec.describe ObjectReferenceReconciler do
       expect(ref.source_comment_id).to eq(comment.id)
       expect(ref.source_version_id).to be_nil
       expect(ref.target_type).to eq("Document")
-      expect(ref.target_id).to eq(documents.two.id)
+      expect(ref.target_id).to eq(documents.published.id)
       expect(ref.current).to be true
     end
 
     it "sets created_at to comment.created_at" do
       uuid = SecureRandom.uuid
-      content = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       comment = create_comment(object: document, content: content)
 
       ref = ObjectReference.find_by!(source_node_id: uuid)
@@ -347,7 +347,7 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "removes references when mention is removed from comment" do
       uuid = SecureRandom.uuid
-      content = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       comment = create_comment(object: document, content: content)
 
       expect(ObjectReference.find_by(source_node_id: uuid)).to be_present
@@ -359,7 +359,7 @@ RSpec.describe ObjectReferenceReconciler do
 
     it "deletes all references when comment is destroyed" do
       uuid = SecureRandom.uuid
-      content = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       comment = create_comment(object: document, content: content)
 
       expect(ObjectReference.find_by(source_node_id: uuid)).to be_present
@@ -373,12 +373,12 @@ RSpec.describe ObjectReferenceReconciler do
 
       # Create version-sourced reference
       document.versions.create!(
-        content_blocks: [mention_block(id: version_uuid, entity: "document", entity_id: documents.two.id)],
+        content_blocks: [mention_block(id: version_uuid, entity: "document", entity_id: documents.published.id)],
         created_by: users.pawel
       )
 
       # Create then destroy comment
-      content = [mention_block(id: comment_uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: comment_uuid, entity: "document", entity_id: documents.published.id)]
       comment = create_comment(object: document, content: content)
       comment.destroy!
 
@@ -390,7 +390,7 @@ RSpec.describe ObjectReferenceReconciler do
     it "works for comments on Tables" do
       table = Table.create!(name: "Test Table", organization: organization, space: space)
       uuid = SecureRandom.uuid
-      content = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      content = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       comment = ObjectComment.create!(
         object: table,
         organization: organization,
@@ -409,7 +409,7 @@ RSpec.describe ObjectReferenceReconciler do
     before { seed "cases/versions" }
 
     it "triggers reconciliation when a version is created" do
-      doc = documents.one
+      doc = documents.draft
       uuid = SecureRandom.uuid
       blocks = [
         {
@@ -421,7 +421,7 @@ RSpec.describe ObjectReferenceReconciler do
               "props" => {
                 "id" => uuid,
                 "entity" => "document",
-                "entityId" => documents.two.id,
+                "entityId" => documents.published.id,
                 "title" => "Two"
               }
             }
@@ -436,16 +436,16 @@ RSpec.describe ObjectReferenceReconciler do
 
       om = ObjectReference.find_by!(source_node_id: uuid)
       expect(om.source_id).to eq(doc.id)
-      expect(om.target_id).to eq(documents.two.id)
+      expect(om.target_id).to eq(documents.published.id)
       expect(om.current).to be true
     end
 
     it "marks removed mentions as not current on new version" do
-      doc = documents.one
+      doc = documents.draft
       uuid = SecureRandom.uuid
 
       # First version with a mention
-      blocks_v1 = [mention_block(id: uuid, entity: "document", entity_id: documents.two.id)]
+      blocks_v1 = [mention_block(id: uuid, entity: "document", entity_id: documents.published.id)]
       doc.versions.create!(content_blocks: blocks_v1, created_by: users.pawel)
       expect(ObjectReference.find_by!(source_node_id: uuid).current).to be true
 

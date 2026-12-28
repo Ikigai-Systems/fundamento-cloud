@@ -11,8 +11,8 @@ RSpec.describe SidebarConnectionsTab, type: :component do
   let(:organization) { organizations.is }
   let(:user) { users.pawel }
   let(:pundit_user) { PolicyUserContext.new(organization_memberships.om_is_pawel) }
-  let(:source) { documents.one }
-  let(:target) { documents.two }
+  let(:source) { documents.draft }
+  let(:target) { documents.published }
 
   before do
     ObjectReference.create!(

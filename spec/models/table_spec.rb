@@ -22,7 +22,7 @@ RSpec.describe Table, type: :model do
         space: is_space
       )
 
-      source_doc = documents.one
+      source_doc = documents.draft
 
       om = ObjectReference.create!(
         id: SecureRandom.uuid,

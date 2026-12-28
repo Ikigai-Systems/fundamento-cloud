@@ -14,8 +14,8 @@ RSpec.describe ReferencesExtractor do
 
   describe ".all_references" do
     context "extracting references from document versions" do
-      let(:document) { documents.one }
-      let(:referenced_doc) { documents.two }
+      let(:document) { documents.draft }
+      let(:referenced_doc) { documents.published }
       let(:referenced_table) { tables.users }
 
       let(:content_with_mentions) do
@@ -86,7 +86,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "extracting references from advancedTable blocks" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
       let(:referenced_table) { tables.projects }
 
       let(:content_with_advanced_table) do
@@ -121,7 +121,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "extracting references from advancedTable blocks with legacy tableId" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
       let(:referenced_table) { tables.orders }
 
       let(:content_with_legacy_table) do
@@ -155,8 +155,8 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "extracting references from document comments" do
-      let(:document) { documents.one }
-      let(:referenced_doc) { documents.two }
+      let(:document) { documents.draft }
+      let(:referenced_doc) { documents.published }
       let(:org_membership) { organization_memberships.om_is_pawel }
 
       let(:comment_content) do
@@ -199,8 +199,8 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "handling nested blocks" do
-      let(:document) { documents.one }
-      let(:nested_doc) { documents.two }
+      let(:document) { documents.draft }
+      let(:nested_doc) { documents.published }
 
       let(:nested_content) do
         [
@@ -251,8 +251,8 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "de-duplicating references" do
-      let(:document) { documents.one }
-      let(:referenced_doc) { documents.two }
+      let(:document) { documents.draft }
+      let(:referenced_doc) { documents.published }
       let(:org_membership) { organization_memberships.om_is_pawel }
 
       def content_mentioning(doc_id)
@@ -325,7 +325,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "handling multiple documents" do
-      let(:doc1) { documents.one }
+      let(:doc1) { documents.draft }
       let(:doc2) do
         Document.create!(
           organization: organization,
@@ -333,7 +333,7 @@ RSpec.describe ReferencesExtractor do
           title: "Second Document"
         )
       end
-      let(:referenced_doc) { documents.two }
+      let(:referenced_doc) { documents.published }
 
       def content_with_mention
         [
@@ -379,7 +379,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "edge cases" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
 
       it "returns empty array for documents with no versions" do
         references = ReferencesExtractor.all_references([document])
@@ -521,8 +521,8 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "only uses latest version" do
-      let(:document) { documents.one }
-      let(:old_ref) { documents.two }
+      let(:document) { documents.draft }
+      let(:old_ref) { documents.published }
       let(:new_ref) { tables.users }
 
       before do
@@ -584,7 +584,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     context "case sensitivity in entity types" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
 
       it "handles entity=document (lowercase)" do
         Version.create!(
@@ -599,7 +599,7 @@ RSpec.describe ReferencesExtractor do
                   "props" => {
                     "id" => unique_id("mention"),
                     "entity" => "document",
-                    "entityId" => documents.two.id
+                    "entityId" => documents.published.id
                   }
                 }
               ]
@@ -640,7 +640,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     it "uses documents collection for referenced_by (object identity)" do
-      doc = documents.one
+      doc = documents.draft
       docs = [doc]
       Version.create!(
         document: doc,
@@ -654,7 +654,7 @@ RSpec.describe ReferencesExtractor do
                 "props" => {
                   "id" => unique_id("mention"),
                   "entity" => "document",
-                  "entityId" => documents.two.id
+                  "entityId" => documents.published.id
                 }
               }
             ]
@@ -725,7 +725,7 @@ RSpec.describe ReferencesExtractor do
     end
 
     it "does not grow with the number of documents" do
-      target = documents.two
+      target = documents.published
       docs = (1..10).map { |i| document_referencing(target, "Doc #{i}") }
 
       for_one = sql_queries { described_class.all_references(docs.first(1)) }

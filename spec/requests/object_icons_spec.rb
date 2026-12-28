@@ -16,32 +16,32 @@ RSpec.describe "Object icons in JSON payloads", type: :request do
 
   describe "GET /search" do
     it "sends the icon so the command palette can render it" do
-      documents.one.update!(title: "⭐ Roadmap")
+      documents.draft.update!(title: "⭐ Roadmap")
 
       get search_path(format: :json, q: "Roadmap")
 
-      result = JSON.parse(response.body).find { |r| r.dig("object", "id") == documents.one.id }
+      result = JSON.parse(response.body).find { |r| r.dig("object", "id") == documents.draft.id }
       expect(result["object"]).to include("title" => "Roadmap")
       expect(result["object"]["icon"]).to eq({"type" => "emoji", "value" => "⭐"})
     end
 
     it "sends a nil icon for objects without one" do
-      documents.one.update!(title: "Roadmap")
+      documents.draft.update!(title: "Roadmap")
 
       get search_path(format: :json, q: "Roadmap")
 
-      result = JSON.parse(response.body).find { |r| r.dig("object", "id") == documents.one.id }
+      result = JSON.parse(response.body).find { |r| r.dig("object", "id") == documents.draft.id }
       expect(result["object"]).to include("icon" => nil)
     end
   end
 
   describe "GET /d?mention=true" do
     it "sends the icon for the @ menu" do
-      documents.one.update!(title: "⭐ Roadmap")
+      documents.draft.update!(title: "⭐ Roadmap")
 
       get documents_path(format: :json, mention: true)
 
-      result = JSON.parse(response.body).find { |d| d["id"] == documents.one.id }
+      result = JSON.parse(response.body).find { |d| d["id"] == documents.draft.id }
       expect(result).to include("title" => "Roadmap")
       expect(result["icon"]).to eq({"type" => "emoji", "value" => "⭐"})
     end
@@ -63,9 +63,9 @@ RSpec.describe "Object icons in JSON payloads", type: :request do
 
   describe "GET /d/:id" do
     it "sends the icon so a rendered mention can show it" do
-      documents.one.update!(title: "⭐ Roadmap")
+      documents.draft.update!(title: "⭐ Roadmap")
 
-      get document_path(documents.one, format: :json)
+      get document_path(documents.draft, format: :json)
 
       expect(JSON.parse(response.body)["icon"]).to eq({"type" => "emoji", "value" => "⭐"})
     end
@@ -90,7 +90,7 @@ RSpec.describe "Object icons in JSON payloads", type: :request do
     # The client uses the response rather than the string it typed, which is why
     # no JavaScript needs its own emoji matcher.
     it "returns the normalized split and the string the edit field should show" do
-      patch document_path(documents.one, format: :json), params: {document: {title: "⭐ Roadmap"}}
+      patch document_path(documents.draft, format: :json), params: {document: {title: "⭐ Roadmap"}}
 
       json = JSON.parse(response.body)
       expect(json["title"]).to eq("Roadmap")

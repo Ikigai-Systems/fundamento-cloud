@@ -6,7 +6,7 @@ RSpec.describe UpdateDocumentTool, type: :model do
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   let(:server_context) do
     {

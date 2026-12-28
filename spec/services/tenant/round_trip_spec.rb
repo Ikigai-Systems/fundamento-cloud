@@ -19,8 +19,8 @@ RSpec.describe "tenant archive round trip" do
   # Columns no fixture sets, but a restore has to carry: the one a second pass fills in
   # (RestoreOrder::DEFERRED), and a reference to a version, whose id is reassigned.
   before do
-    spaces.is_default.update!(home_document: documents.one)
-    document_editing_sessions.session_pawel_doc_two.update!(version: versions.two_version_1)
+    spaces.is_default.update!(home_document: documents.draft)
+    document_editing_sessions.session_pawel_published.update!(version: versions.published_version_1)
   end
 
   # Columns whose value cannot survive a round trip by design, and why.
@@ -121,7 +121,7 @@ RSpec.describe "tenant archive round trip" do
   end
 
   it "keeps the color of a colored document and table" do
-    documents.one.update!(color: "indigo")
+    documents.draft.update!(color: "indigo")
     tables.projects.update!(color: "lime")
 
     export do |reader|
@@ -129,7 +129,7 @@ RSpec.describe "tenant archive round trip" do
       Tenant::RestoreService.new(organization: organization, reader: reader).call
     end
 
-    expect(Document.find(documents.one.id).color).to eq("indigo")
+    expect(Document.find(documents.draft.id).color).to eq("indigo")
     expect(Table.find(tables.projects.id).color).to eq("lime")
   end
 

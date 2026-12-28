@@ -10,4 +10,4 @@ blocks = [
   { id: block[:id], type: "paragraph", props: { textColor: "default", backgroundColor: "default", textAlignment: "left" }, content: block[:content], children: [] }
 end
 
-versions.create :two_version_1, sequential_id: 1, created_by: users.pawel, document: documents.two, content_blocks: blocks
+versions.create :published_version_1, sequential_id: 1, created_by: users.pawel, document: documents.published, content_blocks: blocks

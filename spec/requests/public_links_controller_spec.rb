@@ -4,7 +4,7 @@ RSpec.describe PublicLinksController, type: :request do
   before { seed "cases/public_links" }
 
   let(:user) { users.pawel }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   before do
     sign_in user
@@ -32,8 +32,8 @@ RSpec.describe PublicLinksController, type: :request do
       it "returns an error when public link already exist" do
         post public_links_path(format: :json), params: {
           public_link: {
-            object_id: documents.two.id,
-            object_type: documents.two.class.to_s,
+            object_id: documents.published.id,
+            object_type: documents.published.class.to_s,
           }
         }
 
@@ -43,7 +43,7 @@ RSpec.describe PublicLinksController, type: :request do
   end
 
   describe "PATCH /public_links/:id" do
-    let(:document) { documents.two }
+    let(:document) { documents.published }
     let(:public_link) { public_links.public_link_to_two }
 
     it "refreshes the non predictable id" do

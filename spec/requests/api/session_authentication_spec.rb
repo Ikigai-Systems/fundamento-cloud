@@ -117,7 +117,7 @@ RSpec.describe "API authentication with a browser session", type: :request do
 
   it "keeps serving the legacy attachment URL to a browser session" do
     sign_in_with_browser_session(pawel)
-    attachment = Attachment.create!(organization: organization, parent: documents.one, filename: "test.txt",
+    attachment = Attachment.create!(organization: organization, parent: documents.draft, filename: "test.txt",
       mime_type: "text/plain", data: "Hello World")
 
     get "/api/v1/attachments/#{attachment.id}"

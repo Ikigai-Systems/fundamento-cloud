@@ -74,7 +74,7 @@ RSpec.describe SearchTool, type: :model do
     it "filters by tags without a query" do
       result = search(tags: ["#status/wip"], object_types: ["Document"])
 
-      expect(result["objects"].map { |object| object["id"] }).to eq([documents.one.id])
+      expect(result["objects"].map { |object| object["id"] }).to eq([documents.draft.id])
     end
 
     it "requires all of the given tags" do

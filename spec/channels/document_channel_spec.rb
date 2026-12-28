@@ -40,7 +40,7 @@ RSpec.describe DocumentChannel, type: :channel do
   describe "#subscribed" do
     context "when the document belongs to a public space" do
       let(:organization_membership) { organization_memberships.om_is_stefan }
-      let(:document) { documents.one } # is_default space, public
+      let(:document) { documents.draft } # is_default space, public
 
       it "confirms the subscription" do
         subscribe(documentId: document.id)
@@ -95,7 +95,7 @@ RSpec.describe DocumentChannel, type: :channel do
     # deleted -- and would overwrite it wholesale if it were ever restored.
     context "when the document is trashed" do
       let(:organization_membership) { organization_memberships.om_is_stefan }
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
 
       before { document.trash!(by: user) }
 
@@ -108,7 +108,7 @@ RSpec.describe DocumentChannel, type: :channel do
 
     context "when the document belongs to a different organization" do
       let(:organization_membership) { organization_memberships.om_hc_stefan }
-      let(:document) { documents.one } # belongs to org "is"
+      let(:document) { documents.draft } # belongs to org "is"
 
       it "rejects the subscription" do
         subscribe(documentId: document.id)
@@ -132,7 +132,7 @@ RSpec.describe DocumentChannel, type: :channel do
     before { seed "cases/document_editing_sessions" }
 
     let(:organization_membership) { organization_memberships.om_is_pawel }
-    let(:document) { documents.one }
+    let(:document) { documents.draft }
 
     context "on subscribe" do
       it "creates a DocumentEditingSession" do
