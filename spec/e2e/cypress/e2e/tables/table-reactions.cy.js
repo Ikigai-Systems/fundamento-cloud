@@ -6,10 +6,8 @@ describe("Table Reactions", function () {
 
     // Load fixtures
     cy.appScenario("oaken_base");
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"]
-    });
+    cy.appScenario("oaken_cases", { cases: ["tables", "table_columns", "table_rows", "table_cells"] });
+
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

@@ -1,7 +1,0 @@
-_fixture:
-  model_class: ObjectVisitor
-
-om_is_stefan_visited_projects:
-  user_id: "user_stefan"
-  object: projects (Table)
-  visited_at: <%= Time.now %>

@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CommentsController, type: :request do
-  fixtures "tables/tables"
-  before { seed "cases/object_comments" }
+  before { seed "cases/tables", "cases/object_comments" }
 
   let(:author) { users.pawel }
   let(:other_user) { users.stefan }
@@ -226,7 +225,7 @@ RSpec.describe CommentsController, type: :request do
       end
 
       it "refuses a block on anything but a document" do
-        table = tables_tables(:projects)
+        table = tables.projects
 
         expect {
           post comments_path(object_gid: table.to_gid_param),

@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe Formula::TableLookup, type: :model do
-  fixtures "tables/tables"
+  before { seed "cases/tables" }
 
   let(:organization) { organizations.is }
   let(:organization_membership) { organization_memberships.om_is_pawel }
   let(:pundit_user) { PolicyUserContext.new(organization_membership) }
   let(:default_space) { spaces.is_default }
   let(:other_space) { spaces.is_stefans }
-  let(:projects_table) { tables_tables(:projects) }
+  let(:projects_table) { tables.projects }
 
   describe "#find!" do
     context "when space is provided" do

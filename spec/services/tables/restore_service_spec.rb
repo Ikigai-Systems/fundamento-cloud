@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::RestoreService, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
   let(:pawel) { users.pawel }
 
   # The state we will come back to, plus a set of changes that touch content, structure
@@ -13,7 +13,7 @@ RSpec.describe Tables::RestoreService, type: :service do
 
   def diverge!
     Current.set(user: pawel, change_source: "ui") do
-      tables_cells(:projects_jira_key).update!(value: "DIVERGED")
+      tables_cells.projects_jira_key.update!(value: "DIVERGED")
       table.add_row
       table.columns.create!(organization: table.organization, previous_column: table.columns_in_order.last, name: "Temp", kind: :string)
       table.reload.rows_in_order.last.destroy

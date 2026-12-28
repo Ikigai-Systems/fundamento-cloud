@@ -5,10 +5,8 @@ describe("Table Sidebar Timestamps", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_base");
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["tables/tables"]
-    });
+    cy.appScenario("oaken_cases", { cases: ["tables"] });
+
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

@@ -111,9 +111,9 @@ RSpec.describe AddTagsTool, type: :model do
     end
 
     context "adding tags to a table" do
-      fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-      let(:table) { tables_tables(:projects) }
+      let(:table) { tables.projects }
 
       it "adds tags to a table" do
         response = AddTagsTool.call(

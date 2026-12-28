@@ -1,11 +1,11 @@
 require 'rails_helper'
 
 RSpec.describe Tables::CellsController, type: :request do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:user) { users.pawel }
-  let(:table) { tables_tables(:projects) }
-  let(:cell) { tables_cells(:projects_jira_description) }
+  let(:table) { tables.projects }
+  let(:cell) { tables_cells.projects_jira_description }
 
   before do
     sign_in user

@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::VersionsController, type: :request do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   before do
     sign_in pawel
@@ -16,7 +16,7 @@ RSpec.describe Tables::VersionsController, type: :request do
 
   describe "GET index" do
     it "lists the versions with what changed in each" do
-      Current.set(user: pawel, change_source: "ui") { tables_cells(:projects_jira_key).update!(value: "CHANGED") }
+      Current.set(user: pawel, change_source: "ui") { tables_cells.projects_jira_key.update!(value: "CHANGED") }
       Tables::VersionSnapshotService.new(table).call
 
       get table_versions_path(table)
@@ -93,7 +93,7 @@ RSpec.describe Tables::VersionsController, type: :request do
 
   describe "POST restore" do
     it "puts the table back and records the restore" do
-      Current.set(user: pawel, change_source: "ui") { tables_cells(:projects_jira_key).update!(value: "CHANGED") }
+      Current.set(user: pawel, change_source: "ui") { tables_cells.projects_jira_key.update!(value: "CHANGED") }
 
       post restore_table_version_path(table, baseline)
 

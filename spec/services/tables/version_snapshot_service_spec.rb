@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::VersionSnapshotService, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
   let(:pawel) { users.pawel }
   let(:stefan) { users.stefan }
 
@@ -13,16 +13,16 @@ RSpec.describe Tables::VersionSnapshotService, type: :service do
 
   describe "coalescing" do
     it "rolls a burst of edits into one version" do
-      edit_as(pawel, tables_cells(:projects_jira_key), "A")
-      edit_as(pawel, tables_cells(:projects_jira_name), "B")
-      edit_as(pawel, tables_cells(:projects_confluence_key), "C")
+      edit_as(pawel, tables_cells.projects_jira_key, "A")
+      edit_as(pawel, tables_cells.projects_jira_name, "B")
+      edit_as(pawel, tables_cells.projects_confluence_key, "C")
 
       expect { described_class.new(table).call }.to change { table.versions.count }.by(1)
       expect(table.versions.last.summary).to include("cells_changed" => 3)
     end
 
     it "claims the events it covers, so the next run does not weigh them again" do
-      edit_as(pawel, tables_cells(:projects_jira_key), "A")
+      edit_as(pawel, tables_cells.projects_jira_key, "A")
 
       version = described_class.new(table).call
 
@@ -45,10 +45,10 @@ RSpec.describe Tables::VersionSnapshotService, type: :service do
   describe "when the content ends up unchanged" do
     it "keeps the version out of the timeline but still claims the events" do
       described_class.new(table, kind: :initial).call
-      original = tables_cells(:projects_jira_key).value
+      original = tables_cells.projects_jira_key.value
 
-      edit_as(pawel, tables_cells(:projects_jira_key), "TEMPORARY")
-      edit_as(pawel, tables_cells(:projects_jira_key), original)
+      edit_as(pawel, tables_cells.projects_jira_key, "TEMPORARY")
+      edit_as(pawel, tables_cells.projects_jira_key, original)
 
       expect { described_class.new(table).call }.not_to change { table.versions.count }
       expect(table.change_events.unlinked).to be_empty
@@ -57,9 +57,9 @@ RSpec.describe Tables::VersionSnapshotService, type: :service do
 
   describe "attribution" do
     it "credits whoever made most of the changes and lists everyone as a contributor" do
-      edit_as(pawel, tables_cells(:projects_jira_key), "A")
-      edit_as(pawel, tables_cells(:projects_jira_name), "B")
-      edit_as(stefan, tables_cells(:projects_confluence_key), "C")
+      edit_as(pawel, tables_cells.projects_jira_key, "A")
+      edit_as(pawel, tables_cells.projects_jira_name, "B")
+      edit_as(stefan, tables_cells.projects_confluence_key, "C")
 
       version = described_class.new(table).call
 
@@ -68,7 +68,7 @@ RSpec.describe Tables::VersionSnapshotService, type: :service do
     end
 
     it "leaves the author blank when nothing was attributed" do
-      Current.set(user: nil, change_source: "system") { tables_cells(:projects_jira_key).update!(value: "A") }
+      Current.set(user: nil, change_source: "system") { tables_cells.projects_jira_key.update!(value: "A") }
 
       expect(described_class.new(table).call.created_by).to be_nil
     end
@@ -77,14 +77,14 @@ RSpec.describe Tables::VersionSnapshotService, type: :service do
   describe "sequential ids" do
     it "numbers versions per table starting at one" do
       described_class.new(table, kind: :initial).call
-      edit_as(pawel, tables_cells(:projects_jira_key), "A")
+      edit_as(pawel, tables_cells.projects_jira_key, "A")
       described_class.new(table).call
 
       expect(table.versions.chronological.map(&:sequential_id)).to eq [1, 2]
     end
 
     it "numbers each table independently" do
-      other = tables_tables(:orders)
+      other = tables.orders
 
       described_class.new(table, kind: :initial).call
       described_class.new(other, kind: :initial).call

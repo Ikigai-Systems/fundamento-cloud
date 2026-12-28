@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeEvent, type: :model do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:organization) { organizations.is }
-  let(:table) { tables_tables(:projects) }
-  let(:other_table) { tables_tables(:orders) }
+  let(:table) { tables.projects }
+  let(:other_table) { tables.orders }
 
   def record(on: table, **attributes)
     described_class.create!(

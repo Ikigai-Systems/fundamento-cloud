@@ -1,13 +1,12 @@
 require "rails_helper"
 
 RSpec.describe ReadTableTool, type: :model do
-  before { seed "cases/space_memberships" }
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/space_memberships", "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   let(:server_context) do
     {

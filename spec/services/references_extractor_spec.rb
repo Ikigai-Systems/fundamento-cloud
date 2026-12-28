@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ReferencesExtractor do
-  fixtures "tables/tables"
+  before { seed "cases/tables" }
 
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
@@ -16,7 +16,7 @@ RSpec.describe ReferencesExtractor do
     context "extracting references from document versions" do
       let(:document) { documents.one }
       let(:referenced_doc) { documents.two }
-      let(:referenced_table) { tables_tables(:users) }
+      let(:referenced_table) { tables.users }
 
       let(:content_with_mentions) do
         [
@@ -87,7 +87,7 @@ RSpec.describe ReferencesExtractor do
 
     context "extracting references from advancedTable blocks" do
       let(:document) { documents.one }
-      let(:referenced_table) { tables_tables(:projects) }
+      let(:referenced_table) { tables.projects }
 
       let(:content_with_advanced_table) do
         [
@@ -122,7 +122,7 @@ RSpec.describe ReferencesExtractor do
 
     context "extracting references from advancedTable blocks with legacy tableId" do
       let(:document) { documents.one }
-      let(:referenced_table) { tables_tables(:orders) }
+      let(:referenced_table) { tables.orders }
 
       let(:content_with_legacy_table) do
         [
@@ -523,7 +523,7 @@ RSpec.describe ReferencesExtractor do
     context "only uses latest version" do
       let(:document) { documents.one }
       let(:old_ref) { documents.two }
-      let(:new_ref) { tables_tables(:users) }
+      let(:new_ref) { tables.users }
 
       before do
         # Create older version
@@ -625,7 +625,7 @@ RSpec.describe ReferencesExtractor do
                   "props" => {
                     "id" => unique_id("mention"),
                     "entity" => "table",
-                    "entityId" => tables_tables(:users).id
+                    "entityId" => tables.users.id
                   }
                 }
               ]

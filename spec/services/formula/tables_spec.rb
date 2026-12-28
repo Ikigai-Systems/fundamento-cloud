@@ -46,10 +46,7 @@ RSpec.describe Formula::Engine, type: :model do
     end
 
     describe 'Table function' do
-      fixtures "tables/tables"
-      fixtures "tables/columns"
-      fixtures "tables/rows"
-      fixtures "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
       let(:space) { spaces.is_default }
       let(:organization_membership) { organization_memberships.om_is_pawel }
@@ -59,7 +56,7 @@ RSpec.describe Formula::Engine, type: :model do
       let(:engine) { Formula::Engine.new(additional_functions: fundamento_functions.functions) }
 
       it 'returns empty table data as dummy implementation' do
-        formula = "Table(\"#{tables_tables(:projects).id}\")"
+        formula = "Table(\"#{tables.projects.id}\")"
         result = engine.evaluate(formula)
 
         expect(result).to be_a(Array)
@@ -67,7 +64,7 @@ RSpec.describe Formula::Engine, type: :model do
       end
 
       it 'renders a date column as an ISO date when the rows are returned as JSON' do
-        table = tables_tables(:projects)
+        table = tables.projects
         start = table.columns.create!(name: "Start", kind: :date, previous_column: table.columns_in_order.last, organization_id: table.organization_id, configuration: { "dateStoredFormat" => 2 })
         table.cells.create!(row: table.rows_in_order.first, column: start, value: "31.01.2024", organization_id: table.organization_id)
 
@@ -77,7 +74,7 @@ RSpec.describe Formula::Engine, type: :model do
       end
 
       it 'reports a table that reads itself, instead of overflowing the stack' do
-        table = tables_tables(:projects)
+        table = tables.projects
         table.columns.create!(name: "Itself", kind: :formula, formula: "Table(\"#{table.id}\")", previous_column: table.columns_in_order.last, organization_id: table.organization_id)
 
         result = engine.evaluate("Table(\"#{table.id}\")")

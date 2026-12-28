@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::SnapshotBuilder, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   def snapshot(**options)
     result = described_class.new(table, **options).build
@@ -49,7 +49,7 @@ RSpec.describe Tables::SnapshotBuilder, type: :service do
 
     expect(second.digest).to eq first.digest
 
-    tables_cells(:projects_jira_key).update!(value: "CHANGED")
+    tables_cells.projects_jira_key.update!(value: "CHANGED")
     changed, = snapshot
 
     expect(changed.digest).not_to eq first.digest

@@ -184,9 +184,9 @@ RSpec.describe UpdateTagsTool, type: :model do
     end
 
     context "updating tags on tables" do
-      fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-      let(:table) { tables_tables(:projects) }
+      let(:table) { tables.projects }
 
       it "updates tags on a table" do
         response = UpdateTagsTool.call(

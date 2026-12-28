@@ -1,17 +1,14 @@
 require "rails_helper"
 
 RSpec.describe Formula::ActionExecutor, type: :service do
-  fixtures "tables/tables"
-  fixtures "tables/columns"
-  fixtures "tables/rows"
-  fixtures "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:space) { spaces.is_default }
   let(:organization_membership) { organization_memberships.om_is_pawel }
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   def orders_rows
-    Tables::RowReader.new(tables_tables(:orders).reload, evaluate_as: organization_membership).typed_rows
+    Tables::RowReader.new(tables.orders.reload, evaluate_as: organization_membership).typed_rows
   end
 
   let(:action_executor) { Formula::ActionExecutor.new(dry_mode: false, space: space, organization_membership: organization_membership) }
@@ -26,7 +23,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
     # CurrentRow requires context - provide a context with currentRow
     let(:context) do
       {
-        "ThisRow" => tables_rows(:orders_row_1).id,
+        "ThisRow" => tables_rows.orders_row_1.id,
       }
     end
 
@@ -75,7 +72,7 @@ EOF
       end
 
       it "adds and removes value correctly (when there was no existing value)" do
-        tables_cells(:orders_hawaii_pizza_who).update!(value: nil)
+        tables_cells.orders_hawaii_pizza_who.update!(value: nil)
 
         # User id should be added to the row
         engine.evaluate(formula, context: context, action_executor: action_executor)

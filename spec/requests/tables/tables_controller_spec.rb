@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::TablesController, type: :request do
-  fixtures "tables/tables", "tables/columns", "tables/rows"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   describe "GET /t.json?mention=true" do
     before do
@@ -211,7 +211,7 @@ RSpec.describe Tables::TablesController, type: :request do
   end
 
   describe "POST /t/:id/preview_formula" do
-    fixtures "tables/cells"
+    before { seed "cases/table_cells" }
 
     let(:row) { table.rows_in_order.first }
 
@@ -228,7 +228,7 @@ RSpec.describe Tables::TablesController, type: :request do
       sign_in pawel
       post select_organization_path(ikigai_systems)
 
-      start = add_column("Start", :date, previous: tables_columns(:project_value), configuration: { "dateStoredFormat" => 2 })
+      start = add_column("Start", :date, previous: tables_columns.project_value, configuration: { "dateStoredFormat" => 2 })
       length = add_column("Length", :duration, previous: start)
       table.cells.create!(column: start, row:, value: "31.01.2024", organization_id: table.organization_id)
       table.cells.create!(column: length, row:, value: "2d", organization_id: table.organization_id)

@@ -4,8 +4,7 @@ require "rails_helper"
 # organizations accumulate forever, and the rows they keep alive -- every space,
 # document, table and blob under them -- accumulate with them.
 RSpec.describe TrashPurgeJob do
-  fixtures "tables/tables", "tables/columns", "tables/rows"
-  before { seed "cases/oauth" }
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/oauth" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
@@ -125,7 +124,7 @@ RSpec.describe TrashPurgeJob do
   end
 
   describe "tables" do
-    let(:table) { tables_tables(:projects) }
+    let(:table) { tables.projects }
 
     it "destroys tables trashed longer ago than the retention window" do
       trash_at(table, (Trashable::RETENTION + 1.day).ago)

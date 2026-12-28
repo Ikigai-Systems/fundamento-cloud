@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe TableVersionBackfillJob, type: :job do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   it "gives tables that predate versioning a baseline" do
     expect { described_class.perform_now }

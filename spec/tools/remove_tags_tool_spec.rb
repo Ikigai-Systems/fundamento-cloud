@@ -127,9 +127,9 @@ RSpec.describe RemoveTagsTool, type: :model do
     end
 
     context "removing tags from a table" do
-      fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-      let(:table) { tables_tables(:projects) }
+      let(:table) { tables.projects }
 
       before do
         @table_tag = Tag.create!(name: "data", space: space, organization: organization)

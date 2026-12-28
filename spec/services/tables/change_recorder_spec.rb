@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeRecorder, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
   let(:pawel) { users.pawel }
-  let(:cell) { tables_cells(:projects_jira_key) }
+  let(:cell) { tables_cells.projects_jira_key }
 
   # A before hook, not an around one: the global Current.reset in spec/support runs as a
   # before hook and would otherwise wipe this.
@@ -51,7 +51,7 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
 
       it "starts a new event once another cell is touched in between" do
         cell.update!(value: "A")
-        tables_cells(:projects_jira_name).update!(value: "B")
+        tables_cells.projects_jira_name.update!(value: "B")
         cell.update!(value: "C")
 
         expect(Tables::ChangeEvent.where(kind: :cell_updated).count).to eq 3
@@ -59,7 +59,7 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
 
       it "starts a new event once a structural change happens in between" do
         cell.update!(value: "A")
-        tables_columns(:project_name).update!(name: "Renamed")
+        tables_columns.project_name.update!(name: "Renamed")
         cell.update!(value: "C")
 
         expect(Tables::ChangeEvent.where(kind: :cell_updated).count).to eq 2
@@ -99,7 +99,7 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
 
     # Between two snapshots this event is the only place the deleted values survive.
     it "records a delete together with the values it destroyed" do
-      row = tables_rows(:projects_row_3)
+      row = tables_rows.projects_row_3
 
       expect { row.destroy }.to change { Tables::ChangeEvent.where(kind: :row_deleted).count }.by(1)
 
@@ -110,7 +110,7 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
   end
 
   describe "columns" do
-    let(:column) { tables_columns(:project_name) }
+    let(:column) { tables_columns.project_name }
 
     it "records a rename" do
       column.update!(name: "Title")
@@ -139,7 +139,7 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
     end
 
     it "records a move" do
-      expect { tables_columns(:project_name).move_left }
+      expect { tables_columns.project_name.move_left }
         .to change { Tables::ChangeEvent.where(kind: :column_moved).count }.by_at_least(1)
     end
   end

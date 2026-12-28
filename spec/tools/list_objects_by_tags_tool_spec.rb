@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ListObjectsByTagsTool, type: :model do
-  before { seed "cases/tags", "cases/object_tags" }
-  before { seed "cases/space_memberships" }
+  before { seed "cases/tags", "cases/object_tags", "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
@@ -97,9 +96,9 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "listing tables by tags" do
-      fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-      let(:table) { tables_tables(:projects) }
+      let(:table) { tables.projects }
 
       before do
         # Add tags to the table
@@ -147,9 +146,9 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "listing both documents and tables" do
-      fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-      let(:table) { tables_tables(:projects) }
+      let(:table) { tables.projects }
 
       before do
         # Document :one already has status/wip tag

@@ -6,10 +6,10 @@ require "rails_helper"
 # believed it had opted out was in fact writing an audit row per write -- Tables::Cell on
 # every cell edit. This locks the real opt-out in place.
 RSpec.describe "opting a model out of auditing" do
-  fixtures "tables/tables", "tables/columns", "tables/rows"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows" }
 
   let(:organization) { organizations.is }
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   def audits_written_for(type)
     before = Audited::Audit.where(auditable_type: type).count

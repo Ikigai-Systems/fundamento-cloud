@@ -7,11 +7,22 @@ register ObjectTag
 register ObjectComment
 register ObjectReaction
 register ObjectReference
+register ObjectVisitor
 # These classes live under another namespace than their table name suggests.
 register DeviseInvitable::Invitation, as: :devise_invitations
 register Doorkeeper::Application, as: :oauth_applications
 register Doorkeeper::AccessGrant, as: :oauth_access_grants
 register Doorkeeper::AccessToken, as: :oauth_access_tokens
+
+# Creating a table's columns, rows and cells through the models records a change event for each
+# (Tables::ChangeRecorder), which fixtures never did. The table cases wrap their creates in this so
+# the log starts empty; `cases/table_change_events` seeds the log on purpose.
+def without_table_change_events
+  Tables::RecordingState.suppressed_table_ids = Set.new(%w[users users_tracker projects orders])
+  yield
+ensure
+  Tables::RecordingState.suppressed_table_ids = nil
+end
 
 section :user_defaults do
   users.defaults password: "password"
@@ -41,5 +52,16 @@ section :space_helpers do
     create(label, **attrs)
   ensure
     Space.set_callback(:create, :after, :create_home_document!)
+  end
+end
+
+section :table_helpers do
+  # Create a table without the after_commit :enqueue_initial_version callback, which would snapshot
+  # each seeded table into a version (a background job in E2E) that the specs expect not to exist yet.
+  def tables.create_seed(label = nil, **attrs)
+    Table.skip_callback(:commit, :after, :enqueue_initial_version)
+    create(label, **attrs)
+  ensure
+    Table.set_callback(:commit, :after, :enqueue_initial_version, on: :create)
   end
 end
