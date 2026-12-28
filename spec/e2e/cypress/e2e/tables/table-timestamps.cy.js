@@ -7,7 +7,6 @@ describe("Table Sidebar Timestamps", function () {
     cy.appScenario("oaken_base");
     cy.appScenario("oaken_cases", { cases: ["tables"] });
 
-
     cy.loginWithSession("pawel@ikigai.systems", "password");
 
     cy.setCookie("organization_id", isOrganizationCookie);

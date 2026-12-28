@@ -95,7 +95,7 @@ RSpec.describe Tenant::ExportBuilder do
 
   # `ORDER BY 1` sorted by whichever column is physically first. Built from schema.rb that
   # is always the id, so every spec passed; in production a migrated table led with a json
-  # column and every export failed. The fixtures can't reproduce the column order, so this
+  # column and every export failed. The seeded data can't reproduce the column order, so this
   # asserts what the order is built from instead.
   it "pages every table by its primary key" do
     queries = []

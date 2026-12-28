@@ -42,7 +42,7 @@ RSpec.describe Tables::ChangeEvent, type: :model do
     # written in the same transaction as the mutation they describe.
     #
     # Asserted by looking for the lock rather than by racing threads: every example here runs
-    # inside DatabaseCleaner's transaction, so a second connection cannot see the fixtures at
+    # inside DatabaseCleaner's transaction, so a second connection cannot see the seeded data at
     # all. Real contention is measured by hand against seeded data; what a spec can pin is that
     # the lock is taken, and taken on a key of its own so change events and version snapshots
     # do not wait on each other.

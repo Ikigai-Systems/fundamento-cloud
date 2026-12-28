@@ -23,7 +23,7 @@ RSpec.describe Table, type: :model do
 
   describe "#import_from_csv" do
     before do
-      # TODO: By default fixtures and database changes are kept between test cases, hence we clear the database to the expected state
+      # TODO: By default database changes are kept between test cases, hence we clear the database to the expected state
       # later so database_clearner will be needed
       table = tables.projects
       table.cells.delete_all

@@ -39,7 +39,7 @@ describe("Document Sidebar Timestamps", function () {
   });
 
   it("displays Published at timestamp for published documents", function () {
-    // Document "two" has a version in fixtures
+    // Document "two" has a version in the versions case
     const documentId = "two";
 
     cy.visit(`/d/${documentId}`);
@@ -56,7 +56,7 @@ describe("Document Sidebar Timestamps", function () {
   });
 
   it("displays Draft lozenge for unpublished documents", function () {
-    // Document "one" has no versions in fixtures
+    // Document "one" has no versions seeded
     const documentId = "one";
 
     cy.visit(`/d/${documentId}`);

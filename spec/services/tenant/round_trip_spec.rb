@@ -3,7 +3,7 @@ require "rails_helper"
 # The whole-archive assertion: export a tenant, delete it, put it back, export again, and
 # require the two archives to agree table by table.
 #
-# Every other spec here checks one thing at a time against sparse fixtures. This one is the only
+# Every other spec here checks one thing at a time against a sparse dataset. This one is the only
 # thing that would notice a table being silently dropped, a column arriving mangled, or a
 # reference pointing somewhere new -- which is how all three of the bugs this work has produced
 # so far actually presented.

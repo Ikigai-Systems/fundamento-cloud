@@ -7,7 +7,6 @@ describe("Table duration column", function () {
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["versions", "tables", "table_columns", "table_rows", "table_cells"] });
 
-
     // The Start + Duration = End table from a project plan. Start is stored as YYYY-MM-DD.
     cy.appEval([
       "table = Table.find('orders')",

@@ -8,7 +8,6 @@ describe("Table Reactions", function () {
     cy.appScenario("oaken_base");
     cy.appScenario("oaken_cases", { cases: ["tables", "table_columns", "table_rows", "table_cells"] });
 
-
     cy.loginWithSession("pawel@ikigai.systems", "password");
 
     cy.setCookie("organization_id", isOrganizationCookie);

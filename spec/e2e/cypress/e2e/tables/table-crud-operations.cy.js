@@ -6,7 +6,6 @@ describe("Table CRUD Operations", function () {
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["tables", "table_columns", "table_rows", "table_cells"] });
 
-
     cy.login("pawel@ikigai.systems", "password");
 
     cy.visit("/");

@@ -7,7 +7,6 @@ describe("Table Button Refresh", function () {
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["versions", "tables", "table_columns", "table_rows", "table_cells"] });
 
-
     // Create a button column on the Orders table with the toggle formula.
     // The formula adds the current user's ID to the "Who" field if not present,
     // or removes it if already present (toggle behavior).

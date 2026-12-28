@@ -429,7 +429,7 @@ describe("Command Palette (Ctrl+K)", () => {
   });
 
   describe("Object icons in search results", () => {
-    // This file cleans once in before(), so the fixtures are shared across
+    // This file cleans once in before(), so the seeded data is shared across
     // tests. Create a document rather than renaming one the earlier tests
     // still look for.
     const createIconedDocument = () => cy.appEval(`

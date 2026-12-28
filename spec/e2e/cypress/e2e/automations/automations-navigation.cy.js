@@ -14,7 +14,6 @@ describe("Automations navigation from the content menu", function () {
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["automations", "tables"] });
 
-
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);
   });
