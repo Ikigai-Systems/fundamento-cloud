@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe TagsService, type: :model do
-  fixtures :space_memberships
+  before { seed "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:document) { documents.one }

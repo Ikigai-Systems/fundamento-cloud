@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe UpdateRowsTool, type: :model do
-  fixtures :space_memberships
+  before { seed "cases/space_memberships" }
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:user) { users.pawel }

@@ -126,7 +126,7 @@ const ROUTES_SCRIPT = `
     .uniq
 `
 
-const FIXTURES = ["space_memberships", "versions", "teams", "team_memberships", "automations", "public_links", "import_sessions", "tables/tables", "tables/columns", "tables/rows", "tables/cells"]
+const FIXTURES = ["versions", "automations", "import_sessions", "tables/tables", "tables/columns", "tables/rows", "tables/cells"]
 
 const crawling = () => Cypress.expose("crawl") === true || Cypress.expose("crawl") === "true"
 
@@ -149,6 +149,7 @@ describe("Page crawl", function () {
       if (!crawling()) this.skip()
       cy.app("clean")
       cy.appScenario("oaken_core");
+      cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "public_links"] });
       cy.appFixtures({ fixtures_dir: "spec/fixtures", fixtures: FIXTURES })
       cy.appEval(`Team.find_by!(name: "Engineering").id`).then((id) => { team = id })
     })

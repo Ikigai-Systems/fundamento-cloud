@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe PublicLinksController, type: :request do
-  fixtures :public_links
+  before { seed "cases/public_links" }
 
   let(:user) { users.pawel }
   let(:document) { documents.one }
@@ -44,7 +44,7 @@ RSpec.describe PublicLinksController, type: :request do
 
   describe "PATCH /public_links/:id" do
     let(:document) { documents.two }
-    let(:public_link) { public_links(:public_link_to_two) }
+    let(:public_link) { public_links.public_link_to_two }
 
     it "refreshes the non predictable id" do
       expect do
@@ -56,7 +56,7 @@ RSpec.describe PublicLinksController, type: :request do
   end
 
   describe "DELETE /public_links/:id" do
-    let(:public_link) { public_links(:public_link_to_two) }
+    let(:public_link) { public_links.public_link_to_two }
 
     it "deletes the public link" do
       expect do

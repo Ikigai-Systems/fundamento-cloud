@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "ImportSessions", type: :request do
-  fixtures :space_memberships
+  before { seed "cases/space_memberships" }
 
   let(:org) { organizations.hc }
   let(:maria) { organization_memberships.om_hc_maria }

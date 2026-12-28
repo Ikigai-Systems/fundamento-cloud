@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentChannel, type: :channel do
-  fixtures :space_memberships
+  before { seed "cases/space_memberships" }
 
   let(:user) { organization_membership.user }
   let(:organization) { organization_membership.organization }

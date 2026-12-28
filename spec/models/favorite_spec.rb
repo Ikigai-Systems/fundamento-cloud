@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Favorite, type: :model do
-  fixtures :favorites
+  before { seed "cases/favorites" }
 
   let(:membership) { organization_memberships.om_is_pawel }
   let(:space) { spaces.is_default }

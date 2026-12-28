@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe SearchTool, type: :model do
-  fixtures :space_memberships, :tags, :object_tags
+  fixtures :tags, :object_tags
+  before { seed "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

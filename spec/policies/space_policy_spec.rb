@@ -2,9 +2,7 @@
 require 'rails_helper'
 
 RSpec.describe SpacePolicy, type: :model do
-  fixtures :space_memberships
-  fixtures :teams
-  fixtures :team_memberships
+  before { seed "cases/space_memberships", "cases/teams", "cases/team_space_membership" }
 
   subject { described_class }
 

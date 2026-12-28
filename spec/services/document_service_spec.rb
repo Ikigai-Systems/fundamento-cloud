@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe DocumentService do
-  fixtures :space_memberships, :object_contents
+  fixtures :object_contents
+  before { seed "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
