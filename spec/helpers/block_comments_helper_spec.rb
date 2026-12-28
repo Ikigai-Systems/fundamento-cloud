@@ -53,7 +53,7 @@ RSpec.describe BlockCommentsHelper, type: :helper do
     end
 
     context "for a version" do
-      before { seed "cases/versions" }
+      before { seed "cases/documents/with_version" }
 
       let(:document) { documents.published }
       let(:version) { document.versions.first }

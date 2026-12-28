@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentAttachments do
-  before { seed "cases/document_content", "cases/space_memberships" }
+  before { seed "cases/documents/with_content", "cases/spaces/with_direct_members" }
 
   let(:organization) { organizations.is }
   let(:document) { documents.draft }

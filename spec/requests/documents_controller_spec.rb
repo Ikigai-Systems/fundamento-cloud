@@ -334,7 +334,7 @@ RSpec.describe DocumentsController, type: :request do
   end
 
   describe "comments on blocks the document no longer has" do
-    before { seed "cases/versions" }
+    before { seed "cases/documents/with_version" }
 
     let(:document) { documents.published }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }

@@ -16,7 +16,7 @@ describe("Charts in Document", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["versions"] });
+    cy.appScenario("oaken_cases", { cases: ["documents/with_version"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ListObjectsByTagsTool, type: :model do
-  before { seed "cases/tags", "cases/object_tags", "cases/space_memberships" }
+  before { seed "cases/tags/catalog", "cases/documents/tagged", "cases/spaces/with_direct_members" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

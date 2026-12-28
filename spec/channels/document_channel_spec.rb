@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentChannel, type: :channel do
-  before { seed "cases/space_memberships" }
+  before { seed "cases/spaces/with_direct_members" }
 
   let(:user) { organization_membership.user }
   let(:organization) { organization_membership.organization }
@@ -129,7 +129,7 @@ RSpec.describe DocumentChannel, type: :channel do
   end
 
   describe "editing session tracking" do
-    before { seed "cases/document_editing_sessions" }
+    before { seed "cases/documents/with_editing_sessions" }
 
     let(:organization_membership) { organization_memberships.om_is_pawel }
     let(:document) { documents.draft }

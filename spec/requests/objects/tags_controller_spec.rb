@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Objects::TagsController, type: :request do
-  before { seed "cases/tags", "cases/object_tags" }
+  before { seed "cases/tags/catalog", "cases/documents/tagged" }
 
   let(:pawel) { users.pawel }
   let(:stefan) { users.stefan }
@@ -27,7 +27,7 @@ RSpec.describe Objects::TagsController, type: :request do
   describe "POST /d/:document_id/tags (update document tags)" do
     context "when adding new tags to a document" do
       it "replaces existing tags with new ones" do
-        # Document one starts with the tags from cases/object_tags
+        # Document one starts with the tags from cases/documents/tagged
         initial_tag_names = draft_document.tags.pluck(:name)
         expect(initial_tag_names).to include("status/wip", "project/tomorrow")
 

@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Document, type: :model do
-  before { seed "cases/versions", "cases/object_references" }
+  before { seed "cases/documents/with_version", "cases/documents/with_mentions" }
 
   describe "#contributors" do
-    before { seed "cases/document_editing_sessions" }
+    before { seed "cases/documents/with_editing_sessions" }
 
     it "returns unique users from editing sessions ordered by name" do
       document = documents.draft

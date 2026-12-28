@@ -28,7 +28,7 @@ never load them: `Oaken.lookup_paths` is `["spec/seeds"]` only, and the dev seed
 
 ```ruby
 RSpec.describe TeamPolicy do
-  before { seed "cases/teams" }                      # opt-in data, once per spec
+  before { seed "cases/teams/with_members" }                      # opt-in data, once per spec
 
   let(:team) { teams.hc_administrators }             # read a record by its label
   let(:user) { users.pawel }
@@ -40,7 +40,7 @@ end
 - Seed each case **once per spec**. A nested `before` repeating a case an enclosing block already
   seeded fails the uniqueness validations, and so do two adjacent `before { seed }` lines naming the
   same case. Put every case for the spec in one `before { seed "cases/a", "cases/b" }`.
-- A case that needs another says so in its header comment (`Depends on core and cases/tags`). Seed
+- A case that needs another says so in its header comment (`Depends on core and cases/tags/catalog`). Seed
   the dependency first, in the same call.
 - `core` stays minimal. A spec that assumes a record does not exist breaks when core grows, so put
   unusual or heavy data in a case, never in core.
@@ -50,7 +50,7 @@ end
 ```js
 cy.app("clean");
 cy.appScenario("oaken_core");
-cy.appScenario("oaken_cases", { cases: ["versions", "public_links"] });
+cy.appScenario("oaken_cases", { cases: ["documents/with_version", "documents/with_public_link"] });
 ```
 
 `oaken_core` also rebuilds each space's hierarchy, which the sidebar needs and seeds do not
@@ -70,7 +70,7 @@ rows appear. That is the point, and it has costs:
 - **Derived rows.** Saving a `Version` records its `document_blocks`; creating table content records
   change events unless wrapped in `without_table_change_events`. Do not seed the derived rows yourself.
 - **Credentials.** Doorkeeper replaces a token passed to `create` with a random one and stores only
-  digests, so `cases/oauth` inserts the grant and token with `upsert`. Use `upsert` or `insert` when a
+  digests, so `cases/auth/oauth_grant` inserts the grant and token with `upsert`. Use `upsert` or `insert` when a
   row must hold exact values.
 - **Class lookup.** Oaken guesses the class from the table name and tries `Object::Tag` for
   `object_tags`, which Ruby resolves to `::Tag`. Models like `ObjectTag` and classes outside their

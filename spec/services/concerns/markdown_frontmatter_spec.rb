@@ -193,7 +193,7 @@ RSpec.describe MarkdownFrontmatter do
   end
 
   describe "Document#to_frontmatter read back by extract_frontmatter" do
-    before { seed "cases/document_content" }
+    before { seed "cases/documents/with_content" }
 
     let(:document) { documents.draft }
 

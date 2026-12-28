@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "OAuth authorization", type: :request do
-  before { seed "cases/oauth" }
+  before { seed "cases/auth/oauth_grant" }
 
   let(:pawel) { users.pawel }
   let(:application) { oauth_applications.mcp }

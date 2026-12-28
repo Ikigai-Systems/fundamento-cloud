@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ImportFile, type: :model do
-  before { seed "cases/import_sessions" }
+  before { seed "cases/imports/sessions" }
 
   let(:session) { import_sessions.is_session_uploading }
 

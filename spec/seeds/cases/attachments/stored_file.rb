@@ -1,5 +1,5 @@
 # Opt-in: a stored file with a thumbnail variant, attached to `attachments.one`. Depends on `core`
-# and `cases/attachments`.
+# and `cases/attachments/on_documents`.
 #
 # Rails-owned, integer primary keys, and the blob is matched on `key`, which a tenant archive
 # carries verbatim. Blob *ids* are reassigned on restore, which is why Tenant::IdMap::REMAPPED still

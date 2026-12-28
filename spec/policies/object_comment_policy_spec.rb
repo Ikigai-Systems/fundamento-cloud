@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ObjectCommentPolicy, type: :policy do
-  before { seed "cases/object_comments" }
+  before { seed "cases/documents/with_comment" }
 
   let(:comment) { object_comments.one }
 

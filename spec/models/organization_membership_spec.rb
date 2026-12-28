@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe OrganizationMembership, type: :model do
-  before { seed "cases/versions", "cases/object_references" }
+  before { seed "cases/documents/with_version", "cases/documents/with_mentions" }
 
   describe "dependent associations" do
     let(:organization) { organizations.is }
@@ -240,7 +240,7 @@ RSpec.describe OrganizationMembership, type: :model do
   # longer authenticate, but the rows stayed forever, out of the owner's sight on the
   # authorized applications page, and a refresh token kept minting new ones.
   describe "OAuth credentials" do
-    before { seed "cases/oauth" }
+    before { seed "cases/auth/oauth_grant" }
 
     let(:membership) { organization_memberships.om_is_pawel }
 

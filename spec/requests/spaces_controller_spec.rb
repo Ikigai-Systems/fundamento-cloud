@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SpacesController, type: :request do
-  before { seed "cases/space_memberships", "cases/teams", "cases/team_space_membership" }
+  before { seed "cases/spaces/with_direct_members", "cases/teams/with_members", "cases/teams/in_space" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }
@@ -904,7 +904,7 @@ RSpec.describe SpacesController, type: :request do
     end
 
     context "tab=starred" do
-      before { seed "cases/favorites" }
+      before { seed "cases/documents/starred" }
 
       it "renders the membership's starred items from this space" do
         # is_favorite_1 favorites documents.draft, which lives in spaces.is_default.

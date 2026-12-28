@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SpaceMembership, type: :model do
-  before { seed "cases/space_memberships", "cases/teams", "cases/team_space_membership" }
+  before { seed "cases/spaces/with_direct_members", "cases/teams/with_members", "cases/teams/in_space" }
 
   let(:is_org) { organizations.is }
   let(:hc_org) { organizations.hc }

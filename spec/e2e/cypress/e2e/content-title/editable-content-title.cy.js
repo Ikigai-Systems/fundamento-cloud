@@ -5,7 +5,7 @@ describe("Editable Content Title", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["versions", "tables/with_data"] });
+    cy.appScenario("oaken_cases", { cases: ["documents/with_version", "tables/with_data"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

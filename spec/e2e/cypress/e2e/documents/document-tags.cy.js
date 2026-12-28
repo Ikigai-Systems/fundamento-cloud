@@ -6,7 +6,7 @@ describe("Document Tags", function () {
 
     // Seed the data
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["tags", "object_tags", "versions"] });
+    cy.appScenario("oaken_cases", { cases: ["tags/catalog", "documents/tagged", "documents/with_version"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

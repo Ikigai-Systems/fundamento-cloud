@@ -84,7 +84,7 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
     end
 
     describe "who may trigger it" do
-      before { seed "cases/automations" }
+      before { seed "cases/automations/webhooks" }
 
       def token_for(membership)
         ApiToken.create!(organization: membership.organization, organization_membership: membership, title: "Webhook")

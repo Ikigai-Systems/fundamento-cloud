@@ -10,9 +10,9 @@ require "rails_helper"
 RSpec.describe "tenant archive round trip" do
   # Deliberately every table a fixture or the seed fills: the point of this spec is breadth, and a
   # table with no rows proves nothing about its restore path.
-  before { seed "cases/tables/with_data", "cases/tables/change_events", "cases/object_visitors", "cases/api_tokens", "cases/devise_invitations", "cases/oauth", "cases/organization_membership_properties", "cases/import_sessions", "cases/import_files", "cases/attachments", "cases/active_storage", "cases/automations", "cases/automation_invocations", "cases/document_content", "cases/versions", "cases/object_references", "cases/document_editing_sessions" }
-  before { seed "cases/tags", "cases/object_tags", "cases/object_comments", "cases/object_reactions",
-                "cases/space_memberships", "cases/teams", "cases/team_space_membership", "cases/public_links", "cases/favorites" }
+  before { seed "cases/tables/with_data", "cases/tables/change_events", "cases/visitors/last_opened", "cases/auth/api_tokens", "cases/auth/pending_invitation", "cases/auth/oauth_grant", "cases/memberships/settings", "cases/imports/sessions", "cases/imports/files", "cases/attachments/on_documents", "cases/attachments/stored_file", "cases/automations/webhooks", "cases/automations/webhook_runs", "cases/documents/with_content", "cases/documents/with_version", "cases/documents/with_mentions", "cases/documents/with_editing_sessions" }
+  before { seed "cases/tags/catalog", "cases/documents/tagged", "cases/documents/with_comment", "cases/documents/with_reactions",
+                "cases/spaces/with_direct_members", "cases/teams/with_members", "cases/teams/in_space", "cases/documents/with_public_link", "cases/documents/starred" }
 
   let(:organization) { organizations.is }
 

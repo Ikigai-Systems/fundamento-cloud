@@ -1,4 +1,4 @@
-# Opt-in: mentions between documents and users, current and stale. Depends on `core` and `cases/versions`.
+# Opt-in: mentions between documents and users, current and stale. Depends on `core` and `cases/documents/with_version`.
 
 ikigai = organizations.is
 version = versions.published_version_1

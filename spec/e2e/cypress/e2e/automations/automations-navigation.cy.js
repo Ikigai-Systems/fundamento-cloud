@@ -12,7 +12,7 @@ describe("Automations navigation from the content menu", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["automations", "tables/empty"] });
+    cy.appScenario("oaken_cases", { cases: ["automations/webhooks", "tables/empty"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

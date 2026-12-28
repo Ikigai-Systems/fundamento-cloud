@@ -19,7 +19,7 @@ describe("Document Editing Sessions", {retries: {runMode: 2, openMode: 0}}, func
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["versions", "document_editing_sessions"] });
+    cy.appScenario("oaken_cases", { cases: ["documents/with_version", "documents/with_editing_sessions"] });
 
     // Once per test, never per save: with the same alias registered again for each save, a later
     // cy.wait("@saveVersion") can resolve with an earlier save's request and return before its own

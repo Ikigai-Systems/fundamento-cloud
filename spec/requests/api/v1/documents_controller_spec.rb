@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Documents", type: :request do
-  before { seed "cases/document_content" }
+  before { seed "cases/documents/with_content" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
