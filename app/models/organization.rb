@@ -23,7 +23,10 @@ class Organization < ApplicationRecord
   validates_presence_of :name
   validates :time_zone, inclusion: { in: ->(_) { TZInfo::Timezone.all_identifiers }, message: "is not a valid time zone" }
 
-  after_create :create_default_space
+  # Set by the test seeds (spec/seeds/setup.rb) to create an organization without its default space.
+  attr_accessor :seeding
+
+  after_create :create_default_space, unless: :seeding
 
   # The zone formulas evaluate in. Choices for a form: real zones, not the legacy link names.
   def self.time_zone_choices

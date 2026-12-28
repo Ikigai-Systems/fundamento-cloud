@@ -38,20 +38,14 @@ end
 section :organization_helpers do
   # Create org without the after_create :create_default_space callback
   def organizations.create_seed(label = nil, **attrs)
-    Organization.skip_callback(:create, :after, :create_default_space)
-    create(label, **attrs)
-  ensure
-    Organization.set_callback(:create, :after, :create_default_space)
+    create(label, seeding: true, **attrs)
   end
 end
 
 section :space_helpers do
   # Create space without the after_create :create_home_document! callback
   def spaces.create_seed(label = nil, **attrs)
-    Space.skip_callback(:create, :after, :create_home_document!)
-    create(label, **attrs)
-  ensure
-    Space.set_callback(:create, :after, :create_home_document!)
+    create(label, seeding: true, **attrs)
   end
 end
 
@@ -59,9 +53,6 @@ section :table_helpers do
   # Create a table without the after_commit :enqueue_initial_version callback, which would snapshot
   # each seeded table into a version (a background job in E2E) that the specs expect not to exist yet.
   def tables.create_seed(label = nil, **attrs)
-    Table.skip_callback(:commit, :after, :enqueue_initial_version)
-    create(label, **attrs)
-  ensure
-    Table.set_callback(:commit, :after, :enqueue_initial_version, on: :create)
+    create(label, seeding: true, **attrs)
   end
 end
