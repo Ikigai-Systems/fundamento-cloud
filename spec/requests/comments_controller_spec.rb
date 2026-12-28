@@ -1,13 +1,14 @@
 require "rails_helper"
 
 RSpec.describe CommentsController, type: :request do
-  fixtures :object_comments, "tables/tables"
+  fixtures "tables/tables"
+  before { seed "cases/object_comments" }
 
   let(:author) { users.pawel }
   let(:other_user) { users.stefan }
   let(:organization) { organizations.is }
   let(:document) { documents.one }
-  let(:comment) { object_comments(:one) }
+  let(:comment) { object_comments.one }
 
   let(:turbo_headers) { { "Turbo-Frame" => "object_comments" } }
 

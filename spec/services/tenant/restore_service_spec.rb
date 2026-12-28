@@ -5,7 +5,8 @@ require "rails_helper"
 # The scenario this exists for is the ordinary one -- somebody deleted a document and wants
 # it back -- so the tests are written as that story rather than as table mechanics.
 RSpec.describe Tenant::RestoreService do
-  fixtures "tables/tables", "tables/columns", "tables/rows", :object_contents, :versions, :document_blocks, :object_comments, :object_references, :tags, :object_tags
+  fixtures "tables/tables", "tables/columns", "tables/rows", :object_contents, :versions, :document_blocks, :object_references
+  before { seed "cases/tags", "cases/object_tags", "cases/object_comments" }
 
   let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }

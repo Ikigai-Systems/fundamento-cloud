@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Objects::TagsController, type: :request do
-  fixtures :tags, :object_tags
+  before { seed "cases/tags", "cases/object_tags" }
 
   let(:pawel) { users.pawel }
   let(:stefan) { users.stefan }
@@ -9,9 +9,9 @@ RSpec.describe Objects::TagsController, type: :request do
   let(:is_default_space) { spaces.is_default }
   let(:document_one) { documents.one }
   let(:document_two) { documents.two }
-  let(:is_policy_tag) { tags(:is_policy) }
-  let(:is_status_wip_tag) { tags(:is_status_wip) }
-  let(:is_status_done_tag) { tags(:is_status_done) }
+  let(:is_policy_tag) { tags.is_policy }
+  let(:is_status_wip_tag) { tags.is_status_wip }
+  let(:is_status_done_tag) { tags.is_status_done }
 
   # Create tables dynamically since table fixtures have issues with nested fixtures
   let(:table_one) do

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ListObjectsByTagsTool, type: :model do
-  fixtures :tags, :object_tags
+  before { seed "cases/tags", "cases/object_tags" }
   before { seed "cases/space_memberships" }
 
   let(:user) { users.pawel }
@@ -79,7 +79,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
           space: space
         )
         ObjectTag.create!(
-          tag: tags(:is_status_wip),
+          tag: tags.is_status_wip,
           object: another_doc,
           organization: organization
         )
@@ -104,12 +104,12 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
       before do
         # Add tags to the table
         ObjectTag.create!(
-          tag: tags(:is_status_wip),
+          tag: tags.is_status_wip,
           object: table,
           organization: organization
         )
         ObjectTag.create!(
-          tag: tags(:is_project_nemesis),
+          tag: tags.is_project_nemesis,
           object: table,
           organization: organization
         )
@@ -155,7 +155,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
         # Document :one already has status/wip tag
         # Add the same tag to the table
         ObjectTag.create!(
-          tag: tags(:is_status_wip),
+          tag: tags.is_status_wip,
           object: table,
           organization: organization
         )
