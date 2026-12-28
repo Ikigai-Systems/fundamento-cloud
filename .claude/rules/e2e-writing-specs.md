@@ -5,6 +5,11 @@ paths:
 
 # E2E Tests (Cypress): writing specs
 
+## Test data
+
+Seed with `cy.appScenario("oaken_core")` and, for opt-in data, `cy.appScenario("oaken_cases", { cases: [...] })`,
+not `cy.appFixtures` (removed). Rules and gotchas are in `test-data.md`.
+
 ## Turbo Stream broadcasts after `appEval`
 
 When `appEval` creates/updates/destroys a record that has `after_commit` broadcasts (e.g., `ObjectReaction`), the broadcast triggers an async Turbo frame reload (a GET request). The test must wait for that reload before asserting UI state.

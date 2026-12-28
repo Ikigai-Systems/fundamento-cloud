@@ -6,6 +6,9 @@ paths:
 
 # Seeds (Oaken)
 
+These are the dev seeds in `db/seeds`. Specs and Cypress use a separate dataset in `spec/seeds`
+(see `test-data.md`); the two do not share files or setup.
+
 ## Table seed helper
 
 `tables.create_from_definition` creates a table from a YAML schema + CSV data file.

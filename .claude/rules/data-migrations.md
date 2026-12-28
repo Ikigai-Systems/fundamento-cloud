@@ -71,7 +71,7 @@ disappears (see "Deployment" in `CLAUDE.md`).
 - move every read and write off it
 - **relax `NOT NULL` if the column has it.** This is the step that's easy to miss: with
   `ignored_columns` set, Rails leaves the column out of `INSERT`s, so a `NOT NULL` column with no
-  default rejects every record creation and every fixture load.
+  default rejects every record creation and every seed.
 - **relax the foreign keys it holds.** With the association gone, nothing in Rails clears or
   deletes the reference any more, so a plain foreign key blocks deleting the row it points at
   until release 2. Replace it in a release 1 migration: `on_delete: :nullify` when the
