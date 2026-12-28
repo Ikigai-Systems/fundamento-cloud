@@ -325,8 +325,8 @@ describe("Space sidebar tabs", function () {
       expectColorLabelKeepsLayout({
         record: `Document.find("one")`,
         visit: openHomeTab("recently-updated"),
-        title: "#recently_updated_list #draft_document .font-semibold",
-        box: "#recently_updated_list #draft_document",
+        title: "#recently_updated_list #document_one .font-semibold",
+        box: "#recently_updated_list #document_one",
       });
     });
 
