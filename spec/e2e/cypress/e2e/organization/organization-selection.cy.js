@@ -7,7 +7,7 @@ describe("Organization Selection (EnsureOrganization)", function() {
   // Don't change it to before unless you fix the seeding or logic in "clears invalid cookie (org exists but user not member) and redirects"
   beforeEach(() => {
     cy.app("clean");
-    cy.appScenario("oaken_core");
+    cy.appScenario("core");
   });
 
   afterEach(() => {

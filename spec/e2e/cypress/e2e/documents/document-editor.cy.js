@@ -7,8 +7,8 @@ describe("Document Editor", function () {
     cy.app("clean");
 
     // Load fixtures
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["documents/with_version"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["documents/with_version"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

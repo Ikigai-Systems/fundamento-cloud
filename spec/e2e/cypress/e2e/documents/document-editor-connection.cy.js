@@ -4,7 +4,7 @@ describe("Document Editor - Connection Indicator", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_core");
+    cy.appScenario("core");
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

@@ -1,7 +1,7 @@
 describe("AI Assistants", function() {
   before(() => {
     cy.app("clean");
-    cy.appScenario("oaken_base");
+    cy.appScenario("base");
   });
 
   beforeEach(() => {

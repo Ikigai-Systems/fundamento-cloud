@@ -1,5 +1,5 @@
 # Layer 1 of the shared test dataset: users and organizations. E2E specs that only need these load
-# it alone (scenario `oaken_people`); everything else builds on it.
+# it alone (scenario `people`); everything else builds on it.
 
 users.create :pawel, id: "user_pawel", first_name: "Pawel", last_name: "Wiadomski", email: "pawel@ikigai.systems"
 users.create :stefan, id: "user_stefan", first_name: "Stefan", last_name: "Piotrowski", email: "stefan@ikigai.systems"

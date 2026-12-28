@@ -29,8 +29,8 @@ describe("Command Palette (Ctrl+K)", () => {
   before(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["spaces/with_direct_members", "teams/with_members", "teams/in_space", "tables/with_data"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["spaces/with_direct_members", "teams/with_members", "teams/in_space", "tables/with_data"] });
 
   });
 
