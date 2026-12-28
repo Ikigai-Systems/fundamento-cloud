@@ -405,7 +405,7 @@ RSpec.describe Table, type: :model do
   end
 
   describe "#destroy" do
-    before { seed "cases/object_visitors" }
+    before { seed "cases/visitors/last_opened" }
 
     it "removes the table" do
       expect do

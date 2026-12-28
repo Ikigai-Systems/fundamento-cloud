@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentEditingSession, type: :model do
-  before { seed "cases/document_editing_sessions" }
+  before { seed "cases/documents/with_editing_sessions" }
 
   describe "associations" do
     let(:session) { document_editing_sessions.session_pawel_draft }

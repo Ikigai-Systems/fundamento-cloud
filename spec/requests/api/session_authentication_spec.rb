@@ -3,7 +3,7 @@ require "rails_helper"
 # API endpoints authenticate from the Authorization header only. A browser session must not
 # authenticate a write, and token requests must not create one.
 RSpec.describe "API authentication with a browser session", type: :request do
-  before { seed "cases/oauth" }
+  before { seed "cases/auth/oauth_grant" }
 
   let(:pawel) { users.pawel }
   let(:stefan) { users.stefan }

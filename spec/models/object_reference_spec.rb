@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ObjectReference, type: :model do
-  before { seed "cases/versions", "cases/object_references" }
+  before { seed "cases/documents/with_version", "cases/documents/with_mentions" }
 
   describe "validations" do
     it "is valid with all required fields" do

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CommentsController, type: :request do
-  before { seed "cases/tables/empty", "cases/object_comments" }
+  before { seed "cases/tables/empty", "cases/documents/with_comment" }
 
   let(:author) { users.pawel }
   let(:other_user) { users.stefan }
@@ -106,7 +106,7 @@ RSpec.describe CommentsController, type: :request do
     end
 
     describe "comments on blocks that are gone" do
-      before { seed "cases/versions" }
+      before { seed "cases/documents/with_version" }
 
       let(:document) { documents.published }
       let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }

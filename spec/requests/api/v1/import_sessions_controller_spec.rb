@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportSessions", type: :request do
-  before { seed "cases/import_sessions" }
+  before { seed "cases/imports/sessions" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }

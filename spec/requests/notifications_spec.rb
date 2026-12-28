@@ -3,7 +3,7 @@ require "rails_helper"
 # The bell is a lazy Turbo frame in every layout, so this endpoint is rendered on
 # every page view in the app. Nothing covered it before.
 RSpec.describe "GET /notifications", type: :request do
-  before { seed "cases/versions", "cases/object_references" }
+  before { seed "cases/documents/with_version", "cases/documents/with_mentions" }
 
   let(:organization) { organizations.is }
   let(:user) { users.stefan }

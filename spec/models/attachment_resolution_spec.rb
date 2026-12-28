@@ -9,7 +9,7 @@ require "rails_helper"
 # test it. Each example runs inside DatabaseCleaner's transaction, so the added column rolls
 # back with everything else; only Rails' column cache needs clearing by hand.
 RSpec.describe "resolving an attachment during the id transition" do
-  before { seed "cases/attachments" }
+  before { seed "cases/attachments/on_documents" }
 
   let(:attachment) { attachments.one }
 

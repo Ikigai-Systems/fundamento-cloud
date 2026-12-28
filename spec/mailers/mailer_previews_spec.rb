@@ -3,7 +3,7 @@ require "rails_helper"
 # Every preview doubles as a render test: a template that raises, loses its logo or
 # ships without a plain-text part fails here instead of in production.
 RSpec.describe "Mailer previews", type: :mailer do
-  before { seed "cases/public_links" }
+  before { seed "cases/documents/with_public_link" }
 
   previews = ActionMailer::Preview.all.flat_map do |preview|
     preview.emails.map { |email| [preview.preview_name, email] }

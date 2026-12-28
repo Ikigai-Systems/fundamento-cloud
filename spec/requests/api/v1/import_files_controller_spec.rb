@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportFiles", type: :request do
-  before { seed "cases/import_sessions", "cases/import_files" }
+  before { seed "cases/imports/sessions", "cases/imports/files" }
 
   let(:org) { organizations.is }
   let(:membership) { organization_memberships.om_is_pawel }

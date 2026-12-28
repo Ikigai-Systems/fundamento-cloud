@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe TeamsController, type: :request do
-  before { seed "cases/teams" }
+  before { seed "cases/teams/with_members" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Version, type: :model do
-  before { seed "cases/versions", "cases/document_editing_sessions" }
+  before { seed "cases/documents/with_version", "cases/documents/with_editing_sessions" }
 
   describe "#contributors" do
     it "returns unique users from editing sessions for this version" do

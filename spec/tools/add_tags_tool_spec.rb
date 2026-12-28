@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe AddTagsTool, type: :model do
-  before { seed "cases/document_content", "cases/space_memberships" }
+  before { seed "cases/documents/with_content", "cases/spaces/with_direct_members" }
 
   let(:user) { users.pawel }
   let(:document) { documents.draft }

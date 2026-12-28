@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe TeamMembership, type: :model do
-  before { seed "cases/teams" }
+  before { seed "cases/teams/with_members" }
 
   let(:is_org) { organizations.is }
   let(:hc_org) { organizations.hc }

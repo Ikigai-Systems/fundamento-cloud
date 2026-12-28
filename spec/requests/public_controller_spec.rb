@@ -10,7 +10,7 @@ RSpec.describe PublicController, type: :request do
     end
   end
 
-  before { seed "cases/versions", "cases/public_links" }
+  before { seed "cases/documents/with_version", "cases/documents/with_public_link" }
 
   let(:pawel) { users.pawel }
   let(:document) { documents.published }

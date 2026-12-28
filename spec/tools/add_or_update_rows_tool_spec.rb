@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe AddOrUpdateRowsTool, type: :model do
-  before { seed "cases/space_memberships", "cases/tables/with_data" }
+  before { seed "cases/spaces/with_direct_members", "cases/tables/with_data" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

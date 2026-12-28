@@ -6,7 +6,7 @@ paths:
 # Request Specs
 
 - Use the Oaken test dataset (not factories or fixtures): `users.pawel`, `organizations.is`, and
-  `before { seed "cases/teams" }` for opt-in data. See `test-data.md`.
+  `before { seed "cases/teams/with_members" }` for opt-in data. See `test-data.md`.
 - Sign in and select org in `before` block:
   ```ruby
   before do

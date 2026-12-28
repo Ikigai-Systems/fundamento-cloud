@@ -406,7 +406,7 @@ RSpec.describe ObjectReferenceReconciler do
   end
 
   describe "Version callback integration" do
-    before { seed "cases/versions" }
+    before { seed "cases/documents/with_version" }
 
     it "triggers reconciliation when a version is created" do
       doc = documents.draft

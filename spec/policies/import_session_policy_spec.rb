@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ImportSessionPolicy, type: :model do
-  before { seed "cases/space_memberships" }
+  before { seed "cases/spaces/with_direct_members" }
 
   let(:org) { organizations.hc }
   let(:owner) { organization_memberships.om_hc_maria }

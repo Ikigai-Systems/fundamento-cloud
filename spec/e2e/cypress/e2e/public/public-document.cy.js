@@ -7,7 +7,7 @@ describe("Public Document", function() {
 
     // Load fixtures with public links, documents, and versions
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["public_links", "versions"] });
+    cy.appScenario("oaken_cases", { cases: ["documents/with_public_link", "documents/with_version"] });
   });
 
   beforeEach(() => {

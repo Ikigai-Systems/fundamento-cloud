@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ObjectComment, type: :model do
-  before { seed "cases/object_comments" }
+  before { seed "cases/documents/with_comment" }
 
   let(:document) { documents.draft }
   let(:content) { [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}] }

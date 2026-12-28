@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe PublicLinksController, type: :request do
-  before { seed "cases/public_links" }
+  before { seed "cases/documents/with_public_link" }
 
   let(:user) { users.pawel }
   let(:document) { documents.draft }

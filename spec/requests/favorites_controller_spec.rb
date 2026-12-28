@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe FavoritesController, type: :request do
-  before { seed "cases/favorites" }
+  before { seed "cases/documents/starred" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }

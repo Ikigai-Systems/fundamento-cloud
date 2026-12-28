@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Documents::VersionsController, type: :request do
-  before { seed "cases/document_editing_sessions" }
+  before { seed "cases/documents/with_editing_sessions" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
