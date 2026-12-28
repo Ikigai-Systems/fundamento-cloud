@@ -9,7 +9,7 @@ labels:
     workflows: [run-e2e-tests.yaml]
     no_check: true
     skippable: ["spec/**/*"]
-    except: ["spec/e2e/**/*", "spec/fixtures/**/*"]
+    except: ["spec/e2e/**/*", "spec/fixtures/**/*", "spec/seeds/**/*"]
   skip-deploy:
     workflows: [package-fundamento-cloud.yaml, package-fundamento-standalone.yaml]
     dockerignore: true
