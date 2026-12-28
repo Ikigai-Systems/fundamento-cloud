@@ -138,12 +138,12 @@ group :development, :test do
   gem "database_cleaner-active_record"
   gem "cypress-on-rails"
   gem "warning"
-  gem "oaken"
+  gem "oaken", "~> 1.0"
 end
 
 # This will be installed into the docker image (those are needed to run E2E tests)
 group :e2e do
   gem "database_cleaner-active_record"
   gem 'cypress-on-rails'
-  gem "oaken"
+  gem "oaken", "~> 1.0"
 end

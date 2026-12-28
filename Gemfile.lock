@@ -620,7 +620,7 @@ DEPENDENCIES
   mcp (~> 1.14)
   nanoid
   net-http2
-  oaken
+  oaken (~> 1.0)
   omniauth-google-oauth2
   omniauth-rails_csrf_protection
   ostruct
