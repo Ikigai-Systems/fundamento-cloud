@@ -118,9 +118,7 @@ describe("block ids in markdown", () => {
       expect(JSON.stringify(parsed)).not.toContain("^");
     });
 
-    it("does not let the caption of an image take the image's id", async () => {
-      // The caption leaves the HTML as a paragraph of its own, so a marker after the image would
-      // land on it. The image goes unmarked; its neighbours keep their ids.
+    it("keeps the id of an image that has a caption, and the caption", async () => {
       const blocks = [
         block("im-aaaa", "image", undefined, {props: {url: "https://example.com/a.png", name: "a.png", caption: "A caption"}}),
         block("p1-bbbb", "paragraph", [text("After")]),
@@ -128,8 +126,8 @@ describe("block ids in markdown", () => {
       const markdown = await convertBlocksToMarkdown(blocks as any, {blockIds: "all"});
       const parsed = await convertMarkdownToBlocks(markdown, {existingIds: "any"});
 
-      expect(ids(parsed)).not.toContain("im-aaaa");
-      expect(parsed.find((b: any) => b.id === "p1-bbbb")?.type).toBe("paragraph");
+      expect(ids(parsed)).toEqual(["im-aaaa", "p1-bbbb"]);
+      expect(parsed[0].props.caption).toBe("A caption");
       expect(JSON.stringify(parsed)).not.toContain("^");
     });
 

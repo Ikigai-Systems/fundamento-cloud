@@ -118,4 +118,49 @@ describe("attachment round-trip", () => {
     expect(blocks[0].type).toBe("image");
     expect(blocks[0].props.url).toBe("attachment:4045.png");
   });
+
+  describe("captions, names and ids of media blocks", () => {
+    const media = (type: string, url: string, name: string, caption: string) => ({
+      id: `${type}-1`,
+      type,
+      props: {url, name, caption},
+      children: [],
+    });
+
+    it.each([
+      ["image", "attachment:42.png", "diagram.png", "System diagram"],
+      ["video", "attachment:99.mp4", "demo.mp4", "A demo"],
+      ["audio", "attachment:7.mp3", "memo.mp3", ""],
+      ["file", "attachment:9", "report.csv", "Q3 numbers"],
+    ])("round-trips a %s block with its name, caption and id", async (type, url, name, caption) => {
+      const original = media(type, url, name, caption);
+      const markdown = await convertBlocksToMarkdown([original] as any, {blockIds: "all"});
+      const [parsed, ...rest] = await convertMarkdownToBlocks(markdown, {existingIds: "any"});
+
+      expect(rest).toEqual([]);
+      expect(parsed.id).toBe(original.id);
+      expect(parsed.type).toBe(type);
+      expect(parsed.props).toMatchObject({url, name, caption: type === "audio" ? "" : caption});
+    });
+
+    it("writes the caption as the title of the embed, on one line with the embed", async () => {
+      const markdown = await convertBlocksToMarkdown([media("image", "attachment:42.png", "diagram.png", "System diagram")] as any);
+
+      expect(markdown.trim()).toBe('![diagram.png](attachment:42.png "System diagram")');
+    });
+
+    it("escapes what would end the embed early", async () => {
+      const original = media("file", "attachment:9", "Q3 [final].csv", 'He said "go"');
+      const markdown = await convertBlocksToMarkdown([original] as any);
+      const [parsed] = await convertMarkdownToBlocks(markdown);
+
+      expect(parsed.props).toMatchObject({name: "Q3 [final].csv", caption: 'He said "go"'});
+    });
+
+    it("leaves no stray paragraph where the caption used to be", async () => {
+      const markdown = await convertBlocksToMarkdown([media("video", "attachment:99.mp4", "demo.mp4", "A demo")] as any, {blockIds: "all"});
+
+      expect(await convertMarkdownToBlocks(markdown, {existingIds: "any"})).toHaveLength(1);
+    });
+  });
 });

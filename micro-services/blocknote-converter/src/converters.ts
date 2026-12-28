@@ -221,6 +221,41 @@ function convertFileToMarkdown() {
 }
 
 /**
+ * The markdown embed of a media block: `![name](url)`, with the caption as the image title,
+ * `![name](url "caption")`. Both are escaped so a bracket in a name or a quote in a caption
+ * cannot end the syntax early.
+ */
+function mediaEmbed(name: unknown, url: unknown, caption: unknown): string {
+  const label = String(name ?? "").replace(/([\\[\]])/g, "\\$1");
+  const title = String(caption ?? "").replace(/\s+/g, " ").trim().replace(/(["\\])/g, "\\$1");
+  return title === "" ? `![${label}](${url})` : `![${label}](${url} "${title}")`;
+}
+
+/**
+ * Rehype plugin: write a media block (image, video, audio, file) as one embed, caption included.
+ *
+ * blocksToHTMLLossy wraps these in an element carrying data-url, data-name and data-caption
+ * (a figure for images and video, a div for files, the element itself for audio). Left to
+ * hast-util-to-mdast, the caption becomes a paragraph of its own: it reads back as text, the
+ * block loses its caption, and a block id marker after the block lands on the paragraph.
+ */
+function convertMediaToMarkdown() {
+  return (tree: HastNodes) => {
+    visit(tree, "element", (node: HastElement, index: number | undefined, parent: HastParents | undefined) => {
+      const props = node.properties;
+      if (!parent || !props?.dataUrl || !["figure", "div", "audio", "video"].includes(node.tagName)) {
+        return;
+      }
+
+      parent.children[index!] = {
+        type: "text",
+        value: mediaEmbed(props.dataName, props.dataUrl, props.dataCaption),
+      };
+    });
+  };
+}
+
+/**
  * Rehype plugin: remove <u> (underline) tags since Markdown doesn't support
  * underlines. Lifts child nodes outside the underline wrapper.
  * Replicated from @blocknote/core internals.
@@ -363,6 +398,7 @@ const defaultSpanHandler: H2mHandle = (state, node) => state.all(node);
 function htmlToMarkdown(html: string): string {
   const result = unified()
     .use(rehypeParse, {fragment: true})
+    .use(convertMediaToMarkdown)
     .use(convertVideoToMarkdown)
     .use(convertFileToMarkdown)
     .use(removeUnderlines)
@@ -450,23 +486,53 @@ function codeHandler(state: M2hState, node: Code) {
 }
 
 /**
+ * A media embed is `![name](url "caption")`: the alt text names the file, the title is the
+ * caption. Without alt text the name is the last part of the url.
+ */
+function mediaName(node: Image, url: string): string {
+  return node?.alt || url.split("/").pop() || url;
+}
+
+/** The caption of a figure, which is where BlockNote reads an image's or video's caption from. */
+function captionChildren(node: Image): HastElement["children"] {
+  return node?.title
+    ? [{type: "element", tagName: "figcaption", properties: {}, children: [{type: "text", value: String(node.title)}]}]
+    : [];
+}
+
+/** An image with a caption, written the way blocksToHTMLLossy writes one so BlockNote reads the caption. */
+function imageWithCaption(state: M2hState, node: Image) {
+  const url = String(node?.url || "");
+
+  let result: HastElement = {
+    type: "element",
+    tagName: "figure",
+    properties: {"data-url": url, "data-name": mediaName(node, url), "data-caption": node.title || undefined},
+    children: [
+      {type: "element", tagName: "img", properties: {src: url, alt: node.alt || ""}, children: []},
+      ...captionChildren(node),
+    ],
+  };
+  state.patch?.(node, result);
+  result = state.applyData ? state.applyData(node, result) : result;
+  return result;
+}
+
+/**
  * remarkRehype handler for video nodes (image nodes with video URLs).
  * Replicated from @blocknote/core internals.
  */
 function videoHandler(state: M2hState, node: Image) {
   const url = String(node?.url || "");
-  const title = node?.title ? String(node.title) : undefined;
 
   let result: HastElement = {
     type: "element",
-    tagName: "video",
-    properties: {
-      src: url,
-      "data-name": title,
-      "data-url": url,
-      controls: true,
-    },
-    children: [],
+    tagName: "figure",
+    properties: {"data-url": url, "data-name": mediaName(node, url), "data-caption": node?.title || undefined},
+    children: [
+      {type: "element", tagName: "video", properties: {src: url, controls: true}, children: []},
+      ...captionChildren(node),
+    ],
   };
   state.patch?.(node, result);
   result = state.applyData ? state.applyData(node, result) : result;
@@ -478,14 +544,13 @@ function videoHandler(state: M2hState, node: Image) {
  */
 function audioHandler(state: M2hState, node: Image) {
   const url = String(node?.url || "");
-  const title = node?.title ? String(node.title) : undefined;
 
   let result: HastElement = {
     type: "element",
     tagName: "audio",
     properties: {
       src: url,
-      "data-name": title,
+      "data-name": mediaName(node, url),
       "data-url": url,
       controls: true,
     },
@@ -502,15 +567,15 @@ function audioHandler(state: M2hState, node: Image) {
  */
 function fileHandler(state: M2hState, node: Image) {
   const url = String(node?.url || "");
-  const name = node?.title || node?.alt || (url.split("/").pop() || url);
 
   let result: HastElement = {
     type: "element",
     tagName: "div",
     properties: {
       "data-content-type": "file",
-      "data-name": name,
+      "data-name": mediaName(node, url),
       "data-url": url,
+      "data-caption": node?.title || undefined,
     },
     children: [],
   };
@@ -539,7 +604,7 @@ function markdownToHtml(markdown: string): string {
           const url = String(node?.url || "");
           if (isVideoUrl(url)) return videoHandler(state, node);
           if (isAudioUrl(url)) return audioHandler(state, node);
-          if (isImageUrl(url)) return remarkRehypeDefaultHandlers.image(state, node);
+          if (isImageUrl(url)) return node?.title ? imageWithCaption(state, node) : remarkRehypeDefaultHandlers.image(state, node);
           return fileHandler(state, node);
         },
         code: codeHandler,
@@ -593,13 +658,6 @@ function hasMarkableText(block: LooseBlock): boolean {
   return Array.isArray(block.content) && block.type !== "codeBlock";
 }
 
-// A media block's caption leaves the HTML as a paragraph of its own, so a marker line after the
-// block would land on the caption and take its id. Such a block goes unmarked until captions
-// round-trip as captions.
-function hasCaption(block: LooseBlock): boolean {
-  return typeof block.props?.caption === "string" && block.props.caption !== "";
-}
-
 function markerParagraph(id: string): LooseBlock {
   return {
     id: `marker-${id}`,
@@ -627,7 +685,7 @@ function addBlockIdMarkers(blocks: Block[], selection: MarkdownExportOptions["bl
     list.flatMap((block) => {
       const children = mark(block.children ?? []);
 
-      if (!wants(block.id) || hasCaption(block)) {
+      if (!wants(block.id)) {
         return [{...block, children}];
       }
 
