@@ -11,8 +11,8 @@ describe("Automations navigation from the content menu", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["automations/webhooks", "tables/empty"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["automations/webhooks", "tables/empty"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

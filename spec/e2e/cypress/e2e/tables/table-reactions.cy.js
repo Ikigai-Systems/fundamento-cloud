@@ -5,8 +5,8 @@ describe("Table Reactions", function () {
     cy.app("clean");
 
     // Load fixtures
-    cy.appScenario("oaken_base");
-    cy.appScenario("oaken_cases", { cases: ["tables/with_data"] });
+    cy.appScenario("base");
+    cy.appScenario("cases", { cases: ["tables/with_data"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

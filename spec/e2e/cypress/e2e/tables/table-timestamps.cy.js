@@ -4,8 +4,8 @@ describe("Table Sidebar Timestamps", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_base");
-    cy.appScenario("oaken_cases", { cases: ["tables/empty"] });
+    cy.appScenario("base");
+    cy.appScenario("cases", { cases: ["tables/empty"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

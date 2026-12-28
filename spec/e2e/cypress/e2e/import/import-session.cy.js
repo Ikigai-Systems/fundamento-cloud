@@ -7,7 +7,7 @@ const ODT  = "../fixtures/files/pandoc/Volume-2-Terms-of-Reference.odt"
 describe("Import Sessions", function () {
   beforeEach(() => {
     cy.app("clean")
-    cy.appScenario("oaken_base");
+    cy.appScenario("base");
     cy.loginWithSession("pawel@ikigai.systems", "password")
     cy.setCookie("organization_id", isOrganizationCookie)
   })

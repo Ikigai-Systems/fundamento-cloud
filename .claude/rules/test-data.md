@@ -16,9 +16,9 @@ never load them: `Oaken.lookup_paths` is `["spec/seeds"]` only, and the dev seed
 
 ## Layout
 
-- `spec/seeds/core.rb` is seeded once before the suite (`rails_helper.rb`), or by `cy.appScenario("oaken_core")`.
+- `spec/seeds/core.rb` is seeded once before the suite (`rails_helper.rb`), or by `cy.appScenario("core")`.
   It loads `people` (4 users, 3 organizations), `base` (memberships, 8 spaces) and `documents` (two
-  documents). Layers: `oaken_people` and `oaken_base` seed only the lower ones.
+  documents). Layers: `people` and `base` seed only the lower ones.
 - `spec/seeds/cases/*.rb` are opt-in data for one feature. Seed them in the spec that needs them.
 - `spec/seeds/setup.rb` holds the defaults and helpers (confirmed users, `create_seed` helpers that set
   `seeding: true` so an organization, space or table skips its creation callback, `register` lines,
@@ -49,12 +49,12 @@ end
 
 ```js
 cy.app("clean");
-cy.appScenario("oaken_core");
-cy.appScenario("oaken_cases", { cases: ["documents/with_version", "documents/with_public_link"] });
+cy.appScenario("core");
+cy.appScenario("cases", { cases: ["documents/with_version", "documents/with_public_link"] });
 ```
 
-`oaken_core` also rebuilds each space's hierarchy, which the sidebar needs and seeds do not
-produce. Pass the case names to `oaken_cases` once per `beforeEach`, not in several calls.
+`core` also rebuilds each space's hierarchy, which the sidebar needs and seeds do not
+produce. Pass the case names to `cases` once per `beforeEach`, not in several calls.
 
 The E2E server loads `spec/seeds/setup.rb` once per process. After editing it, restart the website
 container or the old setup stays in effect.

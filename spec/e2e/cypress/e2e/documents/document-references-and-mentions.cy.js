@@ -8,8 +8,8 @@ describe("Document References and Mentions", function () {
     cy.app("clean");
 
     // Load fixtures
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["documents/with_version", "tables/empty"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["documents/with_version", "tables/empty"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

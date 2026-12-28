@@ -12,8 +12,8 @@ describe("Table column menu icons", function () {
 
   beforeEach(() => {
     cy.app("clean");
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["tables/with_data"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["tables/with_data"] });
 
     cy.login("pawel@ikigai.systems", "password");
     cy.visit("/");

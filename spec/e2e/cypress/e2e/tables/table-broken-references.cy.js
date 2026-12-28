@@ -7,7 +7,7 @@ describe("Table cells referencing missing objects", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_core");
+    cy.appScenario("core");
 
     // Stefan is a plain member, so a private space he doesn't belong to is closed to
     // him. Maria is not in this organization at all.

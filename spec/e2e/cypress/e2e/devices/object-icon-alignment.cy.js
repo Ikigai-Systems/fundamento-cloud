@@ -12,7 +12,7 @@ const LONG_TITLE = "A document title long enough to be truncated in the sidebar 
 describe("Object icon alignment", function () {
   beforeEach(() => {
     cy.app("clean")
-    cy.appScenario("oaken_base");
+    cy.appScenario("base");
     cy.appEval(`
       space = Space.find("is_default")
       documents = {

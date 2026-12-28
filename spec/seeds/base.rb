@@ -1,4 +1,4 @@
-# Layer 2: memberships and spaces, on top of `people`. Scenario `oaken_base`.
+# Layer 2: memberships and spaces, on top of `people`. Scenario `base`.
 
 ikigai = organizations.is
 herocoders = organizations.hc

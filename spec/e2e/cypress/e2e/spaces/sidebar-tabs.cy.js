@@ -5,8 +5,8 @@ import {expectColorLabelKeepsLayout} from "../../support/color-label.js";
 describe("Space sidebar tabs", function () {
   beforeEach(() => {
     cy.app("clean");
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["documents/with_version"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["documents/with_version"] });
     cy.appEval(`
       space = Space.find("is_default")
       space.update!(hierarchy: [{ "id" => "one", "children" => [] }, { "id" => "two", "children" => [] }])
@@ -596,7 +596,7 @@ describe("Space sidebar tabs", function () {
     });
 
     it("sets a table's color in its Details tab, updating the tree row and the page title", function () {
-      cy.appScenario("oaken_cases", { cases: ["tables/empty"] });
+      cy.appScenario("cases", { cases: ["tables/empty"] });
 
       interceptUpdates();
       openDetails("/t/orders", "orders", "Orders");

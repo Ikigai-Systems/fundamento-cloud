@@ -11,8 +11,8 @@ describe("Slash menu icons", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["documents/with_version"] });
+    cy.appScenario("core");
+    cy.appScenario("cases", { cases: ["documents/with_version"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

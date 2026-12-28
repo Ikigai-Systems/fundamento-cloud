@@ -2,7 +2,7 @@ describe("User Edit", function() {
   before(() => {
     cy.app("clean");
     // Load fixtures with users and organizations
-    cy.appScenario("oaken_people");
+    cy.appScenario("people");
   });
 
   beforeEach(() => {

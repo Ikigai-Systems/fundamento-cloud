@@ -5,8 +5,8 @@ describe("Table Tags", function () {
     cy.app("clean");
 
     // Seed the data
-    cy.appScenario("oaken_base");
-    cy.appScenario("oaken_cases", { cases: ["tags/catalog", "tables/empty", "tables/tags"] });
+    cy.appScenario("base");
+    cy.appScenario("cases", { cases: ["tags/catalog", "tables/empty", "tables/tags"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 

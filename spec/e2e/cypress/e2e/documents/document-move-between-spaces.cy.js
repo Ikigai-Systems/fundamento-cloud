@@ -10,7 +10,7 @@ describe("Moving a document with children between spaces", function () {
 
   beforeEach(() => {
     cy.app("clean");
-    cy.appScenario("oaken_core");
+    cy.appScenario("core");
 
     // Three levels deep, so a move that carried only direct children would still be caught,
     // plus a sibling at the source root that must stay behind.
