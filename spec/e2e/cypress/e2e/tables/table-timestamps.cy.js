@@ -85,6 +85,7 @@ describe("Table Sidebar Timestamps", function () {
   });
 
   it("shows copy feedback when clicking clipboard button", function () {
+    cy.grantClipboard();
     const tableId = "orders";
 
     cy.visit(`/t/${tableId}`);
