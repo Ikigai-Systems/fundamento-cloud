@@ -6,7 +6,7 @@ require "rails_helper"
 # writing the data of a table the user believes is deleted -- and those writes would
 # survive into a restore.
 RSpec.describe "reaching a trashed table's data", type: :request do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows" }
+  before { seed "cases/tables/empty", "cases/tables/columns", "cases/tables/rows" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }

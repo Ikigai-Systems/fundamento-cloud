@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Formula::ActionExecutor, type: :service do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+  before { seed "cases/tables/with_data" }
 
   let(:space) { spaces.is_default }
   let(:organization_membership) { organization_memberships.om_is_pawel }

@@ -4,7 +4,7 @@ describe("Table CRUD Operations", function () {
 
     // Load fixtures with tables, columns, rows, and cells
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["tables", "table_columns", "table_rows", "table_cells"] });
+    cy.appScenario("oaken_cases", { cases: ["tables/with_data"] });
 
     cy.login("pawel@ikigai.systems", "password");
 

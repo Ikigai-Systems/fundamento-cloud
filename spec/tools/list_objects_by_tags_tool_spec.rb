@@ -96,7 +96,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "listing tables by tags" do
-      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+      before { seed "cases/tables/with_data" }
 
       let(:table) { tables.projects }
 
@@ -146,7 +146,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "listing both documents and tables" do
-      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+      before { seed "cases/tables/with_data" }
 
       let(:table) { tables.projects }
 

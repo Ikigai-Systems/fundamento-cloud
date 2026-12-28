@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Tables::Column, type: :model do
-  before { seed "cases/tables", "cases/table_columns" }
+  before { seed "cases/tables/empty", "cases/tables/columns" }
 
   it 'should save with valid attributes' do
     column = tables_columns.project_name

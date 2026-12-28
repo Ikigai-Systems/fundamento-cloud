@@ -1,4 +1,4 @@
-# Opt-in: a table's change log. Depends on `core` and `cases/tables`. Integer primary key, matched on
+# Opt-in: a table's change log. Depends on `core` and `cases/tables/empty`. Integer primary key, matched on
 # the (table_id, sequential_id) counter, so a round trip proves that counter survives an archive,
 # which is the whole reason it exists.
 

@@ -71,7 +71,7 @@ RSpec.describe "Api::V1::Formulas", type: :request do
       end
 
       context "with table references" do
-        before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+        before { seed "cases/tables/with_data" }
 
         it "looks up a table by name when space_id is provided" do
           post api_v1_formulas_eval_path,

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Tables::TablesController, type: :request do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows" }
+  before { seed "cases/tables/empty", "cases/tables/columns", "cases/tables/rows" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
@@ -211,7 +211,7 @@ RSpec.describe Tables::TablesController, type: :request do
   end
 
   describe "POST /t/:id/preview_formula" do
-    before { seed "cases/table_cells" }
+    before { seed "cases/tables/cells" }
 
     let(:row) { table.rows_in_order.first }
 

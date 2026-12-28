@@ -1,4 +1,4 @@
-# Opt-in: three rows in `projects` and one in `orders`. Depends on `core` and `cases/tables`.
+# Opt-in: three rows in `projects` and one in `orders`. Depends on `core` and `cases/tables/empty`.
 
 without_table_change_events do
   tables_rows.defaults organization: organizations.is

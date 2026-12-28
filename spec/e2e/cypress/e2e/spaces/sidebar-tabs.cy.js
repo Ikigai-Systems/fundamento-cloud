@@ -596,7 +596,7 @@ describe("Space sidebar tabs", function () {
     });
 
     it("sets a table's color in its Details tab, updating the tree row and the page title", function () {
-      cy.appScenario("oaken_cases", { cases: ["tables"] });
+      cy.appScenario("oaken_cases", { cases: ["tables/empty"] });
 
       interceptUpdates();
       openDetails("/t/orders", "orders", "Orders");

@@ -184,7 +184,7 @@ RSpec.describe UpdateTagsTool, type: :model do
     end
 
     context "updating tags on tables" do
-      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+      before { seed "cases/tables/with_data" }
 
       let(:table) { tables.projects }
 

@@ -1,6 +1,6 @@
 # Opt-in: `projects` with a formula column (Title) in place of the plain Value column, and its
 # cells. Self-contained: use it instead of `table_columns` and `table_cells`, not with them, since
-# both define the same columns. Depends on `core`, `cases/tables` and `cases/table_rows`.
+# both define the same columns. Depends on `core`, `cases/tables/empty` and `cases/tables/rows`.
 
 without_table_change_events do
   project_rows = { jira: :projects_row_1, confluence: :projects_row_2, monday: :projects_row_3 }

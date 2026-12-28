@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ReferencesExtractor do
-  before { seed "cases/tables" }
+  before { seed "cases/tables/empty" }
 
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }

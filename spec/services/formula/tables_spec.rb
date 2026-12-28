@@ -46,7 +46,7 @@ RSpec.describe Formula::Engine, type: :model do
     end
 
     describe 'Table function' do
-      before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+      before { seed "cases/tables/with_data" }
 
       let(:space) { spaces.is_default }
       let(:organization_membership) { organization_memberships.om_is_pawel }

@@ -6,7 +6,7 @@ describe("Table Versions", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_base");
-    cy.appScenario("oaken_cases", { cases: ["tables", "table_columns", "table_rows", "table_cells"] });
+    cy.appScenario("oaken_cases", { cases: ["tables/with_data"] });
 
     cy.loginWithSession();
     cy.setCookie("organization_id", isOrganizationCookie);
