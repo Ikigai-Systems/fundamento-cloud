@@ -6,9 +6,10 @@ describe("Space sidebar tabs", function () {
   beforeEach(() => {
     cy.app("clean");
     cy.appScenario("oaken_core");
+    cy.appScenario("oaken_cases", { cases: ["versions"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["versions"],
+      fixtures: [],
     });
     cy.appEval(`
       space = Space.find("is_default")

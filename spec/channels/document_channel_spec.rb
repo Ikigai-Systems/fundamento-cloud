@@ -129,7 +129,7 @@ RSpec.describe DocumentChannel, type: :channel do
   end
 
   describe "editing session tracking" do
-    fixtures :document_editing_sessions
+    before { seed "cases/document_editing_sessions" }
 
     let(:organization_membership) { organization_memberships.om_is_pawel }
     let(:document) { documents.one }

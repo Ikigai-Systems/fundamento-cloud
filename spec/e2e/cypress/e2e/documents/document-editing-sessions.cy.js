@@ -19,9 +19,10 @@ describe("Document Editing Sessions", {retries: {runMode: 2, openMode: 0}}, func
     cy.app("clean");
 
     cy.appScenario("oaken_core");
+    cy.appScenario("oaken_cases", { cases: ["versions", "document_editing_sessions"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["versions", "document_editing_sessions"]
+      fixtures: []
     });
 
     // Once per test, never per save: with the same alias registered again for each save, a later

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe OrganizationMembership, type: :model do
-  fixtures :object_references
+  before { seed "cases/versions", "cases/object_references" }
 
   describe "dependent associations" do
     let(:organization) { organizations.is }

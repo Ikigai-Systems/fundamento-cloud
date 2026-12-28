@@ -377,7 +377,7 @@ RSpec.describe ImportDocumentJob, type: :job do
   end
 
   describe "importing an exported frontmatter block" do
-    fixtures :object_contents
+    before { seed "cases/document_content" }
 
     it "reproduces title, tags, icon and color" do
       source = documents.one

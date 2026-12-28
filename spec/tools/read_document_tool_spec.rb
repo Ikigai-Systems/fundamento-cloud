@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ReadDocumentTool, type: :model do
-  fixtures :object_contents
-  before { seed "cases/space_memberships" }
+  before { seed "cases/document_content", "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

@@ -5,8 +5,8 @@ require "rails_helper"
 # The scenario this exists for is the ordinary one -- somebody deleted a document and wants
 # it back -- so the tests are written as that story rather than as table mechanics.
 RSpec.describe Tenant::RestoreService do
-  fixtures "tables/tables", "tables/columns", "tables/rows", :object_contents, :versions, :document_blocks, :object_references
-  before { seed "cases/tags", "cases/object_tags", "cases/object_comments" }
+  fixtures "tables/tables", "tables/columns", "tables/rows"
+  before { seed "cases/document_content", "cases/versions", "cases/object_references", "cases/tags", "cases/object_tags", "cases/object_comments" }
 
   let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
@@ -58,8 +58,8 @@ RSpec.describe Tenant::RestoreService do
   # point at whatever row holds that number now.
   describe "a deleted document's versions" do
     let(:document) { documents.two }
-    let!(:version) { versions(:two_version_1) }
-    let!(:reference_id) { object_references(:non_current_user_mention).id }
+    let!(:version) { versions.two_version_1 }
+    let!(:reference_id) { object_references.non_current_user_mention.id }
 
     before do
       archive

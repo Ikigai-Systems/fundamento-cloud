@@ -53,7 +53,7 @@ RSpec.describe BlockCommentsHelper, type: :helper do
     end
 
     context "for a version" do
-      fixtures :versions
+      before { seed "cases/versions" }
 
       let(:document) { documents.two }
       let(:version) { document.versions.first }
