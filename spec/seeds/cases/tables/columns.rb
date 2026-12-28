@@ -1,5 +1,5 @@
 # Opt-in: the columns of the `projects`, `orders` and `users_tracker` tables. Depends on `core` and
-# `cases/tables`.
+# `cases/tables/empty`.
 
 without_table_change_events do
   tables_columns.defaults organization: organizations.is

@@ -147,7 +147,7 @@ describe("Page crawl", function () {
       if (!crawling()) this.skip()
       cy.app("clean")
       cy.appScenario("oaken_core");
-      cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "public_links", "versions", "import_sessions", "automations", "tables", "table_columns", "table_rows", "table_cells"] })
+      cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "public_links", "versions", "import_sessions", "automations", "tables/with_data"] })
       cy.appEval(`Team.find_by!(name: "Engineering").id`).then((id) => { team = id })
     })
 

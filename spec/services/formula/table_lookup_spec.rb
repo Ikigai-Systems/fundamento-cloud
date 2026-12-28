@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Formula::TableLookup, type: :model do
-  before { seed "cases/tables" }
+  before { seed "cases/tables/empty" }
 
   let(:organization) { organizations.is }
   let(:organization_membership) { organization_memberships.om_is_pawel }

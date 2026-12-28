@@ -2,7 +2,7 @@
 require 'rails_helper'
 
 RSpec.describe Table, type: :model do
-  before { seed "cases/tables" }
+  before { seed "cases/tables/empty" }
 
   it 'should save with valid attributes' do
     table = tables.projects
@@ -55,7 +55,7 @@ RSpec.describe Table, type: :model do
   end
 
   context "table data" do
-    before { seed "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+    before { seed "cases/tables/columns", "cases/tables/rows", "cases/tables/cells" }
 
     describe "#data_to_json" do
       it "returns data" do
@@ -107,7 +107,7 @@ RSpec.describe Table, type: :model do
   end
 
   context "number, decimal and checkbox columns" do
-    before { seed "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+    before { seed "cases/tables/columns", "cases/tables/rows", "cases/tables/cells" }
 
     let(:table) { tables.projects }
     let(:row) { table.rows_in_order.first }
@@ -183,7 +183,7 @@ RSpec.describe Table, type: :model do
   end
 
   context "date, datetime and duration columns" do
-    before { seed "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+    before { seed "cases/tables/columns", "cases/tables/rows", "cases/tables/cells" }
 
     let(:table) { tables.projects }
     let(:row) { table.rows_in_order.first }
@@ -381,7 +381,7 @@ RSpec.describe Table, type: :model do
   end
 
   context "formulas that reference objects" do
-    before { seed "cases/table_rows", "cases/table_advanced_formulas" }
+    before { seed "cases/tables/rows", "cases/tables/advanced_formulas" }
 
     it "returns data" do
       table_data = tables.projects.data_to_json(

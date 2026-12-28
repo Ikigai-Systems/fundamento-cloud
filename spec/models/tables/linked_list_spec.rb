@@ -4,7 +4,7 @@ require "rails_helper"
 # untidy: every read path walks it. A production table was found with three rows all
 # claiming the same predecessor, which the old completeness check let through.
 RSpec.describe "Table#order_linked_list", type: :model do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+  before { seed "cases/tables/with_data" }
 
   let(:table) { tables.projects }
 

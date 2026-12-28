@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Tables::VersionsController, type: :request do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+  before { seed "cases/tables/with_data" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }

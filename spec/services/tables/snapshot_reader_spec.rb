@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Tables::SnapshotReader, type: :service do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+  before { seed "cases/tables/with_data" }
 
   let(:table) { tables.projects }
   let(:version) { Tables::VersionSnapshotService.new(table, kind: :initial).call }

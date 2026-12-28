@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CommentsController, type: :request do
-  before { seed "cases/tables", "cases/object_comments" }
+  before { seed "cases/tables/empty", "cases/object_comments" }
 
   let(:author) { users.pawel }
   let(:other_user) { users.stefan }

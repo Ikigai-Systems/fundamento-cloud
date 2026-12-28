@@ -452,7 +452,7 @@ RSpec.describe TagsService, type: :model do
   end
 
   context "with tables" do
-    before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+    before { seed "cases/tables/with_data" }
 
     let(:table) { tables.projects }
     let(:table_service) { TagsService.new(object: table, organization: organization) }

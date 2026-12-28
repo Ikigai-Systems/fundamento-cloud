@@ -30,7 +30,7 @@ describe("Command Palette (Ctrl+K)", () => {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "tables", "table_columns", "table_rows", "table_cells"] });
+    cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "tables/with_data"] });
 
   });
 

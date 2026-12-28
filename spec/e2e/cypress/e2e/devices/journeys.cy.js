@@ -33,7 +33,7 @@ describe("Touch journeys", function () {
   beforeEach(() => {
     cy.app("clean")
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["versions", "tables", "table_columns", "table_rows", "table_cells"] })
+    cy.appScenario("oaken_cases", { cases: ["versions", "tables/with_data"] })
     cy.appEval(`
       Space.find("is_default").update!(hierarchy: [{ "id" => "one", "children" => [] }, { "id" => "two", "children" => [] }])
     `)

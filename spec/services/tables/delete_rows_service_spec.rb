@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe Tables::DeleteRowsService, type: :service do
-  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
+  before { seed "cases/tables/with_data" }
 
   it "deletes all rows" do
     table_data = tables.projects.data_to_json

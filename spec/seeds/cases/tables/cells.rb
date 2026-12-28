@@ -1,5 +1,5 @@
 # Opt-in: the cell values of `projects` (three rows) and `orders` (one row). Depends on `core`,
-# `cases/tables`, `cases/table_columns` and `cases/table_rows`.
+# `cases/tables/empty`, `cases/tables/columns` and `cases/tables/rows`.
 
 without_table_change_events do
   project_rows = { jira: :projects_row_1, confluence: :projects_row_2, monday: :projects_row_3 }
