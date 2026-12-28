@@ -257,28 +257,6 @@ RSpec.describe TeamMembership, type: :model do
     end
   end
 
-  describe "with fixtures" do
-    it "loads OrganizationMembership memberships from fixtures" do
-      membership = team_memberships.hc_administrators_membership_1
-
-      expect(membership.member_type).to eq("OrganizationMembership")
-      expect(membership.member).to be_a(OrganizationMembership)
-      expect(membership.member.id).to eq("om_hc_stefan")
-    end
-
-    it "has correct organization reference in fixtures" do
-      membership = team_memberships.hc_administrators_membership_1
-
-      expect(membership.organization_id).to eq("hc")
-      expect(membership.organization).to eq(hc_org)
-    end
-
-    it "has correct team reference in fixtures" do
-      membership = team_memberships.hc_administrators_membership_1
-
-      expect(membership.team).to eq(hc_administrators_team)
-    end
-  end
 
   describe "querying through associations" do
     it "can find all OrganizationMembership members of a team" do

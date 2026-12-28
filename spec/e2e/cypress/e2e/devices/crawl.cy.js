@@ -14,7 +14,7 @@ import { deviceName } from "../../support/device.js"
 // The page list is kept complete by the route check below, which runs on every profile, crawl
 // or not: each GET route must be either crawled (PAGES) or skipped with a reason (NOT_PAGES).
 
-// Route → the page visited for it. `:team` is filled in from the fixtures, whose team ids are
+// Route → the page visited for it. `:team` is filled in from the seeded teams, whose ids are
 // integers.
 const PAGES = {
   "/": "/",

@@ -266,29 +266,6 @@ RSpec.describe SpaceMembership, type: :model do
     end
   end
 
-  describe "with fixtures" do
-    it "loads OrganizationMembership memberships from fixtures" do
-      membership = space_memberships.is_stefans_membership_1
-
-      expect(membership.member_type).to eq("OrganizationMembership")
-      expect(membership.member).to be_a(OrganizationMembership)
-      expect(membership.member.id).to eq("om_is_stefan")
-    end
-
-    it "loads Team memberships from fixtures" do
-      membership = space_memberships.hc_administrators_membership_1
-
-      expect(membership.member_type).to eq("Team")
-      expect(membership.member).to be_a(Team)
-    end
-
-    it "has correct organization reference in fixtures" do
-      membership = space_memberships.is_stefans_membership_1
-
-      expect(membership.organization_id).to eq("is")
-      expect(membership.organization).to eq(is_org)
-    end
-  end
 
   describe "querying through associations" do
     it "can find all OrganizationMembership members of a space" do
