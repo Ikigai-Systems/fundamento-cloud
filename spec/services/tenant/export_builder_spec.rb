@@ -41,7 +41,7 @@ RSpec.describe Tenant::ExportBuilder do
       .to match_array(organization.all_documents.pluck(:id))
   end
 
-  # Asserted on spaces because the documents fixture has none for the other organization,
+  # Asserted on spaces because the seeded documents have none for the other organization,
   # and a test that cannot see the thing it forbids proves nothing.
   it "excludes another organization's rows" do
     other_ids = other_organization.spaces.pluck(:id)

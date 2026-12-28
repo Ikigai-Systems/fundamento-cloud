@@ -12,19 +12,10 @@ describe("Table column menu icons", function () {
 
   beforeEach(() => {
     cy.app("clean");
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-        "tables/tables",
-        "tables/columns",
-        "tables/rows",
-        "tables/cells"
-      ]
+      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"]
     });
     cy.login("pawel@ikigai.systems", "password");
     cy.visit("/");

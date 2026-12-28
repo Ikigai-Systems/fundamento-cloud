@@ -3,7 +3,6 @@ require 'rails_helper'
 RSpec.describe Users::SessionsController, type: :request do
   let(:user) { users.pawel }
 
-
   describe "POST /users/sign_in" do
     context "with valid credentials" do
       it "logs the user in" do

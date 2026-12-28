@@ -25,10 +25,7 @@ const visitSettled = (path) => {
   cy.waitForFrames()
 }
 
-const FIXTURES = [
-  "organizations", "users", "organization_memberships", "spaces", "documents", "versions",
-  "tables/tables", "tables/columns", "tables/rows", "tables/cells",
-]
+const FIXTURES = ["versions", "tables/tables", "tables/columns", "tables/rows", "tables/cells"]
 
 describe("Touch journeys", function () {
   before(function () {
@@ -37,6 +34,7 @@ describe("Touch journeys", function () {
 
   beforeEach(() => {
     cy.app("clean")
+    cy.appScenario("oaken_core");
     cy.appFixtures({ fixtures_dir: "spec/fixtures", fixtures: FIXTURES })
     cy.appEval(`
       Space.find("is_default").update!(hierarchy: [{ "id" => "one", "children" => [] }, { "id" => "two", "children" => [] }])

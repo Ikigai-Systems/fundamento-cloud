@@ -5,9 +5,10 @@ import { isTouch } from "../../support/device.js"
 describe("Flash messages", function () {
   beforeEach(function () {
     cy.app("clean")
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces", "documents", "versions"],
+      fixtures: ["versions"],
     })
     cy.loginWithSession("pawel@ikigai.systems", "password")
     cy.setCookie("organization_id", isOrganizationCookie)

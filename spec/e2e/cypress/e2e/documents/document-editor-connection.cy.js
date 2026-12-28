@@ -4,16 +4,7 @@ describe("Document Editor - Connection Indicator", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-      ],
-    });
+    cy.appScenario("oaken_core");
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

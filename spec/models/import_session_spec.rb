@@ -113,7 +113,6 @@ RSpec.describe ImportSession, type: :model do
   describe "destroying a finished import" do
     include ActiveJob::TestHelper
 
-
     let(:session) { ImportSession.create!(organization: org, space: space, organization_membership: membership, status: :completed) }
 
     let!(:attachment) do

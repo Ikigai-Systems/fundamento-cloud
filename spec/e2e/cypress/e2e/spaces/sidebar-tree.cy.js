@@ -4,10 +4,7 @@ import {isTouch} from "../../support/device.js";
 describe("Space sidebar tree", function () {
   beforeEach(() => {
     cy.app("clean");
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces", "documents"],
-    });
+    cy.appScenario("oaken_core");
     // Nest "two" under "one" so we can test expansion.
     cy.appEval(`
       space = Space.find("is_default")

@@ -10,7 +10,6 @@ RSpec.describe AttachmentsController, type: :request do
     end
   end
 
-
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
   let(:document) { documents.one }

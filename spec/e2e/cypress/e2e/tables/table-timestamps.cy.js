@@ -4,15 +4,10 @@ describe("Table Sidebar Timestamps", function () {
   beforeEach(() => {
     cy.app("clean");
 
+    cy.appScenario("oaken_base");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "tables/tables",
-      ]
+      fixtures: ["tables/tables"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

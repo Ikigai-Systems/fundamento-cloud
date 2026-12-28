@@ -6,9 +6,10 @@ describe("Public Document", function() {
     cy.app("clean");
 
     // Load fixtures with public links, documents, and versions
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces", "documents", "versions", "public_links"]
+      fixtures: ["versions", "public_links"]
     });
   });
 

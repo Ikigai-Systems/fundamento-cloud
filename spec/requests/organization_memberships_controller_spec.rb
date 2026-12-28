@@ -3,7 +3,6 @@ require "rails_helper"
 RSpec.describe "OrganizationMemberships", type: :request do
   include Turbo::Streams::StreamName
 
-
   let(:is_org) { organizations.is }
   let(:hc_org) { organizations.hc }
   let(:pawel) { users.pawel }

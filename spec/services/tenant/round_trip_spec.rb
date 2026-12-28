@@ -8,7 +8,7 @@ require "rails_helper"
 # reference pointing somewhere new -- which is how all three of the bugs this work has produced
 # so far actually presented.
 RSpec.describe "tenant archive round trip" do
-  # Deliberately everything there is a fixture for: the point of this spec is breadth, and a
+  # Deliberately every table a fixture or the seed fills: the point of this spec is breadth, and a
   # table with no rows proves nothing about its restore path.
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells", "tables/change_events", :object_contents, :versions, :object_comments, :object_reactions, :api_tokens, :attachments, :tags, :object_tags, :object_references, :favorites, :teams, :team_memberships, :public_links, :document_editing_sessions, :import_sessions, :import_files, :automations, :automation_invocations, :devise_invitations, :oauth_applications, :oauth_access_grants, :oauth_access_tokens, :active_storage_blobs, :active_storage_attachments, :active_storage_variant_records, :space_memberships, :object_visitors, :organization_membership_properties
 
@@ -78,7 +78,7 @@ RSpec.describe "tenant archive round trip" do
     before_rows = export { |reader| contents(reader) }
 
     expect(before_rows.values.sum(&:size)).to be > 50,
-      "the fixtures are too sparse for this to mean anything"
+      "the test data is too sparse for this to mean anything"
 
     result = export do |reader|
       organization.destroy!

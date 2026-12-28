@@ -5,16 +5,10 @@ describe("Document Reactions", function () {
     cy.app("clean");
 
     // Load fixtures
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-        "versions"
-      ]
+      fixtures: ["versions"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

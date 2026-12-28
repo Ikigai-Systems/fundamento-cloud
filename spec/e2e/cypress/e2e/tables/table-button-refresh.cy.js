@@ -4,20 +4,10 @@ describe("Table Button Refresh", function () {
   beforeEach(() => {
     cy.app("clean");
 
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-        "versions",
-        "tables/tables",
-        "tables/columns",
-        "tables/rows",
-        "tables/cells",
-      ],
+      fixtures: ["versions", "tables/tables", "tables/columns", "tables/rows", "tables/cells"],
     });
 
     // Create a button column on the Orders table with the toggle formula.

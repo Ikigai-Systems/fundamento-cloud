@@ -3,7 +3,6 @@ require "rails_helper"
 RSpec.describe ImportSessionCleanupJob, type: :job do
   include ActiveJob::TestHelper
 
-
   let(:org) { organizations.is }
   let(:space) { spaces.is_default }
   let(:membership) { organization_memberships.om_is_pawel }

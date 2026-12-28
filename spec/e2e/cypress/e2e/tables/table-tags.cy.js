@@ -5,18 +5,10 @@ describe("Table Tags", function () {
     cy.app("clean");
 
     // Load fixtures
+    cy.appScenario("oaken_base");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "tags",
-        "object_tags",
-        "tables/tables",
-        "tables/tags",
-      ]
+      fixtures: ["tags", "object_tags", "tables/tables", "tables/tags"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

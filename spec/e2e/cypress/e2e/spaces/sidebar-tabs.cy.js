@@ -5,9 +5,10 @@ import {expectColorLabelKeepsLayout} from "../../support/color-label.js";
 describe("Space sidebar tabs", function () {
   beforeEach(() => {
     cy.app("clean");
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces", "documents", "versions"],
+      fixtures: ["versions"],
     });
     cy.appEval(`
       space = Space.find("is_default")
@@ -124,7 +125,7 @@ describe("Space sidebar tabs", function () {
   });
 
   it("adds and removes the row as the document's own star button is clicked", function () {
-    // documents(:two) has a version fixture, so it renders in show mode with a star button —
+    // document two has a version fixture, so it renders in show mode with a star button —
     // a draft would redirect to /edit, which has none.
     cy.visit("/d/two");
     // The starred row arrives over the cable: subscribe before the first click.
