@@ -42,7 +42,7 @@ Eight tables used to have no usable key — five with no unique index at all
 (`api_tokens`, `oauth_access_grants`, `oauth_access_tokens`).
 
 The service used to insert them regardless, and restoring one deleted document duplicated six
-comments and fifteen change events that had never gone away. The fixtures had no comments, so no
+comments and fifteen change events that had never gone away. The test dataset had no comments, so no
 test caught it — only a smoke test against seeded data did. **That is still the lesson: these
 paths are only honestly exercised against realistic data.**
 
@@ -186,7 +186,7 @@ re-created version left holding the archived id, the second pass for `spaces.hom
 never run, integer ids reused instead of reassigned, the unmatchable guard removed. Counting
 rows, or comparing them with the remapped columns stripped out, cannot see any of that. Each
 now has a test that fails when it is broken, and each was checked by breaking it. Anything new
-in `IdMap::REMAPPED` or `RestoreOrder::DEFERRED` needs the same: fixture data that actually
+in `IdMap::REMAPPED` or `RestoreOrder::DEFERRED` needs the same: seed data that actually
 uses the column, and an assertion on the row it resolves to.
 
 ## Reflection belongs in specs, not production code

@@ -9,6 +9,7 @@ RSpec.describe CiLabels::DockerIgnore do
     "docs/a.md",
     ".github/workflows/run-tests.yaml",
     "spec/models/x_spec.rb",
+    "spec/fixtures/test.md",
     "micro-services/blocknote-converter/node_modules/a.js",
     "config/secrets/production.sops.yaml",
     ".env.development.local",
@@ -21,7 +22,6 @@ RSpec.describe CiLabels::DockerIgnore do
 
   [
     "spec/e2e/cypress/e2e/a.cy.js",
-    "spec/fixtures/test.md",
     "app/models/user.rb",
     "README.md",
     ".dockerignore",
