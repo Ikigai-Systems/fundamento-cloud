@@ -329,3 +329,12 @@ Cypress.Commands.add("waitForStreams", () => {
 //   // Turbo automatically includes CSRF token from meta tag
 //   // No manual handling needed
 // });
+
+// Chrome refuses navigator.clipboard.writeText until the page is granted permission; the bundled
+// Electron granted it silently. Call before a test that clicks a copy button.
+Cypress.Commands.add("grantClipboard", () => {
+  return Cypress.automation("remote:debugger:protocol", {
+    command: "Browser.grantPermissions",
+    params: { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"], origin: new URL(Cypress.config("baseUrl")).origin },
+  })
+})

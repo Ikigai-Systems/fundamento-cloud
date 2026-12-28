@@ -146,6 +146,7 @@ describe("Document Sidebar Timestamps", function () {
   });
 
   it("shows copy feedback when clicking clipboard button", function () {
+    cy.grantClipboard();
     const documentId = "one";
 
     cy.visit(`/d/${documentId}`);
