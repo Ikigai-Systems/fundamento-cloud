@@ -9,9 +9,9 @@ require "rails_helper"
 # test it. Each example runs inside DatabaseCleaner's transaction, so the added column rolls
 # back with everything else; only Rails' column cache needs clearing by hand.
 RSpec.describe "resolving an attachment during the id transition" do
-  fixtures :attachments
+  before { seed "cases/attachments" }
 
-  let(:attachment) { attachments(:one) }
+  let(:attachment) { attachments.one }
 
   describe "while the npi column exists" do
     let(:npi) { "b3d3f6b9-9268-48d5-a12a-9db03b251c88" }

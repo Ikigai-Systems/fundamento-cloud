@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportSessions", type: :request do
-  fixtures :import_sessions
+  before { seed "cases/import_sessions" }
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
   let(:is_default_space) { spaces.is_default }
   let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
-  let(:completed_session) { import_sessions(:hc_session_completed) }
+  let(:completed_session) { import_sessions.hc_session_completed }
 
   let!(:api_token) do
     ApiToken.create!(

@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportFiles", type: :request do
-  fixtures :import_sessions, :import_files
+  before { seed "cases/import_sessions", "cases/import_files" }
 
   let(:org) { organizations.is }
   let(:membership) { organization_memberships.om_is_pawel }
-  let(:session) { import_sessions(:is_session_uploading) }
-  let(:pending_file) { import_files(:is_file_pending) }
+  let(:session) { import_sessions.is_session_uploading }
+  let(:pending_file) { import_files.is_file_pending }
 
   let!(:api_token) do
     ApiToken.create!(organization: org, organization_membership: membership, title: "Test token")

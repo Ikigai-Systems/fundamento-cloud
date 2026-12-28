@@ -12,9 +12,10 @@ describe("Automations navigation from the content menu", function () {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
+    cy.appScenario("oaken_cases", { cases: ["automations"] });
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["tables/tables", "automations"]
+      fixtures: ["tables/tables"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
