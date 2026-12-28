@@ -4,6 +4,9 @@ const { DEVICES } = require('./cypress/support/devices.cjs')
 const cypressSplit = require("cypress-split")
 
 module.exports = defineConfig({
+  // Cypress 16 deprecated the bundled Electron as a test browser and will remove it. Local runs
+  // (bin/dev-e2e) use an installed Chrome; CI installs one in run-e2e-tests.yaml.
+  defaultBrowser: "chrome",
   viewportWidth: 1280,
   viewportHeight: 720,
   // Cypress 16 dropped the default keystrokeDelay from 10ms to 0. BlockNote's

@@ -195,10 +195,19 @@ jobs:
           key: e2e-timings-${{ github.run_id }}
           restore-keys: e2e-timings-
 
+      # Cypress deprecated its bundled Electron as a test browser (16.0.0). The arm64 runner image
+      # ships only Firefox, and the suite needs a Chromium browser (CDP throttling, touch devices).
+      - name: Install Chrome
+        id: chrome
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
+        with:
+          chrome-version: stable
+
       - name: Cypress run
         uses: cypress-io/github-action@0e7f4b3b230a150d0d6fc4ab044a593e2c497601 # v7.4.11
         with:
           project: ./spec/e2e
+          browser: ${{ steps.chrome.outputs.chrome-path }}
           install: false # already installed by `npm ci`
           wait-on: http://localhost:3000
           config: baseUrl=http://localhost:3000
