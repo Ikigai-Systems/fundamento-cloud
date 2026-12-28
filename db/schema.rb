@@ -450,6 +450,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_171941) do
     t.string "owner_type", null: false
     t.binary "sync"
     t.datetime "updated_at", null: false
+    t.integer "sync_version", default: 0, null: false
     t.index ["owner_type", "owner_id"], name: "index_object_contents_on_owner_type_and_owner_id", unique: true
   end
 
