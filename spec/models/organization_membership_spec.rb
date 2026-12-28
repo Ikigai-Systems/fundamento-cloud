@@ -240,7 +240,7 @@ RSpec.describe OrganizationMembership, type: :model do
   # longer authenticate, but the rows stayed forever, out of the owner's sight on the
   # authorized applications page, and a refresh token kept minting new ones.
   describe "OAuth credentials" do
-    fixtures :oauth_applications, :oauth_access_grants, :oauth_access_tokens
+    before { seed "cases/oauth" }
 
     let(:membership) { organization_memberships.om_is_pawel }
 

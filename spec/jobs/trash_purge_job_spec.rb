@@ -4,7 +4,8 @@ require "rails_helper"
 # organizations accumulate forever, and the rows they keep alive -- every space,
 # document, table and blob under them -- accumulate with them.
 RSpec.describe TrashPurgeJob do
-  fixtures "tables/tables", "tables/columns", "tables/rows", :oauth_applications, :oauth_access_grants, :oauth_access_tokens
+  fixtures "tables/tables", "tables/columns", "tables/rows"
+  before { seed "cases/oauth" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

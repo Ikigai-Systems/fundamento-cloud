@@ -6,7 +6,8 @@ require "rubygems/package"
 # the properties that matter are the same in all three: it contains this tenant's rows,
 # only this tenant's rows, and nothing secret.
 RSpec.describe Tenant::ExportBuilder do
-  fixtures "tables/tables", :api_tokens
+  fixtures "tables/tables"
+  before { seed "cases/api_tokens" }
 
   let(:organization) { organizations.is }
   let(:other_organization) { organizations.hc }

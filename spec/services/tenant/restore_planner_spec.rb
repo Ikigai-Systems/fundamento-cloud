@@ -6,8 +6,8 @@ require "rails_helper"
 # whether to run a restore from this, so it has to be complete about what it would touch
 # and honest about what it cannot do.
 RSpec.describe Tenant::RestorePlanner do
-  fixtures "tables/tables", "tables/columns", "tables/rows", :api_tokens
-  before { seed "cases/document_content" }
+  fixtures "tables/tables", "tables/columns", "tables/rows"
+  before { seed "cases/api_tokens", "cases/document_content" }
 
   let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }

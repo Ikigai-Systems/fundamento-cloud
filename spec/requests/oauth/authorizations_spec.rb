@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "OAuth authorization", type: :request do
-  fixtures :oauth_applications, :oauth_access_tokens
+  before { seed "cases/oauth" }
 
   let(:pawel) { users.pawel }
-  let(:application) { oauth_applications(:mcp) }
+  let(:application) { oauth_applications.mcp }
   let(:code_verifier) { SecureRandom.urlsafe_base64(48) }
   let(:authorize_params) do
     {
@@ -226,7 +226,7 @@ RSpec.describe "OAuth authorization", type: :request do
     # What a copy of the database holds is the digest. With a plain fallback it would still be
     # accepted as the token itself.
     it "rejects the stored digest presented as a token" do
-      stored = oauth_access_tokens(:is_pawel)
+      stored = oauth_access_tokens.is_pawel
 
       call_mcp(stored.token)
       expect(response).to have_http_status(:unauthorized)
