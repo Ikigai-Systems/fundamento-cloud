@@ -5,8 +5,7 @@ require Rails.root.join("db/migrate/20261028140000_hash_plain_oauth_secrets")
 # Runs on boot for self-hosted installs, whose assistants may hold credentials issued before
 # hashing and never used since. They must keep working once the plain fallback is gone.
 RSpec.describe HashPlainOauthSecrets do
-  fixtures :users, :organizations, :organization_memberships, :oauth_applications,
-    :oauth_access_grants, :oauth_access_tokens
+  fixtures :oauth_applications, :oauth_access_grants, :oauth_access_tokens
 
   let(:application) { oauth_applications(:mcp) }
   let(:grant) { oauth_access_grants(:is_pawel) }

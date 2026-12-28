@@ -6,10 +6,7 @@ describe("Organization Invitations (Cloud Flow)", function() {
     // Enable cloud feature flag
     cy.appFlipper({flags: ["cloud"]});
     // Load fixtures
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces"]
-    });
+    cy.appScenario("oaken_base");
   });
 
   describe("Inviting existing user", () => {

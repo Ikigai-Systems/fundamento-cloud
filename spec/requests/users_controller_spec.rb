@@ -4,10 +4,8 @@ require "rails_helper"
 # React draws users (mentions, the @ menu, people columns) from this JSON, so it
 # needs what the UserAvatar view component uses: the picture and a display name.
 RSpec.describe "Users JSON", type: :request do
-  fixtures :organizations, :users, :organization_memberships
-
-  let(:pawel) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:pawel) { users.pawel }
+  let(:organization) { organizations.is }
 
   # 1x1 transparent PNG
   let(:png) { Base64.decode64("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=") }
@@ -79,7 +77,7 @@ RSpec.describe "Users JSON", type: :request do
 
     # A people cell or mention shows "Deleted user" on a 404.
     it "answers 404 for someone outside the organization" do
-      get user_path(users(:maria), format: :json)
+      get user_path(users.maria, format: :json)
 
       expect(response).to have_http_status(:not_found)
     end

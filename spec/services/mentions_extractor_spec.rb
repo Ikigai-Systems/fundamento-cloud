@@ -1,12 +1,10 @@
 require "rails_helper"
 
 RSpec.describe MentionsExtractor do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:user) { users(:stefan) }
-  let(:author) { users(:pawel) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:user) { users.stefan }
+  let(:author) { users.pawel }
 
   def unique_id(prefix = "id")
     "#{prefix}_#{SecureRandom.hex(6)}"
@@ -38,7 +36,7 @@ RSpec.describe MentionsExtractor do
   end
 
   context "extracting user mentions from document versions" do
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     it "returns mentions targeting the specified user" do
       mention_id = unique_id("mention")
@@ -66,7 +64,7 @@ RSpec.describe MentionsExtractor do
     it "does not return document/table mentions" do
       mention_id = unique_id("mention")
       document.versions.create!(
-        content_blocks: mention_content(mention_id, entity: "document", entity_id: documents(:two).id),
+        content_blocks: mention_content(mention_id, entity: "document", entity_id: documents.two.id),
         created_by: author
       )
 
@@ -100,7 +98,7 @@ RSpec.describe MentionsExtractor do
   end
 
   context "current vs non-current mentions" do
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     it "links current mentions to document path" do
       mention_id = unique_id("mention")
@@ -156,8 +154,8 @@ RSpec.describe MentionsExtractor do
   end
 
   context "mentions from comments" do
-    let(:document) { documents(:one) }
-    let(:org_membership) { organization_memberships(:om_is_pawel) }
+    let(:document) { documents.one }
+    let(:org_membership) { organization_memberships.om_is_pawel }
 
     it "includes mentions from document comments" do
       mention_id = unique_id("mention")
@@ -189,7 +187,7 @@ RSpec.describe MentionsExtractor do
   end
 
   context "deduplication" do
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     it "deduplicates mentions by mention_id across versions" do
       mention_id = unique_id("mention")
@@ -213,8 +211,8 @@ RSpec.describe MentionsExtractor do
 
   context "multiple documents" do
     it "extracts mentions from all provided documents" do
-      doc1 = documents(:one)
-      doc2 = documents(:two)
+      doc1 = documents.one
+      doc2 = documents.two
 
       id1 = unique_id("mention")
       id2 = unique_id("mention")
@@ -234,7 +232,7 @@ RSpec.describe MentionsExtractor do
   end
 
   context "edge cases" do
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     it "returns empty array for documents with no versions or comments" do
       mentions = described_class.get_all_mentions([document], user)
@@ -248,7 +246,7 @@ RSpec.describe MentionsExtractor do
   end
 
   it "returns Mention structs carrying the document's stored title and icon" do
-    document = documents(:one)
+    document = documents.one
     document.update!(title: "📝 My Document")
     mention_id = unique_id("mention")
     document.versions.create!(
@@ -263,7 +261,7 @@ RSpec.describe MentionsExtractor do
   end
 
   it "mention carries the color of the mentioning document" do
-    document = documents(:one)
+    document = documents.one
     document.update!(color: "orange")
     document.versions.create!(
       content_blocks: mention_content(unique_id("mention"), entity: "user", entity_id: user.id),

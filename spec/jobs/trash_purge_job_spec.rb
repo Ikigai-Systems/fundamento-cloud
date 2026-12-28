@@ -4,12 +4,10 @@ require "rails_helper"
 # organizations accumulate forever, and the rows they keep alive -- every space,
 # document, table and blob under them -- accumulate with them.
 RSpec.describe TrashPurgeJob do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", "tables/columns", "tables/rows",
-           :oauth_applications, :oauth_access_grants, :oauth_access_tokens
+  fixtures "tables/tables", "tables/columns", "tables/rows", :oauth_applications, :oauth_access_grants, :oauth_access_tokens
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
 
   def trash_at(record, time)
     record.trash!(by: user)
@@ -89,7 +87,7 @@ RSpec.describe TrashPurgeJob do
   end
 
   describe "documents" do
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     it "destroys documents trashed longer ago than the retention window" do
       trash_at(document, (Trashable::RETENTION + 1.day).ago)
@@ -112,7 +110,7 @@ RSpec.describe TrashPurgeJob do
     # without this the hierarchy accumulates nodes pointing at destroyed documents
     # forever: renderers tolerate them, so nothing breaks visibly while the JSON grows.
     it "removes the purged document's node from the space hierarchy" do
-      child = documents(:two)
+      child = documents.two
       space = document.space
       space.update!(hierarchy: [
         { "id" => document.id, "children" => [{ "id" => child.id, "children" => [] }] }

@@ -1,13 +1,11 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ObjectReferences", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
-  let(:pawel_ikigai_systems) { organization_memberships(:om_is_pawel) }
-  let(:document_one) { documents(:one) }
-  let(:document_two) { documents(:two) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
+  let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
+  let(:document_one) { documents.one }
+  let(:document_two) { documents.two }
 
   let!(:pawel_is_token) do
     ApiToken.create!(
@@ -95,8 +93,8 @@ RSpec.describe "Api::V1::ObjectReferences", type: :request do
     end
 
     context "authorization" do
-      let(:other_org) { organizations(:hc) }
-      let(:other_membership) { organization_memberships(:om_hc_pawel) }
+      let(:other_org) { organizations.hc }
+      let(:other_membership) { organization_memberships.om_hc_pawel }
       let!(:other_token) do
         ApiToken.create!(
           organization: other_org,

@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe ListTablesTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships
+  fixtures :space_memberships
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   let(:server_context) do
     {
@@ -77,7 +77,7 @@ RSpec.describe ListTablesTool, type: :model do
     it "excludes tables from organizations the user does not belong to" do
       other_context = {
         user_id: user.id,
-        organization_id: organizations(:hc).id
+        organization_id: organizations.hc.id
       }
 
       response = ListTablesTool.call(server_context: other_context)

@@ -193,9 +193,9 @@ RSpec.describe MarkdownFrontmatter do
   end
 
   describe "Document#to_frontmatter read back by extract_frontmatter" do
-    fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :object_contents
+    fixtures :object_contents
 
-    let(:document) { documents(:one) }
+    let(:document) { documents.one }
 
     def tag!(document, *names)
       TagsService.new(object: document, organization: document.organization).update_tags(names)

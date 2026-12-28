@@ -2,10 +2,7 @@ describe("User Avatar", function() {
   before(() => {
     cy.app("clean");
     // Load fixtures with users and organizations
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users"]
-    });
+    cy.appScenario("oaken_people");
   });
 
   beforeEach(() => {

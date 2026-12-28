@@ -3,10 +3,8 @@ require "rails_helper"
 # Tenant exports shipped with nothing to run them, so an archive only existed if somebody
 # remembered to take one. A backup that has to be remembered is not one.
 RSpec.describe TenantBackupJob do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
 
   it "is on the recurring schedule" do
     classes = YAML.load_file(Rails.root.join("config/recurring.yml")).values.map { |entry| entry["class"] }

@@ -10,10 +10,10 @@ RSpec.describe PublicController, type: :request do
     end
   end
 
-  fixtures :organizations, :spaces, :users, :organization_memberships, :documents, :versions, :public_links
+  fixtures :versions, :public_links
 
-  let(:pawel) { users(:pawel) }
-  let(:document) { documents(:two) }
+  let(:pawel) { users.pawel }
+  let(:document) { documents.two }
   let(:public_link) { public_links(:public_link_to_two) }
   let(:public_url) { "/public/#{public_link.id}" }
 
@@ -130,8 +130,8 @@ RSpec.describe PublicController, type: :request do
   end
 
   describe "GET #attachment" do
-    let(:organization) { organizations(:is) }
-    let(:space) { spaces(:is_default) }
+    let(:organization) { organizations.is }
+    let(:space) { spaces.is_default }
     let(:attachment) { Attachment.create!(organization: organization, parent: document, filename: "test.txt", mime_type: "text/plain", data: "test data") }
 
     context "when user is not authenticated" do

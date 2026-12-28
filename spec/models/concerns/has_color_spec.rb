@@ -2,10 +2,8 @@
 require "rails_helper"
 
 RSpec.describe HasColor do
-  fixtures :organizations, :spaces
-
-  let(:organization) { organizations(:hc) }
-  let(:space) { spaces(:hc_default) }
+  let(:organization) { organizations.hc }
+  let(:space) { spaces.hc_default }
   let(:all_names) { "crimson, orange, lime, teal, blue, indigo, magenta, slate" }
 
   shared_examples "a record with a color" do

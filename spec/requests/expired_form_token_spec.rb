@@ -7,10 +7,8 @@ require "rails_helper"
 #
 # The test environment switches forgery protection off, which is why no spec saw this before.
 RSpec.describe "Forms posted with an expired token", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:pawel) { users(:pawel) }
-  let(:is_org) { organizations(:is) }
+  let(:pawel) { users.pawel }
+  let(:is_org) { organizations.is }
 
   around do |example|
     ActionController::Base.allow_forgery_protection = true

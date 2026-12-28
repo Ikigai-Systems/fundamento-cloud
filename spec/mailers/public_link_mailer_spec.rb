@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe PublicLinkMailer, type: :mailer do
-  fixtures :organizations, :users, :organization_memberships, :documents, :spaces
-
   describe "#invitation_instructions" do
-    let(:membership) { organization_memberships(:om_is_pawel) }
+    let(:membership) { organization_memberships.om_is_pawel }
     let(:document) { Document.first }
     let(:public_link) { PublicLink.new(id: "preview", object: document) }
     let(:mail) do

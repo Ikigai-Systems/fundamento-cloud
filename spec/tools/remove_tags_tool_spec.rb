@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe RemoveTagsTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :object_contents
+  fixtures :space_memberships, :object_contents
 
-  let(:user) { users(:pawel) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:document) { documents.one }
   let(:organization) { document.organization }
   let(:space) { document.space }
 
@@ -204,7 +204,7 @@ RSpec.describe RemoveTagsTool, type: :model do
 
       it "returns not found error response when user doesn't have authorization" do
         unauthorized_context = {
-          user_id: users(:maria).id,
+          user_id: users.maria.id,
           organization_id: organization.id
         }
 

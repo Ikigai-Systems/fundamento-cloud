@@ -1,17 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Formula::ActionExecutor, type: :service do
-  fixtures :users
-  fixtures :organizations
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures "tables/tables"
   fixtures "tables/columns"
   fixtures "tables/rows"
   fixtures "tables/cells"
 
-  let(:space) { spaces(:is_default) }
-  let(:organization_membership) { organization_memberships(:om_is_pawel) }
+  let(:space) { spaces.is_default }
+  let(:organization_membership) { organization_memberships.om_is_pawel }
   let(:action_executor) { Formula::ActionExecutor.new(dry_mode: true, space: space, organization_membership: organization_membership) }
   let(:engine) { Formula::Engine.new }
 
@@ -187,7 +183,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
   end
 
   describe "UpdateDocument and UpdateTable" do
-    let(:organization) { organizations(:is) }
+    let(:organization) { organizations.is }
     let(:document) { Document.create!(title: "Plan", organization: organization, space: space) }
     let!(:new_table) { Table.create!(name: "Backlog", organization: organization, space: space) }
 

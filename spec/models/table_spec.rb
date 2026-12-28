@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Table, type: :model do
-  fixtures :organizations, :spaces, :documents
-
-  let(:organization) { organizations(:hc) }
-  let(:space) { spaces(:hc_default) }
+  let(:organization) { organizations.hc }
+  let(:space) { spaces.hc_default }
   let!(:table) do
     Table.create!(
       id: "hctable001",
@@ -15,8 +13,8 @@ RSpec.describe Table, type: :model do
   end
 
   describe "object_reference cleanup on destroy" do
-    let(:is_org) { organizations(:is) }
-    let(:is_space) { spaces(:is_default) }
+    let(:is_org) { organizations.is }
+    let(:is_space) { spaces.is_default }
 
     it "nullifies target_id on object_references pointing to deleted table" do
       target_table = is_org.tables.create!(
@@ -24,7 +22,7 @@ RSpec.describe Table, type: :model do
         space: is_space
       )
 
-      source_doc = documents(:one)
+      source_doc = documents.one
 
       om = ObjectReference.create!(
         id: SecureRandom.uuid,

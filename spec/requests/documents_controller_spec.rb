@@ -1,12 +1,10 @@
 require "rails_helper"
 
 RSpec.describe DocumentsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
-  let(:is_default_space) { spaces(:is_default) }
-  let(:document_one) { documents(:one) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
+  let(:is_default_space) { spaces.is_default }
+  let(:document_one) { documents.one }
 
   describe "GET /d/:id" do
     context "when authenticated" do
@@ -25,7 +23,7 @@ RSpec.describe DocumentsController, type: :request do
 
       # Table cells and mentions tell "deleted" from "no access" by these two statuses.
       it "answers 403 with JSON for a document in a space the user can't open" do
-        sign_in users(:stefan)
+        sign_in users.stefan
         post select_organization_path(ikigai_systems)
         private_space = ikigai_systems.spaces.create!(name: "Locked Room", access_mode: :private)
         document = private_space.documents.create!(title: "Secret Checklist", organization: ikigai_systems)
@@ -186,7 +184,7 @@ RSpec.describe DocumentsController, type: :request do
 
       context "archiving" do
         let(:space) { is_default_space }
-        let(:child) { documents(:two) }
+        let(:child) { documents.two }
         let(:grandchild) { space.documents.create!(title: "Grandchild", organization: ikigai_systems) }
         let(:trashed_child) { space.documents.create!(title: "Trashed", organization: ikigai_systems) }
         let(:sibling) { space.documents.create!(title: "Sibling", organization: ikigai_systems) }
@@ -291,7 +289,7 @@ RSpec.describe DocumentsController, type: :request do
         end
 
         it "rejects a user without edit permission and leaves the color alone" do
-          sign_in users(:stefan)
+          sign_in users.stefan
           post select_organization_path(ikigai_systems)
           private_space = ikigai_systems.spaces.create!(name: "Locked Room", access_mode: :private)
           document = private_space.documents.create!(title: "Secret", organization: ikigai_systems, color: "blue")
@@ -322,23 +320,23 @@ RSpec.describe DocumentsController, type: :request do
       sign_in pawel
       post select_organization_path(ikigai_systems)
       is_default_space.update!(hierarchy: [
-        { "id" => document_one.id, "children" => [{ "id" => documents(:two).id, "children" => [] }] }
+        { "id" => document_one.id, "children" => [{ "id" => documents.two.id, "children" => [] }] }
       ])
-      documents(:two).trash!(by: pawel)
+      documents.two.trash!(by: pawel)
     end
 
     it "omits the trashed child instead of failing" do
       get hierarchy_document_path(document_one), headers: { "Turbo-Frame" => "content" }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include(documents(:two).title)
+      expect(response.body).not_to include(documents.two.title)
     end
   end
 
   describe "comments on blocks the document no longer has" do
     fixtures :versions, :document_blocks
 
-    let(:document) { documents(:two) }
+    let(:document) { documents.two }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 
     before do
@@ -349,7 +347,7 @@ RSpec.describe DocumentsController, type: :request do
     def comment_on(block_id)
       document.comments.create!(
         organization: ikigai_systems,
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization_membership: organization_memberships.om_is_pawel,
         content: [{"type" => "paragraph", "content" => []}],
         anchor_block_id: block_id
       )

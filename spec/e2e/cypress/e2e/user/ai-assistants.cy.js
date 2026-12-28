@@ -1,10 +1,7 @@
 describe("AI Assistants", function() {
   before(() => {
     cy.app("clean");
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces"]
-    });
+    cy.appScenario("oaken_base");
   });
 
   beforeEach(() => {

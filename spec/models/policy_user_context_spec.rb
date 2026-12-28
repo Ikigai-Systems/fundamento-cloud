@@ -1,17 +1,15 @@
 require "rails_helper"
 
 RSpec.describe PolicyUserContext, type: :model do
-  fixtures :organizations, :users, :organization_memberships
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:john) { users.john } # Not in any organization
 
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:john) { users(:john) } # Not in any organization
-
-  let(:om_is_pawel) { organization_memberships(:om_is_pawel) }
-  let(:om_is_stefan) { organization_memberships(:om_is_stefan) }
-  let(:om_hc_pawel) { organization_memberships(:om_hc_pawel) }
+  let(:om_is_pawel) { organization_memberships.om_is_pawel }
+  let(:om_is_stefan) { organization_memberships.om_is_stefan }
+  let(:om_hc_pawel) { organization_memberships.om_hc_pawel }
 
   describe "#initialize with OrganizationMembership" do
     subject { described_class.new(om_is_pawel) }

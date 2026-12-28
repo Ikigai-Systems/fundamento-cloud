@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe RunFormulaTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   let(:server_context) do
     {
@@ -95,7 +93,7 @@ RSpec.describe RunFormulaTool, type: :model do
       let(:server_context) do
         {
           user_id: user.id,
-          organization_id: organizations(:another).id
+          organization_id: organizations.another.id
         }
       end
 

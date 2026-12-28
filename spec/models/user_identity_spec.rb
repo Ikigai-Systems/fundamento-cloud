@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe UserIdentity, type: :model do
-  fixtures :users
-
-  let(:user) { users(:pawel) }
+  let(:user) { users.pawel }
 
   describe "validations" do
     it "is valid with valid attributes" do

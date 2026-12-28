@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Document, type: :model do
-  fixtures :organizations, :spaces, :documents, :object_references
+  fixtures :object_references
 
   describe "#contributors" do
-    fixtures :users, :organization_memberships, :document_editing_sessions
+    fixtures :document_editing_sessions
 
     it "returns unique users from editing sessions ordered by name" do
-      document = documents(:one)
+      document = documents.one
       contributors = document.contributors
 
       expect(contributors).to be_an(ActiveRecord::Relation)
@@ -16,7 +16,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "includes both editors and viewers" do
-      document = documents(:one)
+      document = documents.one
       contributors = document.contributors
 
       expect(contributors.map(&:id)).to include("user_pawel")
@@ -24,7 +24,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "returns empty relation when no editing sessions exist" do
-      document = documents(:two)
+      document = documents.two
       document.editing_sessions.delete_all
 
       expect(document.contributors).to be_empty
@@ -39,16 +39,16 @@ RSpec.describe Document, type: :model do
     end
 
     it "requires a space" do
-      document = Document.new(organization: organizations(:is))
+      document = Document.new(organization: organizations.is)
       expect(document.valid?).to be false
       expect(document.errors[:space]).to include("must exist")
     end
   end
 
   describe "object_reference cleanup on destroy" do
-    let(:organization) { organizations(:is) }
-    let(:source_doc) { documents(:one) }
-    let(:target_doc) { documents(:two) }
+    let(:organization) { organizations.is }
+    let(:source_doc) { documents.one }
+    let(:target_doc) { documents.two }
 
     it "nullifies target_id on object_references pointing to deleted document" do
       om = ObjectReference.create!(
@@ -91,7 +91,7 @@ RSpec.describe Document, type: :model do
   # pointing at it marked broken rather than dangling.
   describe "object references on destroy" do
     it "deletes the references the document was the source of" do
-      document = documents(:one)
+      document = documents.one
 
       expect { document.destroy! }
         .to change { ObjectReference.where(source_type: "Document", source_id: "one").count }
@@ -102,7 +102,7 @@ RSpec.describe Document, type: :model do
       reference = object_references(:doc_mention_to_doc)
       expect(reference.target_id).to eq("two")
 
-      documents(:two).destroy!
+      documents.two.destroy!
 
       expect(reference.reload.target_id).to be_nil
       expect(reference.reload).to be_broken
@@ -113,13 +113,11 @@ RSpec.describe Document, type: :model do
   # association -- so destroying an imported document raised ActiveRecord::InvalidForeignKey.
   # Every imported document was undeletable, and TrashPurgeJob could never purge one.
   describe "a document that came from an import" do
-    fixtures :users, :organization_memberships
-
     it "can be destroyed, and the import record survives saying so" do
-      document = documents(:one)
+      document = documents.one
       session = ImportSession.create!(
         organization: document.organization, space: document.space,
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization_membership: organization_memberships.om_is_pawel,
         expires_at: 1.day.from_now
       )
       import_file = ImportFile.create!(
@@ -134,15 +132,15 @@ RSpec.describe Document, type: :model do
   end
 
   describe "comments on blocks the document no longer has" do
-    fixtures :users, :organization_memberships, :versions, :document_blocks
+    fixtures :versions, :document_blocks
 
-    let(:document) { documents(:two) }
+    let(:document) { documents.two }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 
     def comment_on(block_id)
       document.comments.create!(
-        organization: organizations(:is),
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization: organizations.is,
+        organization_membership: organization_memberships.om_is_pawel,
         content: [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}],
         anchor_block_id: block_id
       )
@@ -150,7 +148,7 @@ RSpec.describe Document, type: :model do
 
     def save_version_without_the_removed_block
       document.versions.create!(
-        created_by: users(:pawel),
+        created_by: users.pawel,
         content_blocks: document.current_blocks.reject { |block| block["id"] == removed_block_id }
       )
     end
@@ -171,8 +169,8 @@ RSpec.describe Document, type: :model do
         on_kept_block = comment_on("initialBlockId")
         on_removed_block = comment_on(removed_block_id)
         on_document = document.comments.create!(
-          organization: organizations(:is),
-          organization_membership: organization_memberships(:om_is_pawel),
+          organization: organizations.is,
+          organization_membership: organization_memberships.om_is_pawel,
           content: [{"type" => "paragraph", "content" => []}]
         )
 
@@ -186,10 +184,10 @@ RSpec.describe Document, type: :model do
     end
 
     it "has no comments on removed blocks while it is a draft" do
-      draft = documents(:one)
+      draft = documents.one
       draft.comments.create!(
-        organization: organizations(:is),
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization: organizations.is,
+        organization_membership: organization_memberships.om_is_pawel,
         content: [{"type" => "paragraph", "content" => []}],
         anchor_block_id: "any-block"
       )

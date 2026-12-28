@@ -3,7 +3,6 @@ require "rails_helper"
 # Ceilings that keep a table small enough for the snapshot builder to handle. They are
 # enforced at every entry point that can grow a table, not just in the UI.
 RSpec.describe "Table size limits", type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }

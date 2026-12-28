@@ -6,10 +6,9 @@ require "rails_helper"
 # whether to run a restore from this, so it has to be complete about what it would touch
 # and honest about what it cannot do.
 RSpec.describe Tenant::RestorePlanner do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", "tables/columns", "tables/rows", :object_contents, :api_tokens
+  fixtures "tables/tables", "tables/columns", "tables/rows", :object_contents, :api_tokens
 
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
   let(:reader) { Tenant::ExportReader.new(archive.io) }
 
@@ -128,7 +127,7 @@ RSpec.describe Tenant::RestorePlanner do
   end
 
   it "refuses an archive belonging to a different organization" do
-    other = Tenant::ExportBuilder.new(organizations(:hc)).build
+    other = Tenant::ExportBuilder.new(organizations.hc).build
 
     begin
       planner = described_class.new(

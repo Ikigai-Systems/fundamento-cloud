@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe TeamsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :teams, :team_memberships, :spaces
+  fixtures :teams, :team_memberships
 
-  let(:manager) { users(:pawel) }
-  let(:member) { users(:stefan) }
-  let(:organization) { organizations(:hc) }
+  let(:manager) { users.pawel }
+  let(:member) { users.stefan }
+  let(:organization) { organizations.hc }
   let(:team) { teams(:hc_administrators) }
 
   describe "GET #index" do

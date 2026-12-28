@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "API tokens page", type: :request do
-  fixtures :users, :organizations, :organization_memberships
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
 
   before do
     sign_in user

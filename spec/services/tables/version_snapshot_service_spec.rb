@@ -1,12 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::VersionSnapshotService, type: :service do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
 
   def edit_as(user, cell, value)
     Current.set(user: user, change_source: "ui") { cell.update!(value: value) }

@@ -1,18 +1,16 @@
 require "rails_helper"
 
 RSpec.describe OrganizationMembershipPolicy, type: :policy do
-  fixtures :organizations, :users, :organization_memberships
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:maria) { users.maria }
+  let(:john) { users.john }
 
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:maria) { users(:maria) }
-  let(:john) { users(:john) }
-
-  let(:om_is_pawel) { organization_memberships(:om_is_pawel) } # manager in is_org
-  let(:om_is_stefan) { organization_memberships(:om_is_stefan) } # member in is_org
-  let(:om_hc_maria) { organization_memberships(:om_hc_maria) } # member in hc_org
+  let(:om_is_pawel) { organization_memberships.om_is_pawel } # manager in is_org
+  let(:om_is_stefan) { organization_memberships.om_is_stefan } # member in is_org
+  let(:om_hc_maria) { organization_memberships.om_hc_maria } # member in hc_org
 
   subject { described_class }
 

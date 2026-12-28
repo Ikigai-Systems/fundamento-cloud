@@ -1,16 +1,16 @@
 require "rails_helper"
 
 RSpec.describe TeamMembership, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :teams, :team_memberships
+  fixtures :teams, :team_memberships
 
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:john) { users(:john) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:john) { users.john }
 
-  let(:om_is_pawel) { organization_memberships(:om_is_pawel) }
-  let(:om_is_stefan) { organization_memberships(:om_is_stefan) }
-  let(:om_hc_stefan) { organization_memberships(:om_hc_stefan) }
-  let(:om_hc_maria) { organization_memberships(:om_hc_maria) }
+  let(:om_is_pawel) { organization_memberships.om_is_pawel }
+  let(:om_is_stefan) { organization_memberships.om_is_stefan }
+  let(:om_hc_stefan) { organization_memberships.om_hc_stefan }
+  let(:om_hc_maria) { organization_memberships.om_hc_maria }
 
   let(:hc_administrators_team) { teams(:hc_administrators) }
 

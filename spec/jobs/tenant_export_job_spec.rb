@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe TenantExportJob do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
 
   it "produces a completed export for the organization" do
     expect { described_class.perform_now(organization) }.to change(TenantExport, :count).by(1)

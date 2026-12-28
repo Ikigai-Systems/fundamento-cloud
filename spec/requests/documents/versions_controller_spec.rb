@@ -1,12 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Documents::VersionsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships,
-           :spaces, :documents, :document_editing_sessions
+  fixtures :document_editing_sessions
 
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
-  let(:document) { documents(:two) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
+  let(:document) { documents.two }
 
   before do
     sign_in pawel
@@ -47,14 +46,14 @@ RSpec.describe Documents::VersionsController, type: :request do
     it "claims unlinked editing sessions for the document" do
       session1 = DocumentEditingSession.create!(
         document: document,
-        member: organization_memberships(:om_is_pawel),
+        member: organization_memberships.om_is_pawel,
         connected_at: 1.hour.ago,
         disconnected_at: 30.minutes.ago,
         edited: true
       )
       session2 = DocumentEditingSession.create!(
         document: document,
-        member: organization_memberships(:om_is_stefan),
+        member: organization_memberships.om_is_stefan,
         connected_at: 1.hour.ago,
         disconnected_at: 30.minutes.ago,
         edited: false
@@ -77,7 +76,7 @@ RSpec.describe Documents::VersionsController, type: :request do
       )
       already_linked = DocumentEditingSession.create!(
         document: document,
-        member: organization_memberships(:om_is_pawel),
+        member: organization_memberships.om_is_pawel,
         connected_at: 2.hours.ago,
         disconnected_at: 1.hour.ago,
         edited: true,
@@ -106,13 +105,13 @@ RSpec.describe Documents::VersionsController, type: :request do
 
       DocumentEditingSession.create!(
         document: document,
-        member: organization_memberships(:om_is_pawel),
+        member: organization_memberships.om_is_pawel,
         connected_at: 1.hour.ago,
         edited: true
       )
       DocumentEditingSession.create!(
         document: document,
-        member: organization_memberships(:om_is_stefan),
+        member: organization_memberships.om_is_stefan,
         connected_at: 1.hour.ago,
         edited: false
       )
@@ -122,7 +121,7 @@ RSpec.describe Documents::VersionsController, type: :request do
       version = document.versions.order(created_at: :desc).first
       expect(version.editing_sessions.count).to eq(2)
       expect(version.editor_sessions.count).to eq(1)
-      expect(version.editor_sessions.first.member).to eq(organization_memberships(:om_is_pawel))
+      expect(version.editor_sessions.first.member).to eq(organization_memberships.om_is_pawel)
     end
   end
 

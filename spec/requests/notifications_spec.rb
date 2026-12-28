@@ -3,11 +3,11 @@ require "rails_helper"
 # The bell is a lazy Turbo frame in every layout, so this endpoint is rendered on
 # every page view in the app. Nothing covered it before.
 RSpec.describe "GET /notifications", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :object_references
+  fixtures :object_references
 
-  let(:organization) { organizations(:is) }
-  let(:user) { users(:stefan) }
-  let(:membership) { organization_memberships(:om_is_stefan) }
+  let(:organization) { organizations.is }
+  let(:user) { users.stefan }
+  let(:membership) { organization_memberships.om_is_stefan }
 
   before do
     sign_in user
@@ -59,9 +59,9 @@ RSpec.describe "GET /notifications", type: :request do
   it "does not count mentions of other users" do
     ObjectReference.create!(
       source_node_id: "someone-else",
-      source: documents(:one),
+      source: documents.one,
       target_type: "User",
-      target_id: users(:pawel).id,
+      target_id: users.pawel.id,
       title: "Pawel",
       current: true,
       organization: organization

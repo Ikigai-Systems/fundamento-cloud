@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe ListObjectsByTagsTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :tags, :object_tags
+  fixtures :space_memberships, :tags, :object_tags
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:document) { documents.one }
 
   let(:server_context) do
     {
@@ -187,7 +187,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "filtering by space" do
-      let(:another_space) { spaces(:is_stefans) }
+      let(:another_space) { spaces.is_stefans }
       let(:another_doc) do
         Document.create!(
           title: "Document in Another Space",
@@ -248,9 +248,9 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
     end
 
     context "authorization and access control" do
-      let(:hc_org) { organizations(:hc) }
-      let(:hc_private_space) { spaces(:hc_pawels) }
-      let(:maria_user) { users(:maria) }
+      let(:hc_org) { organizations.hc }
+      let(:hc_private_space) { spaces.hc_pawels }
+      let(:maria_user) { users.maria }
       let(:maria_context) do
         {
           user_id: maria_user.id,
@@ -285,7 +285,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
       it "returns not found error response when user doesn't belong to the organization" do
         invalid_context = {
           user_id: user.id,
-          organization_id: organizations(:another).id
+          organization_id: organizations.another.id
         }
 
         response = ListObjectsByTagsTool.call(

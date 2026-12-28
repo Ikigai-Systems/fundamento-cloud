@@ -1,8 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe Space, type: :model do
-  fixtures :organizations, :spaces
-
   let(:hierarchy) do
     [
       { "id" => "doc_16", "children" => [] },
@@ -290,25 +288,23 @@ RSpec.describe Space, type: :model do
   end
 
   describe "#documents_from_hierarchy" do
-    fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-    let(:space) { spaces(:is_default) }
+    let(:space) { spaces.is_default }
 
     it "returns only the documents that exist, ignoring orphaned entries" do
       space.update!(hierarchy: [
-        { "id" => "does-not-exist", "children" => [{ "id" => documents(:one).id, "children" => [] }] }
+        { "id" => "does-not-exist", "children" => [{ "id" => documents.one.id, "children" => [] }] }
       ])
 
       result = space.documents_from_hierarchy(scope: space.documents.select(:id, :title))
 
-      expect(result.map(&:id)).to eq([documents(:one).id])
+      expect(result.map(&:id)).to eq([documents.one.id])
     end
 
     it "does not mutate the hierarchy" do
       # It used to splice orphans out in memory without saving — surprising for a reader,
       # redone on every render, and persistable by an unrelated later save.
       hierarchy = [
-        { "id" => "does-not-exist", "children" => [{ "id" => documents(:one).id, "children" => [] }] }
+        { "id" => "does-not-exist", "children" => [{ "id" => documents.one.id, "children" => [] }] }
       ]
       space.update!(hierarchy: hierarchy)
 
@@ -320,19 +316,17 @@ RSpec.describe Space, type: :model do
     end
 
     it "uses the given scope for the lookup" do
-      space.update!(hierarchy: [{ "id" => documents(:one).id, "children" => [] }])
+      space.update!(hierarchy: [{ "id" => documents.one.id, "children" => [] }])
 
       result = space.documents_from_hierarchy(scope: space.documents.select(:id, :title))
 
-      expect(result.map(&:id)).to eq([documents(:one).id])
+      expect(result.map(&:id)).to eq([documents.one.id])
       expect { result.first.archived }.to raise_error(ActiveModel::MissingAttributeError)
     end
   end
 
   describe "#insert_hierarchy_node!" do
-    fixtures :documents
-
-    let(:space) { spaces(:is_default) }
+    let(:space) { spaces.is_default }
 
     it "appends at the root when no parent is given" do
       space.insert_hierarchy_node!("doc_a")
@@ -401,7 +395,7 @@ RSpec.describe Space, type: :model do
   end
 
   describe "#with_locked_hierarchy" do
-    let(:space) { spaces(:is_default) }
+    let(:space) { spaces.is_default }
 
     it "yields a freshly loaded instance rather than the receiver" do
       space.update!(hierarchy: [])
@@ -452,8 +446,8 @@ RSpec.describe Space, type: :model do
   end
 
   describe ".with_locked_hierarchies" do
-    let(:source) { spaces(:is_default) }
-    let(:destination) { spaces(:is_stefans) }
+    let(:source) { spaces.is_default }
+    let(:destination) { spaces.is_stefans }
 
     it "yields both spaces locked and saves both" do
       source.update!(hierarchy: [{ "id" => "doc_a", "children" => [] }])

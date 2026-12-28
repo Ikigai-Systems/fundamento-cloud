@@ -21,7 +21,7 @@ RSpec.describe CiLabels::DockerIgnore do
 
   [
     "spec/e2e/cypress/e2e/a.cy.js",
-    "spec/fixtures/users.yml",
+    "spec/fixtures/automations.yml",
     "app/models/user.rb",
     "README.md",
     ".dockerignore",

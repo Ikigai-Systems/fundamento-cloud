@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe HierarchyPaths do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:space) { spaces(:is_default) }
-  let(:one) { documents(:one) }
-  let(:two) { documents(:two) }
+  let(:space) { spaces.is_default }
+  let(:one) { documents.one }
+  let(:two) { documents.two }
 
   def node(document, children = [])
     {"id" => document.id, "children" => children}
@@ -79,9 +77,9 @@ RSpec.describe HierarchyPaths do
   end
 
   it "resolves ancestors across several spaces in a single query" do
-    other_space = organizations(:is).spaces.create!(name: "Other", access_mode: :public)
-    other_parent = other_space.documents.create!(title: "Other Parent", organization: organizations(:is))
-    other_child = other_space.documents.create!(title: "Other Child", organization: organizations(:is))
+    other_space = organizations.is.spaces.create!(name: "Other", access_mode: :public)
+    other_parent = other_space.documents.create!(title: "Other Parent", organization: organizations.is)
+    other_child = other_space.documents.create!(title: "Other Child", organization: organizations.is)
 
     space.update!(hierarchy: [node(one, [node(two)])])
     other_space.update!(hierarchy: [node(other_parent, [node(other_child)])])

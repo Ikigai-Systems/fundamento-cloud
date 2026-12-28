@@ -1,10 +1,8 @@
 require "rails_helper"
 
 RSpec.describe Formula::Engine, type: :model do
-  fixtures :organizations, :users, :organization_memberships
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
   let(:space) { nil }
 
   let(:engine) { Formula::Engine.new(
@@ -34,10 +32,9 @@ RSpec.describe Formula::Engine, type: :model do
   end
 
   describe "Table" do
-    fixtures :spaces
     fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-    let(:space) { spaces(:is_default) }
+    let(:space) { spaces.is_default }
 
     it "returns a table" do
       result = engine.evaluate("Table(\"#{tables_tables(:projects).id}\")")
@@ -67,7 +64,7 @@ RSpec.describe Formula::Engine, type: :model do
           id: "duplicate_projects",
           name: tables_tables(:projects).name,
           organization: organization,
-          space: spaces(:is_stefans)
+          space: spaces.is_stefans
         )
 
         expect {

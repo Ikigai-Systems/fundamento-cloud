@@ -3,19 +3,10 @@ describe("Table CRUD Operations", function () {
     cy.app("clean");
 
     // Load fixtures with tables, columns, rows, and cells
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-        "tables/tables",
-        "tables/columns",
-        "tables/rows",
-        "tables/cells"
-      ]
+      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"]
     });
 
     cy.login("pawel@ikigai.systems", "password");

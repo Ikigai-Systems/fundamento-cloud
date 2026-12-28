@@ -9,7 +9,7 @@ require "rails_helper"
 # test it. Each example runs inside DatabaseCleaner's transaction, so the added column rolls
 # back with everything else; only Rails' column cache needs clearing by hand.
 RSpec.describe "resolving an attachment during the id transition" do
-  fixtures :organizations, :documents, :spaces, :attachments
+  fixtures :attachments
 
   let(:attachment) { attachments(:one) }
 
@@ -37,7 +37,7 @@ RSpec.describe "resolving an attachment during the id transition" do
     end
 
     it "honours the scope it is given" do
-      expect { Attachment.resolve!(npi, scope: organizations(:hc).attachments) }
+      expect { Attachment.resolve!(npi, scope: organizations.hc.attachments) }
         .to raise_error(ActiveRecord::RecordNotFound)
     end
 

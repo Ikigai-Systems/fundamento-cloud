@@ -1,11 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Tables::TablesController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces,
-           "tables/tables", "tables/columns", "tables/rows"
+  fixtures "tables/tables", "tables/columns", "tables/rows"
 
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
   let(:table) { tables_tables(:projects) }
 
   describe "GET /t.json?mention=true" do
@@ -84,7 +83,7 @@ RSpec.describe Tables::TablesController, type: :request do
     end
 
     it "rejects a user without edit permission and leaves the color alone" do
-      sign_in users(:stefan)
+      sign_in users.stefan
       post select_organization_path(ikigai_systems)
       private_space = ikigai_systems.spaces.create!(name: "Locked Room", access_mode: :private)
       locked = private_space.tables.create!(organization: ikigai_systems, name: "Secret", color: "blue")

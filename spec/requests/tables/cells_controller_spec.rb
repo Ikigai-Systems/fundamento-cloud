@@ -1,9 +1,9 @@
 require 'rails_helper'
 
 RSpec.describe Tables::CellsController, type: :request do
-  fixtures :organizations, :spaces, :users, :organization_memberships, "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:user) { users(:pawel) }
+  let(:user) { users.pawel }
   let(:table) { tables_tables(:projects) }
   let(:cell) { tables_cells(:projects_jira_description) }
 

@@ -10,12 +10,10 @@ RSpec.describe AttachmentsController, type: :request do
     end
   end
 
-  fixtures :organizations, :spaces, :users, :organization_memberships, :documents
-
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:document) { documents(:one) }
-  let(:pawel) { users(:pawel) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:document) { documents.one }
+  let(:pawel) { users.pawel }
 
   before do
     sign_in pawel

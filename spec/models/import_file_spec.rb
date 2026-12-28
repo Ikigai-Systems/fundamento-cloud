@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ImportFile, type: :model do
-  fixtures :organizations, :users, :spaces, :organization_memberships, :import_sessions
+  fixtures :import_sessions
 
   let(:session) { import_sessions(:is_session_uploading) }
 

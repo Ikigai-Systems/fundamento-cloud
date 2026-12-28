@@ -1,11 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Tables::VersionsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
   let(:table) { tables_tables(:projects) }
 
   before do
@@ -112,8 +111,8 @@ RSpec.describe Tables::VersionsController, type: :request do
     let(:other_organization_table) do
       Table.create!(
         name: "HC Table",
-        organization: organizations(:hc),
-        space: spaces(:hc_default),
+        organization: organizations.hc,
+        space: spaces.hc_default,
       )
     end
 

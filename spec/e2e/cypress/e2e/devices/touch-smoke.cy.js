@@ -22,9 +22,10 @@ describe("Touch device smoke", function () {
 
   beforeEach(() => {
     cy.app("clean")
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces", "documents", "versions"],
+      fixtures: ["versions"],
     })
     cy.appEval(`
       space = Space.find("is_default")

@@ -1,12 +1,10 @@
 require "rails_helper"
 
 RSpec.describe OrganizationsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:maria) { users(:maria) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:maria) { users.maria }
 
   # Deleting an organization is the single most destructive action in the product: one
   # click used to hard-DELETE the tenant and cascade through a dozen associations, with

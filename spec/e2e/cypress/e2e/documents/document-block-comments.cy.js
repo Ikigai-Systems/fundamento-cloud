@@ -8,10 +8,7 @@ describe("Comments on a block of a document", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["organizations", "users", "organization_memberships", "spaces"],
-    });
+    cy.appScenario("oaken_base");
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
     cy.setCookie("organization_id", isOrganizationCookie);

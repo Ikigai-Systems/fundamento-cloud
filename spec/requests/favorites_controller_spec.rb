@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe FavoritesController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :favorites
+  fixtures :favorites
 
-  let(:manager) { users(:pawel) }
-  let(:member) { users(:stefan) }
-  let(:organization) { organizations(:hc) }
-  let(:document_one) { documents(:one) }
-  let(:document_two) { documents(:two) }
+  let(:manager) { users.pawel }
+  let(:member) { users.stefan }
+  let(:organization) { organizations.hc }
+  let(:document_one) { documents.one }
+  let(:document_two) { documents.two }
   let(:favorite) { favorites(:hc_favorite_1) }
 
   describe "POST #create" do

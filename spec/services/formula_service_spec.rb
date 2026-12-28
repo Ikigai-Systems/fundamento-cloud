@@ -1,12 +1,10 @@
 require "rails_helper"
 
 RSpec.describe FormulaService, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:organization_membership) { organization_memberships(:om_is_pawel) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:organization_membership) { organization_memberships.om_is_pawel }
 
   describe ".evaluate" do
     context "with simple arithmetic formulas" do

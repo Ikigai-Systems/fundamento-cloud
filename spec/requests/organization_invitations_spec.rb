@@ -1,12 +1,10 @@
 require "rails_helper"
 
 RSpec.describe "OrganizationInvitations", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
 
   before { ActionMailer::Base.deliveries.clear }
 
@@ -109,7 +107,7 @@ RSpec.describe "OrganizationInvitations", type: :request do
     end
 
     it "can't reach an organization the user isn't in" do
-      outsider = users(:maria)
+      outsider = users.maria
       invitation = invite_to("x@example.com", is_org, pawel)
       sign_in(outsider)
 

@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe BlockCommentsHelper, type: :helper do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:document) { documents(:one) }
+  let(:document) { documents.one }
   let(:can_create) { true }
 
   before do
@@ -14,8 +12,8 @@ RSpec.describe BlockCommentsHelper, type: :helper do
 
   def comment_on(block_id, **anchor)
     document.comments.create!(
-      organization: organizations(:is),
-      organization_membership: organization_memberships(:om_is_pawel),
+      organization: organizations.is,
+      organization_membership: organization_memberships.om_is_pawel,
       content: [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}],
       anchor_block_id: block_id,
       **anchor
@@ -57,7 +55,7 @@ RSpec.describe BlockCommentsHelper, type: :helper do
     context "for a version" do
       fixtures :versions
 
-      let(:document) { documents(:two) }
+      let(:document) { documents.two }
       let(:version) { document.versions.first }
 
       it "has the commented blocks that version has, and takes no new comments" do

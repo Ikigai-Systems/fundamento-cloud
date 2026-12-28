@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe OrganizationMembership, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :object_references
+  fixtures :object_references
 
   describe "dependent associations" do
-    let(:organization) { organizations(:is) }
-    let(:space) { spaces(:is_default) }
-    let(:user) { users(:john) }
+    let(:organization) { organizations.is }
+    let(:space) { spaces.is_default }
+    let(:user) { users.john }
 
     let!(:organization_membership) do
       OrganizationMembership.create!(
@@ -242,7 +242,7 @@ RSpec.describe OrganizationMembership, type: :model do
   describe "OAuth credentials" do
     fixtures :oauth_applications, :oauth_access_grants, :oauth_access_tokens
 
-    let(:membership) { organization_memberships(:om_is_pawel) }
+    let(:membership) { organization_memberships.om_is_pawel }
 
     it "deletes the member's grants and tokens when they are removed" do
       grants = Doorkeeper::AccessGrant.where(organization_membership_id: membership.id)
@@ -268,8 +268,8 @@ RSpec.describe OrganizationMembership, type: :model do
 
   # Drives the unread badge rendered on every page by root#notifications.
   describe "#unread_mentions_count" do
-    let(:membership) { organization_memberships(:om_is_stefan) }
-    let(:scope) { organizations(:is).documents }
+    let(:membership) { organization_memberships.om_is_stefan }
+    let(:scope) { organizations.is.documents }
 
     def seen_at(time)
       membership.organization_membership_properties.create!(

@@ -6,11 +6,10 @@ require "rubygems/package"
 # the properties that matter are the same in all three: it contains this tenant's rows,
 # only this tenant's rows, and nothing secret.
 RSpec.describe Tenant::ExportBuilder do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", :api_tokens
+  fixtures "tables/tables", :api_tokens
 
-  let(:organization) { organizations(:is) }
-  let(:other_organization) { organizations(:hc) }
+  let(:organization) { organizations.is }
+  let(:other_organization) { organizations.hc }
 
   # Reads the archive back the way an operator would: open the tar, find the table's
   # JSONL, gunzip it, parse a row per line.
@@ -42,7 +41,7 @@ RSpec.describe Tenant::ExportBuilder do
       .to match_array(organization.all_documents.pluck(:id))
   end
 
-  # Asserted on spaces because the documents fixture has none for the other organization,
+  # Asserted on spaces because the seeded documents have none for the other organization,
   # and a test that cannot see the thing it forbids proves nothing.
   it "excludes another organization's rows" do
     other_ids = other_organization.spaces.pluck(:id)

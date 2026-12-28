@@ -1,17 +1,17 @@
 require "rails_helper"
 
 RSpec.describe SpaceMembership, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :teams
+  fixtures :space_memberships, :teams
 
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:is_default_space) { spaces(:is_default) }
-  let(:hc_secret_space) { spaces(:hc_secret) }
-  let(:hc_administrators_space) { spaces(:hc_administrators) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:is_default_space) { spaces.is_default }
+  let(:hc_secret_space) { spaces.hc_secret }
+  let(:hc_administrators_space) { spaces.hc_administrators }
 
-  let(:om_is_pawel) { organization_memberships(:om_is_pawel) }
-  let(:om_is_stefan) { organization_memberships(:om_is_stefan) }
-  let(:om_hc_pawel) { organization_memberships(:om_hc_pawel) }
+  let(:om_is_pawel) { organization_memberships.om_is_pawel }
+  let(:om_is_stefan) { organization_memberships.om_is_stefan }
+  let(:om_hc_pawel) { organization_memberships.om_hc_pawel }
 
   let(:hc_administrators_team) { teams(:hc_administrators) }
 
@@ -127,7 +127,7 @@ RSpec.describe SpaceMembership, type: :model do
     end
 
     it "can query through space association" do
-      space = spaces(:is_stefans)
+      space = spaces.is_stefans
       memberships = space.space_memberships.where(member_type: "OrganizationMembership")
 
       expect(memberships).to be_present
@@ -219,7 +219,7 @@ RSpec.describe SpaceMembership, type: :model do
 
       new_ou = OrganizationMembership.create!(
         organization: is_org,
-        user: users(:john),
+        user: users.john,
         role: :member
       )
 
@@ -292,7 +292,7 @@ RSpec.describe SpaceMembership, type: :model do
 
   describe "querying through associations" do
     it "can find all OrganizationMembership members of a space" do
-      space = spaces(:hc_pawels)
+      space = spaces.hc_pawels
       ou_members = space.space_memberships.where(member_type: "OrganizationMembership").map(&:member)
 
       expect(ou_members).to all(be_a(OrganizationMembership))

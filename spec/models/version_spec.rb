@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Version, type: :model do
-  fixtures :organizations, :spaces, :documents, :users, :organization_memberships, :versions, :document_editing_sessions
+  fixtures :versions, :document_editing_sessions
 
   describe "#contributors" do
     it "returns unique users from editing sessions for this version" do

@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ImportSession, type: :model do
-  fixtures :organizations, :users, :spaces, :organization_memberships
-
-  let(:org) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:membership) { organization_memberships(:om_is_pawel) }
+  let(:org) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:membership) { organization_memberships.om_is_pawel }
 
   describe "creation" do
     it "requires organization, space, and membership" do
@@ -115,13 +113,11 @@ RSpec.describe ImportSession, type: :model do
   describe "destroying a finished import" do
     include ActiveJob::TestHelper
 
-    fixtures :documents
-
     let(:session) { ImportSession.create!(organization: org, space: space, organization_membership: membership, status: :completed) }
 
     let!(:attachment) do
       import_file = ImportFile.create!(
-        import_session: session, document: documents(:one), relative_path: "note.docx",
+        import_session: session, document: documents.one, relative_path: "note.docx",
         file_type: :document, status: :completed
       )
       import_file.file.attach(
@@ -130,7 +126,7 @@ RSpec.describe ImportSession, type: :model do
       )
 
       Attachment.create!(
-        organization: org, parent: documents(:one), filename: "note.docx",
+        organization: org, parent: documents.one, filename: "note.docx",
         mime_type: import_file.file.blob.content_type
       ).tap { |a| a.file.attach(import_file.file.blob) }
     end

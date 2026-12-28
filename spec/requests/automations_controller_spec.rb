@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe AutomationsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :automations
+  fixtures :space_memberships, :automations
 
-  let(:manager) { users(:pawel) }
-  let(:member) { users(:stefan) }
-  let(:organization) { organizations(:hc) }
-  let(:public_space) { spaces(:hc_default) }
-  let(:restricted_space) { spaces(:hc_restricted) }
-  let(:private_space) { spaces(:hc_pawels) }
+  let(:manager) { users.pawel }
+  let(:member) { users.stefan }
+  let(:organization) { organizations.hc }
+  let(:public_space) { spaces.hc_default }
+  let(:restricted_space) { spaces.hc_restricted }
+  let(:private_space) { spaces.hc_pawels }
   let(:automation) { automations(:hc_webhook_automation) }
 
   describe "GET #index" do

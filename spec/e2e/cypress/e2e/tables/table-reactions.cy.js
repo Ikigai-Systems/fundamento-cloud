@@ -5,18 +5,10 @@ describe("Table Reactions", function () {
     cy.app("clean");
 
     // Load fixtures
+    cy.appScenario("oaken_base");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "tables/tables",
-        "tables/columns",
-        "tables/rows",
-        "tables/cells"
-      ]
+      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

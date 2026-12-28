@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe RedditConversionJob, type: :job do
-  fixtures :users
-
-  let(:user) { users(:pawel) }
+  let(:user) { users.pawel }
 
   describe "before_enqueue guard" do
     it "does not enqueue when RedditConversionService is disabled" do

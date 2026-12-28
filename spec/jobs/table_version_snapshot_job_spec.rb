@@ -1,13 +1,12 @@
 require "rails_helper"
 
 RSpec.describe TableVersionSnapshotJob, type: :job do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }
 
   it "creates the version for the changes that accumulated" do
-    Current.set(user: users(:pawel), change_source: "ui") do
+    Current.set(user: users.pawel, change_source: "ui") do
       tables_cells(:projects_jira_key).update!(value: "A")
     end
 
@@ -20,7 +19,7 @@ RSpec.describe TableVersionSnapshotJob, type: :job do
     allow(table).to receive(:columns_in_order).and_raise(IndexError, "Incomplete linked list")
     expect(Sentry).to receive(:capture_exception).with(instance_of(IndexError), hash_including(:extra))
 
-    Current.set(user: users(:pawel), change_source: "ui") do
+    Current.set(user: users.pawel, change_source: "ui") do
       tables_cells(:projects_jira_key).update!(value: "A")
     end
 

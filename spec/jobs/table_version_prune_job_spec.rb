@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe TableVersionPruneJob, type: :job do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }

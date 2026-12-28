@@ -3,17 +3,16 @@ require "rails_helper"
 # API endpoints authenticate from the Authorization header only. A browser session must not
 # authenticate a write, and token requests must not create one.
 RSpec.describe "API authentication with a browser session", type: :request do
-  fixtures :users, :organizations, :organization_memberships, :spaces, :documents,
-    :oauth_applications, :oauth_access_tokens
+  fixtures :oauth_applications, :oauth_access_tokens
 
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:organization) { organizations(:is) }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:organization) { organizations.is }
   let(:json) { { "Content-Type" => "application/json", "Accept" => "application/json" } }
   let(:mcp_request) { { jsonrpc: "2.0", id: 1, method: "tools/list" }.to_json }
 
   let(:pawel_api_token) do
-    ApiToken.create!(organization: organization, organization_membership: organization_memberships(:om_is_pawel),
+    ApiToken.create!(organization: organization, organization_membership: organization_memberships.om_is_pawel,
       title: "Pawel's token")
   end
 
@@ -64,10 +63,10 @@ RSpec.describe "API authentication with a browser session", type: :request do
     end
 
     it "does not archive a space" do
-      put "/api/v1/spaces/#{spaces(:is_default).id}/archive", headers: json
+      put "/api/v1/spaces/#{spaces.is_default.id}/archive", headers: json
 
       expect_token_challenge
-      expect(spaces(:is_default).reload).not_to be_archived
+      expect(spaces.is_default.reload).not_to be_archived
     end
 
     it "does not reach the MCP server" do
@@ -118,7 +117,7 @@ RSpec.describe "API authentication with a browser session", type: :request do
 
   it "keeps serving the legacy attachment URL to a browser session" do
     sign_in_with_browser_session(pawel)
-    attachment = Attachment.create!(organization: organization, parent: documents(:one), filename: "test.txt",
+    attachment = Attachment.create!(organization: organization, parent: documents.one, filename: "test.txt",
       mime_type: "text/plain", data: "Hello World")
 
     get "/api/v1/attachments/#{attachment.id}"

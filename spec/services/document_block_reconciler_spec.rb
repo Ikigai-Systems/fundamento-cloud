@@ -1,16 +1,14 @@
 require "rails_helper"
 
 RSpec.describe DocumentBlockReconciler do
-  fixtures :organizations, :users, :spaces, :documents
-
-  let(:document) { documents(:one) }
+  let(:document) { documents.one }
 
   def paragraph(id, children: [])
     {"id" => id, "type" => "paragraph", "content" => [], "children" => children}
   end
 
   def save_version(*blocks)
-    document.versions.create!(created_by: users(:pawel), content_blocks: blocks)
+    document.versions.create!(created_by: users.pawel, content_blocks: blocks)
   end
 
   def marks

@@ -1,17 +1,13 @@
 require 'rails_helper'
 
 RSpec.describe Formula::ActionExecutor, type: :service do
-  fixtures :users
-  fixtures :organizations
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures "tables/tables"
   fixtures "tables/columns"
   fixtures "tables/rows"
   fixtures "tables/cells"
 
-  let(:space) { spaces(:is_default) }
-  let(:organization_membership) { organization_memberships(:om_is_pawel) }
+  let(:space) { spaces.is_default }
+  let(:organization_membership) { organization_memberships.om_is_pawel }
   let(:table) { tables_tables(:projects) }
 
   describe 'with dry_mode: false' do
@@ -390,7 +386,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
   end
 
   describe "UpdateDocument and UpdateTable actions" do
-    let(:organization) { organizations(:is) }
+    let(:organization) { organizations.is }
     let(:document) { Document.create!(title: "Plan", organization: organization, space: space) }
     let(:executor) { described_class.new(dry_mode: false, space: space, organization_membership: organization_membership) }
     let(:engine) { Formula::Engine.new }
@@ -534,8 +530,8 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a user without update permission cannot change it (error, record unchanged)" do
-        archived = Document.create!(title: "Frozen", organization: organization, space: spaces(:is_archived))
-        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships(:om_is_stefan))
+        archived = Document.create!(title: "Frozen", organization: organization, space: spaces.is_archived)
+        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships.om_is_stefan)
 
         expect {
           member.update_document({}, archived.id, {"title" => "Hacked"})
@@ -545,10 +541,10 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a role-limited member who can see but not edit the document is denied (record unchanged)" do
-        restricted = Document.create!(title: "Locked", organization: organizations(:hc), space: spaces(:hc_restricted))
-        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships(:om_hc_stefan))
+        restricted = Document.create!(title: "Locked", organization: organizations.hc, space: spaces.hc_restricted)
+        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships.om_hc_stefan)
 
-        expect(Pundit.policy!(PolicyUserContext.new(organization_memberships(:om_hc_stefan)), restricted).show?).to be(true)
+        expect(Pundit.policy!(PolicyUserContext.new(organization_memberships.om_hc_stefan), restricted).show?).to be(true)
         expect {
           member.update_document({}, restricted.id, {"title" => "Hacked"})
         }.to raise_error(Pundit::NotAuthorizedError)
@@ -557,10 +553,10 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a document in a space the user cannot see is denied, even in dry mode" do
-        hidden = Document.create!(title: "Hidden", organization: organizations(:hc), space: spaces(:hc_pawels))
+        hidden = Document.create!(title: "Hidden", organization: organizations.hc, space: spaces.hc_pawels)
 
         [true, false].each do |dry|
-          member = described_class.new(dry_mode: dry, space: nil, organization_membership: organization_memberships(:om_hc_stefan))
+          member = described_class.new(dry_mode: dry, space: nil, organization_membership: organization_memberships.om_hc_stefan)
           expect {
             member.update_document({}, hidden.id, {"title" => "Hacked"})
           }.to raise_error(Pundit::NotAuthorizedError)
@@ -571,7 +567,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "cannot update a document in another space of the same organization" do
-        elsewhere = Document.create!(title: "Elsewhere", organization: organization, space: spaces(:is_stefans))
+        elsewhere = Document.create!(title: "Elsewhere", organization: organization, space: spaces.is_stefans)
 
         expect {
           executor.update_document({}, elsewhere.id, {"title" => "Mine"})
@@ -581,7 +577,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a document from another organization cannot be updated" do
-        other = Document.create!(title: "Theirs", organization: organizations(:hc), space: spaces(:hc_default))
+        other = Document.create!(title: "Theirs", organization: organizations.hc, space: spaces.hc_default)
 
         expect {
           executor.update_document({}, other.id, {"title" => "Mine"})
@@ -681,8 +677,8 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a user without update permission cannot change it (error, record unchanged)" do
-        archived = Table.create!(name: "Frozen", organization: organization, space: spaces(:is_archived))
-        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships(:om_is_stefan))
+        archived = Table.create!(name: "Frozen", organization: organization, space: spaces.is_archived)
+        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships.om_is_stefan)
 
         expect {
           member.update_table({}, archived.id, {"name" => "Hacked"})
@@ -692,8 +688,8 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a role-limited member who can see but not edit the table is denied (record unchanged)" do
-        restricted = Table.create!(name: "Locked", organization: organizations(:hc), space: spaces(:hc_restricted))
-        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships(:om_hc_stefan))
+        restricted = Table.create!(name: "Locked", organization: organizations.hc, space: spaces.hc_restricted)
+        member = described_class.new(dry_mode: false, space: nil, organization_membership: organization_memberships.om_hc_stefan)
 
         expect {
           member.update_table({}, restricted.id, {"name" => "Hacked"})
@@ -703,7 +699,7 @@ RSpec.describe Formula::ActionExecutor, type: :service do
       end
 
       it "a table in another space the executor does not allow is rejected as the other actions do" do
-        elsewhere = Table.create!(name: "Elsewhere", organization: organization, space: spaces(:is_stefans))
+        elsewhere = Table.create!(name: "Elsewhere", organization: organization, space: spaces.is_stefans)
 
         expect {
           executor.update_table({}, elsewhere.id, {"color" => "blue"})

@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Tables::RowReader, type: :service do
-  fixtures :users, :organizations, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }

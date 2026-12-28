@@ -1,10 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeEvent, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
   let(:table) { tables_tables(:projects) }
   let(:other_table) { tables_tables(:orders) }
 

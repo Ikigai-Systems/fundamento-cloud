@@ -14,17 +14,10 @@ describe("Attachment links in documents", function () {
   beforeEach(() => {
     cy.app("clean");
 
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "documents",
-        "versions",
-        "public_links"
-      ]
+      fixtures: ["versions", "public_links"]
     });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");

@@ -4,10 +4,8 @@ require Rails.root.join("db/migrate/20261022201826_drop_packs")
 
 # Runs on boot for self-hosted installs, against whatever pack rows and bundles they still have.
 RSpec.describe DropPacks do
-  fixtures :organizations
-
   let(:connection) { ActiveRecord::Base.connection }
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
 
   around do |example|
     was_verbose = ActiveRecord::Migration.verbose

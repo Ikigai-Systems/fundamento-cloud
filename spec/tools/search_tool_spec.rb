@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe SearchTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :tags, :object_tags
+  fixtures :space_memberships, :tags, :object_tags
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   let(:server_context) do
     {
@@ -73,7 +73,7 @@ RSpec.describe SearchTool, type: :model do
     it "filters by tags without a query" do
       result = search(tags: ["#status/wip"], object_types: ["Document"])
 
-      expect(result["objects"].map { |object| object["id"] }).to eq([documents(:one).id])
+      expect(result["objects"].map { |object| object["id"] }).to eq([documents.one.id])
     end
 
     it "requires all of the given tags" do

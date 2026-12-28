@@ -1,14 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Root Controller (EnsureOrganization)", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:maria) { users(:maria) }
-  let(:pawel) { users(:pawel) }
-  let(:john) { users(:john) }
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:another_org) { organizations(:another) }
+  let(:maria) { users.maria }
+  let(:pawel) { users.pawel }
+  let(:john) { users.john }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:another_org) { organizations.another }
 
   # Helper to sign in a user
   def sign_in(user)

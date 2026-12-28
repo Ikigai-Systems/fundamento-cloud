@@ -29,22 +29,10 @@ describe("Command Palette (Ctrl+K)", () => {
   before(() => {
     cy.app("clean");
 
+    cy.appScenario("oaken_core");
     cy.appFixtures({
       fixtures_dir: "spec/fixtures",
-      fixtures: [
-        "organizations",
-        "users",
-        "organization_memberships",
-        "spaces",
-        "space_memberships",
-        "documents",
-        "tables/tables",
-        "tables/columns",
-        "tables/rows",
-        "tables/cells",
-        "teams",
-        "team_memberships"
-      ]
+      fixtures: ["space_memberships", "tables/tables", "tables/columns", "tables/rows", "tables/cells", "teams", "team_memberships"]
     });
   });
 

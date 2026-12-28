@@ -46,17 +46,13 @@ RSpec.describe Formula::Engine, type: :model do
     end
 
     describe 'Table function' do
-      fixtures :users
-      fixtures :organizations
-      fixtures :organization_memberships
-      fixtures :spaces
       fixtures "tables/tables"
       fixtures "tables/columns"
       fixtures "tables/rows"
       fixtures "tables/cells"
 
-      let(:space) { spaces(:is_default) }
-      let(:organization_membership) { organization_memberships(:om_is_pawel) }
+      let(:space) { spaces.is_default }
+      let(:organization_membership) { organization_memberships.om_is_pawel }
       let(:pundit_user) { PolicyUserContext.new(organization_membership) }
       let(:fundamento_functions) { Formula::FundamentoFunctions.new(pundit_user:, space:) }
 

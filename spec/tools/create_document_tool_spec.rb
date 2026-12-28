@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe CreateDocumentTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents
+  fixtures :space_memberships
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   let(:server_context) do
     {
@@ -272,8 +272,8 @@ RSpec.describe CreateDocumentTool, type: :model do
     end
 
     context "user has no authorization" do
-      let(:other_org) { organizations(:hc) }
-      let(:other_user) { users(:maria) }
+      let(:other_org) { organizations.hc }
+      let(:other_user) { users.maria }
       let(:unauthorized_context) do
         {
           user_id: other_user.id,

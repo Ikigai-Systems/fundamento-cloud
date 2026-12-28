@@ -2,10 +2,8 @@
 require "rails_helper"
 
 RSpec.describe HasIcon do
-  fixtures :organizations, :spaces, :documents
-
-  let(:organization) { organizations(:hc) }
-  let(:space) { spaces(:hc_default) }
+  let(:organization) { organizations.hc }
+  let(:space) { spaces.hc_default }
 
   def new_document(title)
     Document.new(title: title, organization: organization, space: space)
@@ -312,7 +310,7 @@ RSpec.describe HasIcon do
     end
 
     it "still allows the same stripped name in a different space" do
-      create_table("Notes", in_space: spaces(:hc_restricted))
+      create_table("Notes", in_space: spaces.hc_restricted)
 
       expect { create_table("🔥 Notes") }.not_to raise_error
     end

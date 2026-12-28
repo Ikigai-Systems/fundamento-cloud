@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "AI Assistants", type: :request do
-  fixtures :users, :organizations, :organization_memberships, :spaces
-
   before do
-    sign_in users(:pawel)
-    post select_organization_path(organizations(:hc))
+    sign_in users.pawel
+    post select_organization_path(organizations.hc)
   end
 
   it "gives the MCP URL of the current organization" do

@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe Tenant::ExportReader do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
 
   subject(:reader) { described_class.new(archive.io) }
