@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.describe InvitationPurgeJob, type: :job do
-  fixtures :organizations, :users
-
   def invitation(**attributes)
     DeviseInvitable::Invitation.create!(
       {

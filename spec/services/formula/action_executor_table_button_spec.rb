@@ -1,17 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Formula::ActionExecutor, type: :service do
-  fixtures :users
-  fixtures :organizations
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures "tables/tables"
   fixtures "tables/columns"
   fixtures "tables/rows"
   fixtures "tables/cells"
 
-  let(:space) { spaces(:is_default) }
-  let(:organization_membership) { organization_memberships(:om_is_pawel) }
+  let(:space) { spaces.is_default }
+  let(:organization_membership) { organization_memberships.om_is_pawel }
   let(:table) { tables_tables(:projects) }
 
   def orders_rows
@@ -36,16 +32,16 @@ RSpec.describe Formula::ActionExecutor, type: :service do
 
     it "sanity checks" do
       result = engine.evaluate('Table("Orders")', context:, action_executor:)
-      expect(result).to include(hash_including("Pizza" => "Hawaii", "Who" => users(:stefan).id))
+      expect(result).to include(hash_including("Pizza" => "Hawaii", "Who" => users.stefan.id))
 
       result = engine.evaluate('Dig(First(Filter(Table("Orders"), Dig(CurrentValue, "id") == [ThisRow])), "Who")', context:, action_executor:)
-      expect(result).to eq(users(:stefan).id.to_s)
+      expect(result).to eq(users.stefan.id.to_s)
 
       result = engine.evaluate('String(Dig(User(), "id"))', context:, action_executor:)
-      expect(result).to eq(users(:pawel).id.to_s)
+      expect(result).to eq(users.pawel.id.to_s)
 
       result = engine.evaluate('Join(",", Filter(Split(Dig(First(Filter(Table("Orders"), Dig(CurrentValue, "id") == [ThisRow])), "Who"), ","), CurrentValue != ""), String(Dig(User(), "id")))', context:, action_executor:)
-      expect(result).to eq([users(:stefan).id, organization_membership.user.id.to_s].join(","))
+      expect(result).to eq([users.stefan.id, organization_membership.user.id.to_s].join(","))
     end
 
     context "original formula" do
@@ -71,11 +67,11 @@ EOF
       it "adds and removes value correctly (persisting existing value)" do
         # User id should be added to the row
         engine.evaluate(formula, context: context, action_executor: action_executor)
-        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => [users(:stefan).id, organization_membership.user.id.to_s].join(",")))
+        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => [users.stefan.id, organization_membership.user.id.to_s].join(",")))
 
         # User id should be removed from the row
         engine.evaluate(formula, context: context, action_executor: action_executor)
-        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => users(:stefan).id.to_s))
+        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => users.stefan.id.to_s))
       end
 
       it "adds and removes value correctly (when there was no existing value)" do
@@ -114,11 +110,11 @@ EOF
       it "adds and removes value correctly (persisting existing value)" do
         # User id should be added to the row
         engine.evaluate(formula, context: context, action_executor: action_executor)
-        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => [users(:stefan).id, organization_membership.user.id.to_s].join(",")))
+        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => [users.stefan.id, organization_membership.user.id.to_s].join(",")))
 
         # User id should be removed from the row
         engine.evaluate(formula, context: context, action_executor: action_executor)
-        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => users(:stefan).id.to_s))
+        expect(orders_rows).to include(hash_including("Pizza" => "Hawaii", "Who" => users.stefan.id.to_s))
       end
     end
   end

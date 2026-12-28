@@ -8,13 +8,11 @@ require "rails_helper"
 # Before, it loaded the target with `find_by_param!` and would raise, taking the whole
 # sidebar tab down for a document that merely mentions something deleted.
 RSpec.describe SidebarConnectionsTab, type: :component do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
-  let(:user) { users(:pawel) }
-  let(:pundit_user) { PolicyUserContext.new(organization_memberships(:om_is_pawel)) }
-  let(:source) { documents(:one) }
-  let(:target) { documents(:two) }
+  let(:organization) { organizations.is }
+  let(:user) { users.pawel }
+  let(:pundit_user) { PolicyUserContext.new(organization_memberships.om_is_pawel) }
+  let(:source) { documents.one }
+  let(:target) { documents.two }
 
   before do
     ObjectReference.create!(

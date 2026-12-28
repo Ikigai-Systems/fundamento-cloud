@@ -1,8 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe Tables::Column, type: :model do
-  fixtures :organizations
-  fixtures :spaces
   fixtures "tables/tables"
   fixtures "tables/columns"
 

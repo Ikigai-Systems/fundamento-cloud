@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe UpdateDocumentTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :object_contents
+  fixtures :space_memberships, :object_contents
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:document) { documents.one }
 
   let(:server_context) do
     {
@@ -155,7 +155,7 @@ RSpec.describe UpdateDocumentTool, type: :model do
         title_id, first_id, second_id = block_ids(note)
         note.comments.create!(
           organization: organization,
-          organization_membership: organization_memberships(:om_is_pawel),
+          organization_membership: organization_memberships.om_is_pawel,
           content: [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "About the first one"}]}],
           anchor_block_id: first_id
         )
@@ -504,8 +504,8 @@ RSpec.describe UpdateDocumentTool, type: :model do
     end
 
     context "user has no authorization" do
-      let(:other_org) { organizations(:hc) }
-      let(:other_user) { users(:maria) }
+      let(:other_org) { organizations.hc }
+      let(:other_user) { users.maria }
       let(:unauthorized_context) do
         {
           user_id: other_user.id,

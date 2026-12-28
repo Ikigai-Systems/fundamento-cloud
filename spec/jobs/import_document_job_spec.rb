@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ImportDocumentJob, type: :job do
-  fixtures :organizations, :users, :spaces, :organization_memberships
-
-  let(:org) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:membership) { organization_memberships(:om_is_pawel) }
+  let(:org) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:membership) { organization_memberships.om_is_pawel }
   let(:session) do
     ImportSession.create!(
       organization: org, space: space,
@@ -379,10 +377,10 @@ RSpec.describe ImportDocumentJob, type: :job do
   end
 
   describe "importing an exported frontmatter block" do
-    fixtures :documents, :object_contents
+    fixtures :object_contents
 
     it "reproduces title, tags, icon and color" do
-      source = documents(:one)
+      source = documents.one
       source.assign_title_and_icon(title: "Plan: Q4 \"launch\" #1 {{x}}", icon: "🔥")
       source.assign_color("indigo")
       source.save!

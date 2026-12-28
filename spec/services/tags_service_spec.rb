@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe TagsService, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents
+  fixtures :space_memberships
 
-  let(:user) { users(:pawel) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:document) { documents.one }
   let(:organization) { document.organization }
   let(:space) { document.space }
 

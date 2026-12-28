@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe CommentsController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :object_comments, "tables/tables"
+  fixtures :object_comments, "tables/tables"
 
-  let(:author) { users(:pawel) }
-  let(:other_user) { users(:stefan) }
-  let(:organization) { organizations(:is) }
-  let(:document) { documents(:one) }
+  let(:author) { users.pawel }
+  let(:other_user) { users.stefan }
+  let(:organization) { organizations.is }
+  let(:document) { documents.one }
   let(:comment) { object_comments(:one) }
 
   let(:turbo_headers) { { "Turbo-Frame" => "object_comments" } }
@@ -22,7 +22,7 @@ RSpec.describe CommentsController, type: :request do
     def comment_on_block(block_id, text, object: document)
       ObjectComment.create!(
         organization: organization,
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization_membership: organization_memberships.om_is_pawel,
         object: object,
         content: [{ "type" => "paragraph", "content" => [{ "type" => "text", "text" => text }] }],
         anchor_block_id: block_id
@@ -108,7 +108,7 @@ RSpec.describe CommentsController, type: :request do
     describe "comments on blocks that are gone" do
       fixtures :versions, :document_blocks
 
-      let(:document) { documents(:two) }
+      let(:document) { documents.two }
       let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
       let(:orphan_headers) { { "Turbo-Frame" => "object_comments_orphaned" } }
 

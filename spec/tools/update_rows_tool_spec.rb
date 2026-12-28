@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe UpdateRowsTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships
+  fixtures :space_memberships
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
   let(:table) { tables_tables(:projects) }
 
   let(:server_context) do

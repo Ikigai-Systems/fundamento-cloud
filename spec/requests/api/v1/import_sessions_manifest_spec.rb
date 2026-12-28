@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportSessions#manifest", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:org) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:membership) { organization_memberships(:om_is_pawel) }
+  let(:org) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:membership) { organization_memberships.om_is_pawel }
 
   let!(:api_token) do
     ApiToken.create!(

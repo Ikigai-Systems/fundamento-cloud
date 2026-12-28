@@ -2,18 +2,16 @@ require "rails_helper"
 
 # What the BackfillDocumentBlocks migration runs, for versions saved before the index existed.
 RSpec.describe DocumentBlockBackfill do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:with_comment) { documents(:one) }
-  let(:without_comment) { documents(:two) }
+  let(:with_comment) { documents.one }
+  let(:without_comment) { documents.two }
 
   def paragraph(id)
     {"id" => id, "type" => "paragraph", "content" => [], "children" => []}
   end
 
   def save_versions(document)
-    first = document.versions.create!(created_by: users(:pawel), content_blocks: [paragraph("gone"), paragraph("kept")])
-    second = document.versions.create!(created_by: users(:pawel), content_blocks: [paragraph("kept")])
+    first = document.versions.create!(created_by: users.pawel, content_blocks: [paragraph("gone"), paragraph("kept")])
+    second = document.versions.create!(created_by: users.pawel, content_blocks: [paragraph("kept")])
     [first, second]
   end
 
@@ -22,8 +20,8 @@ RSpec.describe DocumentBlockBackfill do
     _, @second_b = save_versions(without_comment)
 
     with_comment.comments.create!(
-      organization: organizations(:is),
-      organization_membership: organization_memberships(:om_is_pawel),
+      organization: organizations.is,
+      organization_membership: organization_memberships.om_is_pawel,
       content: [{"type" => "paragraph", "content" => []}],
       anchor_block_id: "gone"
     )

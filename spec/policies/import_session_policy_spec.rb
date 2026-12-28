@@ -1,18 +1,18 @@
 require "rails_helper"
 
 RSpec.describe ImportSessionPolicy, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships
+  fixtures :space_memberships
 
-  let(:org) { organizations(:hc) }
-  let(:owner) { organization_memberships(:om_hc_maria) }
-  let(:manager) { organization_memberships(:om_hc_pawel) }
-  let(:other_member) { organization_memberships(:om_hc_stefan) }
+  let(:org) { organizations.hc }
+  let(:owner) { organization_memberships.om_hc_maria }
+  let(:manager) { organization_memberships.om_hc_pawel }
+  let(:other_member) { organization_memberships.om_hc_stefan }
 
   # An import lists the paths, sizes and checksums of everything it uploaded, so it is as
   # private as the space it imports into. Anyone in the organization could read one, including
   # imports into private spaces they cannot open.
   let!(:session) do
-    ImportSession.create!(organization: org, space: spaces(:hc_default), organization_membership: owner)
+    ImportSession.create!(organization: org, space: spaces.hc_default, organization_membership: owner)
   end
 
   def context_for(membership)

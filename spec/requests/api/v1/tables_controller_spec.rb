@@ -1,9 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Tables", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:membership) { organization_memberships(:om_hc_maria) }
+  let(:membership) { organization_memberships.om_hc_maria }
 
   def bearer(membership)
     token = ApiToken.create!(organization: membership.organization, organization_membership: membership, title: "Token")
@@ -17,7 +15,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
 
   describe "GET /api/v1/tables/:id" do
     it "returns a table in the token's organization" do
-      table = spaces(:hc_default).tables.create!(organization: organizations(:hc), name: "Public in HC")
+      table = spaces.hc_default.tables.create!(organization: organizations.hc, name: "Public in HC")
 
       get_table(table, as: membership)
 
@@ -26,7 +24,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
     end
 
     it "returns the icon separately from the name" do
-      table = spaces(:hc_default).tables.create!(organization: organizations(:hc), name: "📊 Metrics")
+      table = spaces.hc_default.tables.create!(organization: organizations.hc, name: "📊 Metrics")
 
       get_table(table, as: membership)
 
@@ -37,7 +35,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
     # open its table. Maria belongs only to "hc".
     context "with a table in another organization" do
       it "refuses one in a public space" do
-        table = spaces(:is_default).tables.create!(organization: organizations(:is), name: "Public in IS")
+        table = spaces.is_default.tables.create!(organization: organizations.is, name: "Public in IS")
 
         get_table(table, as: membership)
 
@@ -46,8 +44,8 @@ RSpec.describe "Api::V1::Tables", type: :request do
       end
 
       it "refuses one in a private space, even to a manager of another organization" do
-        manager_elsewhere = OrganizationMembership.create!(organization: organizations(:another), user: users(:maria), role: :manager)
-        table = spaces(:is_stefans).tables.create!(organization: organizations(:is), name: "Private in IS")
+        manager_elsewhere = OrganizationMembership.create!(organization: organizations.another, user: users.maria, role: :manager)
+        table = spaces.is_stefans.tables.create!(organization: organizations.is, name: "Private in IS")
 
         get_table(table, as: manager_elsewhere)
 
@@ -58,7 +56,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
   end
 
   describe "PATCH /api/v1/tables/:id" do
-    let(:table) { spaces(:hc_default).tables.create!(organization: organizations(:hc), name: "Metrics") }
+    let(:table) { spaces.hc_default.tables.create!(organization: organizations.hc, name: "Metrics") }
 
     def rename(table, name, as:)
       patch "/api/v1/tables/#{table.id}", params: { table: { name: name } }, headers: bearer(as)
@@ -144,7 +142,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
       end
 
       it "rejects a user without edit permission and leaves the color alone" do
-        private_table = spaces(:hc_pawels).tables.create!(organization: organizations(:hc), name: "Private", color: "blue")
+        private_table = spaces.hc_pawels.tables.create!(organization: organizations.hc, name: "Private", color: "blue")
 
         patch_color(private_table, "crimson")
 
@@ -169,7 +167,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
     end
 
     it "rejects a name already taken in the space" do
-      spaces(:hc_default).tables.create!(organization: organizations(:hc), name: "Taken")
+      spaces.hc_default.tables.create!(organization: organizations.hc, name: "Taken")
 
       rename(table, "Taken", as: membership)
 
@@ -178,7 +176,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
     end
 
     it "refuses a table in another organization" do
-      other = spaces(:is_default).tables.create!(organization: organizations(:is), name: "Public in IS")
+      other = spaces.is_default.tables.create!(organization: organizations.is, name: "Public in IS")
 
       rename(other, "Hijacked", as: membership)
 
@@ -187,7 +185,7 @@ RSpec.describe "Api::V1::Tables", type: :request do
     end
 
     it "refuses a user who can't edit the table" do
-      private_table = spaces(:hc_pawels).tables.create!(organization: organizations(:hc), name: "Private")
+      private_table = spaces.hc_pawels.tables.create!(organization: organizations.hc, name: "Private")
 
       rename(private_table, "Hijacked", as: membership)
 

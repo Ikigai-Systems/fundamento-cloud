@@ -2,10 +2,6 @@
 require 'rails_helper'
 
 RSpec.describe Table, type: :model do
-  fixtures :users
-  fixtures :organizations
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures "tables/tables"
 
   it 'should save with valid attributes' do
@@ -93,7 +89,7 @@ RSpec.describe Table, type: :model do
       it "returns the same calculated value for all rows" do
         table_data = tables_tables(:projects).data_to_json(
           evaluate_formulas: true,
-          evaluate_as: organization_memberships(:om_is_pawel)
+          evaluate_as: organization_memberships.om_is_pawel
         )
 
         expect(table_data).to match(hash_including(:rows, :columns))
@@ -119,7 +115,7 @@ RSpec.describe Table, type: :model do
 
     let(:table) { tables_tables(:projects) }
     let(:row) { table.rows_in_order.first }
-    let(:membership) { organization_memberships(:om_is_pawel) }
+    let(:membership) { organization_memberships.om_is_pawel }
 
     def add_column(name, kind, **attributes)
       table.columns.create!(name:, kind:, previous_column: table.columns_in_order.last, organization_id: table.organization_id, **attributes)
@@ -197,7 +193,7 @@ RSpec.describe Table, type: :model do
 
     let(:table) { tables_tables(:projects) }
     let(:row) { table.rows_in_order.first }
-    let(:membership) { organization_memberships(:om_is_pawel) }
+    let(:membership) { organization_memberships.om_is_pawel }
 
     def add_column(name, kind, previous:, **attributes)
       table.columns.create!(name:, kind:, previous_column: previous, organization_id: table.organization_id, **attributes)
@@ -398,7 +394,7 @@ RSpec.describe Table, type: :model do
     it "returns data" do
       table_data = tables_tables(:projects).data_to_json(
         evaluate_formulas: true,
-        evaluate_as: organization_memberships(:om_is_stefan)
+        evaluate_as: organization_memberships.om_is_stefan
       )
 
       expect(table_data).to match(hash_including(:rows, :columns))

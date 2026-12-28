@@ -4,9 +4,7 @@ require "rails_helper"
 # is a question the database answers rather than one somebody has to go and look in a
 # bucket for.
 RSpec.describe TenantExport do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
 
   describe ".run!" do
     subject(:export) { described_class.run!(organization) }

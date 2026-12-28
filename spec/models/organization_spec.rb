@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Organization, type: :model do
-  fixtures :organizations, :users
-
   describe "validations" do
     it "requires a name" do
       organization = Organization.new

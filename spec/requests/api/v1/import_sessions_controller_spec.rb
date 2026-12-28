@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::ImportSessions", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :import_sessions
+  fixtures :import_sessions
 
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
-  let(:is_default_space) { spaces(:is_default) }
-  let(:pawel_ikigai_systems) { organization_memberships(:om_is_pawel) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
+  let(:is_default_space) { spaces.is_default }
+  let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
   let(:completed_session) { import_sessions(:hc_session_completed) }
 
   let!(:api_token) do
@@ -61,12 +61,12 @@ RSpec.describe "Api::V1::ImportSessions", type: :request do
 
   describe "GET /api/v1/import_sessions/:id of another member's import" do
     it "is forbidden, because it lists the files of a space the reader may not see" do
-      maria = organization_memberships(:om_hc_maria)
-      token = ApiToken.create!(organization: organizations(:hc), organization_membership: maria, title: "Maria")
+      maria = organization_memberships.om_hc_maria
+      token = ApiToken.create!(organization: organizations.hc, organization_membership: maria, title: "Maria")
       session = ImportSession.create!(
-        organization: organizations(:hc),
-        space: spaces(:hc_pawels),
-        organization_membership: organization_memberships(:om_hc_pawel)
+        organization: organizations.hc,
+        space: spaces.hc_pawels,
+        organization_membership: organization_memberships.om_hc_pawel
       )
 
       get api_v1_import_session_path(session), headers: { "Authorization" => "Bearer #{token.encrypted_token}" }

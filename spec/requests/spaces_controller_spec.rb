@@ -1,16 +1,15 @@
 require "rails_helper"
 
 RSpec.describe SpacesController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships,
-           :teams, :team_memberships, :documents
+  fixtures :space_memberships, :teams, :team_memberships
 
-  let(:manager) { users(:pawel) }
-  let(:member) { users(:stefan) }
-  let(:maria) { users(:maria) }
-  let(:organization) { organizations(:hc) }
-  let(:public_space) { spaces(:hc_default) }
-  let(:private_space) { spaces(:hc_pawels) }
-  let(:administrators_space) { spaces(:hc_administrators) }
+  let(:manager) { users.pawel }
+  let(:member) { users.stefan }
+  let(:maria) { users.maria }
+  let(:organization) { organizations.hc }
+  let(:public_space) { spaces.hc_default }
+  let(:private_space) { spaces.hc_pawels }
+  let(:administrators_space) { spaces.hc_administrators }
   let(:team) { teams(:hc_administrators) }
 
   describe "GET #edit" do
@@ -49,12 +48,12 @@ RSpec.describe SpacesController, type: :request do
     context "as a space manager (via space_membership)" do
       before do
         sign_in member
-        post select_organization_path(organizations(:is))
+        post select_organization_path(organizations.is)
       end
 
       it "can edit space they manage" do
         # Stefan manages is_stefans via space_membership
-        stefans_space = spaces(:is_stefans)
+        stefans_space = spaces.is_stefans
 
         get edit_space_path(stefans_space)
 
@@ -138,7 +137,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "adds space membership for user" do
-        stefan_ou = organization_memberships(:om_hc_stefan)
+        stefan_ou = organization_memberships.om_hc_stefan
 
         expect {
           patch space_path(public_space), params: {
@@ -218,7 +217,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "updates both attributes and memberships in one request" do
-        stefan_ou = organization_memberships(:om_hc_stefan)
+        stefan_ou = organization_memberships.om_hc_stefan
 
         patch space_path(public_space), params: {
           space: {
@@ -250,16 +249,16 @@ RSpec.describe SpacesController, type: :request do
     context "as a space manager (via space_membership)" do
       before do
         sign_in member
-        post select_organization_path(organizations(:is))
+        post select_organization_path(organizations.is)
       end
 
       it "can update space they manage" do
-        stefans_space = spaces(:is_stefans)
+        stefans_space = spaces.is_stefans
 
         patch space_path(stefans_space), params: {
           space: {
             name: "Updated by Space Manager",
-            space_memberships: ["OrganizationMembership|#{organization_memberships(:om_is_stefan).id}"]
+            space_memberships: ["OrganizationMembership|#{organization_memberships.om_is_stefan.id}"]
           }
         }
 
@@ -358,7 +357,7 @@ RSpec.describe SpacesController, type: :request do
     end
 
     it "excludes preselected members" do
-      stefan_ou = organization_memberships(:om_hc_stefan)
+      stefan_ou = organization_memberships.om_hc_stefan
       preselect_value = "OrganizationMembership|#{stefan_ou.id}"
 
       get suggest_owners_spaces_path, params: { q: "", preselects: preselect_value }
@@ -410,7 +409,7 @@ RSpec.describe SpacesController, type: :request do
   end
 
   describe "GET #index" do
-    let(:archived_space) { spaces(:hc_archived) }
+    let(:archived_space) { spaces.hc_archived }
 
     context "as a manager" do
       before do
@@ -449,14 +448,14 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "allows access to the archived space (not 403)" do
-        get space_path(spaces(:hc_archived))
+        get space_path(spaces.hc_archived)
 
         expect(response).to have_http_status(:ok)
       end
     end
 
     context "on a space with no home document (empty space landing page)" do
-      let(:empty_space) { spaces(:hc_default).tap { |s| s.update!(home_document: nil) } }
+      let(:empty_space) { spaces.hc_default.tap { |s| s.update!(home_document: nil) } }
 
       before do
         sign_in manager
@@ -482,17 +481,15 @@ RSpec.describe SpacesController, type: :request do
     end
 
     context "on a space with no home document and a document in the hierarchy" do
-      fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-      let(:space) { spaces(:is_default) }
+      let(:space) { spaces.is_default }
 
       before do
-        sign_in users(:pawel)
-        post select_organization_path(organizations(:is))
+        sign_in users.pawel
+        post select_organization_path(organizations.is)
       end
 
       it "renders a space with no home document without loading the whole tree" do
-        space.update!(home_document: nil, hierarchy: [{ "id" => documents(:one).id, "children" => [] }])
+        space.update!(home_document: nil, hierarchy: [{ "id" => documents.one.id, "children" => [] }])
 
         get space_path(space)
 
@@ -509,7 +506,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "allows access to the archived space" do
-        patch space_path(spaces(:hc_archived)), params: {
+        patch space_path(spaces.hc_archived), params: {
           space: {
             name: "Attempting to update archived",
             space_memberships: [""]
@@ -546,7 +543,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "returns forbidden" do
-        put archive_space_path(spaces(:hc_archived))
+        put archive_space_path(spaces.hc_archived)
         expect(response).to have_http_status(:forbidden)
       end
     end
@@ -579,13 +576,13 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "unarchives an archived space and redirects" do
-        put unarchive_space_path(spaces(:hc_archived))
+        put unarchive_space_path(spaces.hc_archived)
 
         expect(response).to redirect_to(spaces_path)
         expect(flash[:notice]).to eq("Space was successfully unarchived.")
 
-        spaces(:hc_archived).reload
-        expect(spaces(:hc_archived).archived?).to be false
+        spaces.hc_archived.reload
+        expect(spaces.hc_archived.archived?).to be false
       end
     end
 
@@ -596,7 +593,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "returns 403 forbidden when trying to unarchive a space" do
-        put unarchive_space_path(spaces(:hc_archived))
+        put unarchive_space_path(spaces.hc_archived)
 
         expect(response).to have_http_status(:forbidden)
       end
@@ -604,14 +601,14 @@ RSpec.describe SpacesController, type: :request do
   end
 
   describe "PUT #reorder_hierarchy" do
-    let(:space) { spaces(:is_default) }
-    let!(:doc1) { space.documents.create!(title: "Document 1", organization: organizations(:is)) }
-    let!(:doc2) { space.documents.create!(title: "Document 2", organization: organizations(:is)) }
-    let!(:doc3) { space.documents.create!(title: "Document 3", organization: organizations(:is)) }
+    let(:space) { spaces.is_default }
+    let!(:doc1) { space.documents.create!(title: "Document 1", organization: organizations.is) }
+    let!(:doc2) { space.documents.create!(title: "Document 2", organization: organizations.is) }
+    let!(:doc3) { space.documents.create!(title: "Document 3", organization: organizations.is) }
 
     before do
-      sign_in users(:pawel)
-      post select_organization_path(organizations(:is))
+      sign_in users.pawel
+      post select_organization_path(organizations.is)
       space.update!(hierarchy: [
         { "id" => doc1.id, "children" => [] },
         { "id" => doc2.id, "children" => [] },
@@ -691,8 +688,8 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "returns error when document belongs to a different space" do
-        other_space = spaces(:hc_default)
-        other_doc = other_space.documents.create!(title: "Other Doc", organization: organizations(:hc))
+        other_space = spaces.hc_default
+        other_doc = other_space.documents.create!(title: "Other Doc", organization: organizations.hc)
 
         put reorder_hierarchy_space_path(space), params: {
           document_id: other_doc.id,
@@ -718,8 +715,8 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "returns error when parent belongs to a different space" do
-        other_space = spaces(:hc_default)
-        other_doc = other_space.documents.create!(title: "Other Doc", organization: organizations(:hc))
+        other_space = spaces.hc_default
+        other_doc = other_space.documents.create!(title: "Other Doc", organization: organizations.hc)
 
         put reorder_hierarchy_space_path(space), params: {
           document_id: doc1.id,
@@ -788,7 +785,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "returns error when document is not in hierarchy" do
-        orphan_doc = space.documents.create!(title: "Orphan", organization: organizations(:is))
+        orphan_doc = space.documents.create!(title: "Orphan", organization: organizations.is)
 
         put reorder_hierarchy_space_path(space), params: {
           document_id: orphan_doc.id,
@@ -804,10 +801,10 @@ RSpec.describe SpacesController, type: :request do
 
     context "authorization" do
       it "denies access when user cannot update space" do
-        sign_in users(:maria)
-        post select_organization_path(organizations(:hc))
+        sign_in users.maria
+        post select_organization_path(organizations.hc)
 
-        private_space = spaces(:hc_pawels)
+        private_space = spaces.hc_pawels
 
         put reorder_hierarchy_space_path(private_space), params: {
           document_id: doc1.id,
@@ -821,16 +818,14 @@ RSpec.describe SpacesController, type: :request do
   end
 
   describe "GET #sidebar" do
-    fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-    let(:user) { users(:pawel) }
-    let(:organization) { organizations(:is) }
-    let(:space) { spaces(:is_default) }
+    let(:user) { users.pawel }
+    let(:organization) { organizations.is }
+    let(:space) { spaces.is_default }
 
     before do
       sign_in user
       post select_organization_path(organization)
-      space.update!(hierarchy: [{ "id" => documents(:one).id, "children" => [] }])
+      space.update!(hierarchy: [{ "id" => documents.one.id, "children" => [] }])
     end
 
     context "without a tab" do
@@ -845,12 +840,12 @@ RSpec.describe SpacesController, type: :request do
         # A single <template> blueprint is rendered for the client to clone. What must NOT appear is
         # markup for an actual document: no link to one, and no per-document id anywhere.
         expect(html.css("template[data-sidebar-tree-target='itemTemplate']").count).to eq(1)
-        expect(response.body).not_to include(document_path(documents(:one)))
+        expect(response.body).not_to include(document_path(documents.one))
         expect(response.body).not_to include("data-document-id")
 
         json = html.at("script[data-sidebar-tree-target='data']").text
         payload = JSON.parse(json)
-        expect(payload["nodes"].map { _1["id"] }).to eq([documents(:one).id])
+        expect(payload["nodes"].map { _1["id"] }).to eq([documents.one.id])
         expect(payload["canUpdateSpace"]).to be(true)
       end
 
@@ -912,21 +907,21 @@ RSpec.describe SpacesController, type: :request do
       fixtures :favorites
 
       it "renders the membership's starred items from this space" do
-        # is_favorite_1 favorites documents(:one), which lives in spaces(:is_default).
+        # is_favorite_1 favorites documents.one, which lives in spaces.is_default.
         get sidebar_space_path(space, tab: "starred"), headers: { "Turbo-Frame" => "starred_sidebar_tab" }
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("starred_sidebar_tab")
-        expect(response.body).to include(documents(:one).title)
+        expect(response.body).to include(documents.one.title)
       end
 
       it "does not render starred items from another space" do
         other_space_doc = Document.create!(
           title: "Other Space Doc",
-          organization: organizations(:is),
-          space: spaces(:is_stefans)
+          organization: organizations.is,
+          space: spaces.is_stefans
         )
-        organization_memberships(:om_is_pawel).favorites.create!(object: other_space_doc)
+        organization_memberships.om_is_pawel.favorites.create!(object: other_space_doc)
 
         get sidebar_space_path(space, tab: "starred"), headers: { "Turbo-Frame" => "starred_sidebar_tab" }
 
@@ -935,7 +930,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "renders the empty state when nothing in this space is starred" do
-        Favorite.where(organization_membership: organization_memberships(:om_is_pawel)).delete_all
+        Favorite.where(organization_membership: organization_memberships.om_is_pawel).delete_all
 
         get sidebar_space_path(space, tab: "starred"), headers: { "Turbo-Frame" => "starred_sidebar_tab" }
 
@@ -978,14 +973,14 @@ RSpec.describe SpacesController, type: :request do
   # redirecting to it blindly would send the owner of the space to a 404 and leave them
   # no way back into their own space.
   describe "GET /s/:id when the home document is trashed" do
-    let(:space) { spaces(:is_default) }
-    let(:home) { documents(:one) }
+    let(:space) { spaces.is_default }
+    let(:home) { documents.one }
 
     before do
-      sign_in users(:pawel)
-      post select_organization_path(organizations(:is))
+      sign_in users.pawel
+      post select_organization_path(organizations.is)
       space.update!(home_document: home)
-      home.trash!(by: users(:pawel))
+      home.trash!(by: users.pawel)
     end
 
     it "renders the space instead of redirecting to the trashed document" do

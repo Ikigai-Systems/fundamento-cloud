@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe AddRowTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships
+  fixtures :space_memberships
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
   let(:table) { tables_tables(:projects) }
 
   let(:server_context) do
@@ -62,7 +62,7 @@ RSpec.describe AddRowTool, type: :model do
     it "returns not found error response when accessing a table in another organization" do
       other_context = {
         user_id: user.id,
-        organization_id: organizations(:hc).id
+        organization_id: organizations.hc.id
       }
 
       response = AddRowTool.call(

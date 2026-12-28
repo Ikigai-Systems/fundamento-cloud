@@ -3,18 +3,17 @@ require "rails_helper"
 RSpec.describe "OrganizationMemberships", type: :request do
   include Turbo::Streams::StreamName
 
-  fixtures :organizations, :users, :organization_memberships, :spaces
 
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:maria) { users(:maria) }
-  let(:john) { users(:john) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:maria) { users.maria }
+  let(:john) { users.john }
 
-  let(:om_is_pawel) { organization_memberships(:om_is_pawel) } # manager
-  let(:om_is_stefan) { organization_memberships(:om_is_stefan) } # member
-  let(:om_hc_maria) { organization_memberships(:om_hc_maria) } # member
+  let(:om_is_pawel) { organization_memberships.om_is_pawel } # manager
+  let(:om_is_stefan) { organization_memberships.om_is_stefan } # member
+  let(:om_hc_maria) { organization_memberships.om_hc_maria } # member
 
   describe "GET #new" do
     when_feature_enabled(:standalone) do

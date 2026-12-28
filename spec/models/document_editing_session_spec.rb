@@ -1,18 +1,17 @@
 require "rails_helper"
 
 RSpec.describe DocumentEditingSession, type: :model do
-  fixtures :organizations, :users, :organization_memberships,
-           :spaces, :documents, :document_editing_sessions
+  fixtures :document_editing_sessions
 
   describe "associations" do
     let(:session) { document_editing_sessions(:session_pawel_doc_one) }
 
     it "belongs to a document" do
-      expect(session.document).to eq(documents(:one))
+      expect(session.document).to eq(documents.one)
     end
 
     it "belongs to a member (organization membership)" do
-      expect(session.member).to eq(organization_memberships(:om_is_pawel))
+      expect(session.member).to eq(organization_memberships.om_is_pawel)
     end
 
     it "optionally belongs to a version" do
@@ -30,7 +29,7 @@ RSpec.describe DocumentEditingSession, type: :model do
 
   describe ".editors" do
     it "returns only sessions where edited is true" do
-      editors = DocumentEditingSession.where(document: documents(:one)).editors
+      editors = DocumentEditingSession.where(document: documents.one).editors
       expect(editors).to include(document_editing_sessions(:session_pawel_doc_one))
       expect(editors).not_to include(document_editing_sessions(:session_stefan_doc_one))
     end

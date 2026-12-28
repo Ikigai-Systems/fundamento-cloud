@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Attachment, type: :model do
-  fixtures :organizations, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:document) { documents(:one) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:document) { documents.one }
 
   describe "associations" do
     it "belongs to organization" do

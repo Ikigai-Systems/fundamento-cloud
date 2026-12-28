@@ -6,10 +6,9 @@ require "rails_helper"
 # believed it had opted out was in fact writing an audit row per write -- Tables::Cell on
 # every cell edit. This locks the real opt-out in place.
 RSpec.describe "opting a model out of auditing" do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", "tables/columns", "tables/rows"
+  fixtures "tables/tables", "tables/columns", "tables/rows"
 
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
   let(:table) { tables_tables(:projects) }
 
   def audits_written_for(type)
@@ -20,7 +19,7 @@ RSpec.describe "opting a model out of auditing" do
 
   it "keeps ApplicationRecord's default so ordinary models stay audited" do
     written = audits_written_for("Document") do
-      documents(:one).update!(title: "Renamed")
+      documents.one.update!(title: "Renamed")
     end
 
     expect(written).to eq(1)
@@ -56,7 +55,7 @@ RSpec.describe "opting a model out of auditing" do
 
     it "writes nothing for ObjectVisitor" do
       written = audits_written_for("ObjectVisitor") do
-        ObjectVisitor.create!(object: documents(:two), user: users(:stefan), visited_at: Time.current)
+        ObjectVisitor.create!(object: documents.two, user: users.stefan, visited_at: Time.current)
       end
 
       expect(written).to eq(0)
@@ -65,8 +64,8 @@ RSpec.describe "opting a model out of auditing" do
     it "writes nothing for DocumentEditingSession" do
       written = audits_written_for("DocumentEditingSession") do
         DocumentEditingSession.create!(
-          document: documents(:one),
-          member: organization_memberships(:om_is_pawel),
+          document: documents.one,
+          member: organization_memberships.om_is_pawel,
           connected_at: Time.current
         )
       end

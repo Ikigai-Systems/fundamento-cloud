@@ -1,14 +1,12 @@
 require "rails_helper"
 
 RSpec.describe OrganizationPolicy, type: :policy do
-  fixtures :organizations, :users, :organization_memberships
-
-  let(:is_org) { organizations(:is) }
-  let(:hc_org) { organizations(:hc) }
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:maria) { users(:maria) }
-  let(:john) { users(:john) }
+  let(:is_org) { organizations.is }
+  let(:hc_org) { organizations.hc }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:maria) { users.maria }
+  let(:john) { users.john }
 
   subject { described_class }
 

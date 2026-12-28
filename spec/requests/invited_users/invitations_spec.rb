@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "InvitedUsers::Invitations", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:is_org) { organizations(:is) }
-  let(:pawel) { users(:pawel) }
-  let(:john) { users(:john) }
+  let(:is_org) { organizations.is }
+  let(:pawel) { users.pawel }
+  let(:john) { users.john }
 
   before do
     ActionMailer::Base.deliveries.clear
@@ -307,7 +305,7 @@ RSpec.describe "InvitedUsers::Invitations", type: :request do
   end
 
   describe "POST /invited_users/invitation (create) authorization and resend" do
-    let(:stefan) { users(:stefan) }
+    let(:stefan) { users.stefan }
 
     def mail_token(mail)
       html = mail.html_part&.body&.decoded || mail.body.decoded
@@ -376,7 +374,7 @@ RSpec.describe "InvitedUsers::Invitations", type: :request do
       end
 
       it "doesn't let a manager invite to an organization they aren't a member of" do
-        invite(email: "fresh@example.com", organization: organizations(:another))
+        invite(email: "fresh@example.com", organization: organizations.another)
 
         expect(response).to have_http_status(:not_found)
         expect(DeviseInvitable::Invitation.where(organization_id: "another")).to be_empty
@@ -444,7 +442,7 @@ RSpec.describe "InvitedUsers::Invitations", type: :request do
   end
 
   describe "the same email invited to two organizations" do
-    let(:hc_org) { organizations(:hc) }
+    let(:hc_org) { organizations.hc }
     let(:email) { "both@example.com" }
     let!(:to_is) { invite_to(email, is_org, pawel) }
     let!(:to_hc) { invite_to(email, hc_org, pawel) }
@@ -483,7 +481,7 @@ RSpec.describe "InvitedUsers::Invitations", type: :request do
   end
 
   describe "a registered user invited to another organization" do
-    let(:hc_org) { organizations(:hc) }
+    let(:hc_org) { organizations.hc }
     let!(:invitation_user) { invite_to(john.email, hc_org, pawel) }
 
     it "joins on accept without a second account" do

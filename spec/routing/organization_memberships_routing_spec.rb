@@ -159,9 +159,7 @@ RSpec.describe "Organization Users routing", type: :routing do
   end
 
   describe "integration with OrganizationMembership model" do
-    fixtures :organizations, :users, :organization_memberships
-
-    let(:om_is_pawel) { organization_memberships(:om_is_pawel) }
+    let(:om_is_pawel) { organization_memberships.om_is_pawel }
 
     it "generates correct path using model id" do
       path = organization_membership_path(om_is_pawel.id)

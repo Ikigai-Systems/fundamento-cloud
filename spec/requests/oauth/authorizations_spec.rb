@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe "OAuth authorization", type: :request do
-  fixtures :users, :organizations, :organization_memberships, :oauth_applications, :oauth_access_tokens
+  fixtures :oauth_applications, :oauth_access_tokens
 
-  let(:pawel) { users(:pawel) }
+  let(:pawel) { users.pawel }
   let(:application) { oauth_applications(:mcp) }
   let(:code_verifier) { SecureRandom.urlsafe_base64(48) }
   let(:authorize_params) do
@@ -50,21 +50,21 @@ RSpec.describe "OAuth authorization", type: :request do
     before { sign_in pawel }
 
     it "issues a token for the organization the user picked" do
-      pick_organization(organization_memberships(:om_hc_pawel))
+      pick_organization(organization_memberships.om_hc_pawel)
       post oauth_authorization_path, params: authorize_params
 
       expect(exchange_code_for_token.organization_membership_id).to eq("om_hc_pawel")
     end
 
     it "ignores a membership submitted with the approval" do
-      pick_organization(organization_memberships(:om_is_pawel))
+      pick_organization(organization_memberships.om_is_pawel)
       post oauth_authorization_path, params: authorize_params.merge(organization_membership_id: "om_is_stefan")
 
       expect(exchange_code_for_token.organization_membership_id).to eq("om_is_pawel")
     end
 
     it "uses the only membership of a user in one organization, without the picker" do
-      sign_in users(:maria)
+      sign_in users.maria
       get oauth_authorization_path(authorize_params)
       expect(response).to have_http_status(:ok)
 
@@ -93,11 +93,11 @@ RSpec.describe "OAuth authorization", type: :request do
       sign_in pawel
       authorize_for("http://www.example.com/api/mcp/organizations/hc")
 
-      expect(response.body).to include("connect to #{organizations(:hc).name} in Fundamento")
+      expect(response.body).to include("connect to #{organizations.hc.name} in Fundamento")
     end
 
     it "refuses an organization the user isn't in, rather than picking another" do
-      sign_in users(:maria)
+      sign_in users.maria
 
       expect { authorize_for("http://www.example.com/api/mcp/organizations/is") }
         .not_to change(Doorkeeper::AccessGrant, :count)
@@ -129,7 +129,7 @@ RSpec.describe "OAuth authorization", type: :request do
   # Clients that register themselves are public: no secret, so PKCE is all that protects the code.
   describe "a self-registered client" do
     before do
-      sign_in users(:maria)
+      sign_in users.maria
       post "/oauth/register", params: { redirect_uris: [application.redirect_uri] }, as: :json
       authorize_params[:client_id] = response.parsed_body.fetch("client_id")
       get oauth_authorization_path(authorize_params)
@@ -196,7 +196,7 @@ RSpec.describe "OAuth authorization", type: :request do
     end
 
     it "stores only digests of the grant and the tokens it issues" do
-      sign_in users(:maria)
+      sign_in users.maria
       get oauth_authorization_path(authorize_params)
       post oauth_authorization_path, params: authorize_params
       code = Rack::Utils.parse_query(URI(response.location).query).fetch("code")
@@ -211,7 +211,7 @@ RSpec.describe "OAuth authorization", type: :request do
     end
 
     it "refreshes a token it issued" do
-      sign_in users(:maria)
+      sign_in users.maria
       get oauth_authorization_path(authorize_params)
       post oauth_authorization_path, params: authorize_params
       exchange_code_for_token

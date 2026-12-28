@@ -9,19 +9,18 @@ require "rails_helper"
 # A leak here is a trust bug rather than a cosmetic one: a document the user believes
 # they deleted keeps turning up, and clicking it 404s.
 RSpec.describe "trashed records are not visible through policy scopes" do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables"
+  fixtures "tables/tables"
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:user_context) { PolicyUserContext.new(organization_memberships(:om_is_pawel)) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:user_context) { PolicyUserContext.new(organization_memberships.om_is_pawel) }
 
   def scope_for(model)
     Pundit.policy_scope!(user_context, model.all)
   end
 
   it "excludes a trashed document" do
-    document = documents(:one)
+    document = documents.one
     expect(scope_for(Document)).to include(document)
 
     document.trash!(by: user)

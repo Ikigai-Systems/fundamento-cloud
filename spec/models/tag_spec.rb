@@ -1,10 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Tag, type: :model do
-  fixtures :organizations, :spaces
-
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   describe '.query scope' do
     before do

@@ -1,17 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Formula::Engine, type: :model do
-  fixtures :users
-  fixtures :organizations
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures "tables/tables"
   fixtures "tables/columns"
   fixtures "tables/rows"
   fixtures "tables/cells"
 
-  let(:space) { spaces(:is_default) }
-  let(:organization_membership) { organization_memberships(:om_is_pawel) }
+  let(:space) { spaces.is_default }
+  let(:organization_membership) { organization_memberships.om_is_pawel }
   let(:action_executor) { Formula::ActionExecutor.new(space: space, organization_membership: organization_membership) }
   let(:engine) { Formula::Engine.new }
 

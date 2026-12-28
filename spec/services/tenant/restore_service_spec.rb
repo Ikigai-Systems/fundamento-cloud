@@ -5,11 +5,9 @@ require "rails_helper"
 # The scenario this exists for is the ordinary one -- somebody deleted a document and wants
 # it back -- so the tests are written as that story rather than as table mechanics.
 RSpec.describe Tenant::RestoreService do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", "tables/columns", "tables/rows", :object_contents, :versions, :document_blocks,
-           :object_comments, :object_references, :tags, :object_tags
+  fixtures "tables/tables", "tables/columns", "tables/rows", :object_contents, :versions, :document_blocks, :object_comments, :object_references, :tags, :object_tags
 
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
   let(:reader) { Tenant::ExportReader.new(archive.io) }
 
@@ -58,7 +56,7 @@ RSpec.describe Tenant::RestoreService do
   # has to be rewritten -- a mention notes the version it was made in. Left alone, it would
   # point at whatever row holds that number now.
   describe "a deleted document's versions" do
-    let(:document) { documents(:two) }
+    let(:document) { documents.two }
     let!(:version) { versions(:two_version_1) }
     let!(:reference_id) { object_references(:non_current_user_mention).id }
 
@@ -86,13 +84,13 @@ RSpec.describe Tenant::RestoreService do
     # to another row -- another document's here, another tenant's in production.
     it "do not take an id another row now holds" do
       Version.insert!({
-        id: version.id, document_id: documents(:one).id, sequential_id: 999,
+        id: version.id, document_id: documents.one.id, sequential_id: 999,
         created_at: Time.current, updated_at: Time.current,
       })
 
       restore
 
-      expect(Version.find(version.id).document_id).to eq(documents(:one).id)
+      expect(Version.find(version.id).document_id).to eq(documents.one.id)
       expect(Version.where(document_id: document.id, sequential_id: version.sequential_id)).to exist
     end
   end
@@ -100,8 +98,8 @@ RSpec.describe Tenant::RestoreService do
   # A space names its home document and the document names its space, so neither can go in
   # first. The space is inserted without one and given it back in a second pass.
   it "gives a restored space back its home document" do
-    space = spaces(:is_default)
-    home = documents(:one)
+    space = spaces.is_default
+    home = documents.one
     space.update!(home_document: home)
     archive
     space.destroy!
@@ -171,7 +169,7 @@ RSpec.describe Tenant::RestoreService do
   end
 
   it "refuses an archive belonging to another organization" do
-    other = Tenant::ExportBuilder.new(organizations(:hc)).build
+    other = Tenant::ExportBuilder.new(organizations.hc).build
 
     begin
       service = described_class.new(organization: organization, reader: Tenant::ExportReader.new(other.io))

@@ -2,10 +2,6 @@
 require 'rails_helper'
 
 RSpec.describe SpacePolicy, type: :model do
-  fixtures :organizations
-  fixtures :users
-  fixtures :organization_memberships
-  fixtures :spaces
   fixtures :space_memberships
   fixtures :teams
   fixtures :team_memberships
@@ -18,7 +14,7 @@ RSpec.describe SpacePolicy, type: :model do
 
   context "current organization is is" do
     context "manager" do
-      let(:organization_membership) { organization_memberships(:om_is_pawel) }
+      let(:organization_membership) { organization_memberships.om_is_pawel }
 
       it "sees all spaces" do
         expect(policy.resolve.order(:name).map(&:name)).to eq(["Archived IS Space", "Default IS", "Stefan's Private Space"])
@@ -27,7 +23,7 @@ RSpec.describe SpacePolicy, type: :model do
 
     context "member" do
       context "stefan" do
-        let(:organization_membership) { organization_memberships(:om_is_stefan) }
+        let(:organization_membership) { organization_memberships.om_is_stefan }
 
         it "sees only spaces that his member of" do
           expect(policy.resolve.order(:name).map(&:name)).to eq(["Default IS", "Stefan's Private Space"])
@@ -38,7 +34,7 @@ RSpec.describe SpacePolicy, type: :model do
 
   context "current organization is hc" do
     context "manager" do
-      let(:organization_membership) { organization_memberships(:om_hc_pawel) }
+      let(:organization_membership) { organization_memberships.om_hc_pawel }
 
       it "sees all spaces" do
         expect(policy.resolve.order(:name).map(&:name)).to eq(["Administrators Space", "Archived HC Space", "Default HC", "Pawel's Private Space", "Restricted HC"])
@@ -47,7 +43,7 @@ RSpec.describe SpacePolicy, type: :model do
 
     context "member" do
       context "maria" do
-        let(:organization_membership) { organization_memberships(:om_hc_maria) }
+        let(:organization_membership) { organization_memberships.om_hc_maria }
 
         it "maria can see only public and restricted spaces" do
           expect(policy.resolve.order(:name).map(&:name)).to eq(["Default HC", "Restricted HC"])
@@ -55,7 +51,7 @@ RSpec.describe SpacePolicy, type: :model do
       end
 
       context "stefan" do
-        let(:organization_membership) { organization_memberships(:om_hc_stefan) }
+        let(:organization_membership) { organization_memberships.om_hc_stefan }
 
         it "sees only spaces that his member of" do
           expect(policy.resolve.order(:name).map(&:name)).to eq(["Administrators Space", "Default HC", "Restricted HC"])
@@ -67,7 +63,7 @@ RSpec.describe SpacePolicy, type: :model do
   describe "Scope" do
     # A manager of one organization sees none of another's spaces, even when handed the
     # unscoped class.
-    let(:organization_membership) { organization_memberships(:om_hc_pawel) }
+    let(:organization_membership) { organization_memberships.om_hc_pawel }
 
     it "returns only spaces of the current organization" do
       scope = SpacePolicy::Scope.new(policy_user_context, Space.all)
@@ -80,74 +76,74 @@ RSpec.describe SpacePolicy, type: :model do
   # memberships and the manager role all describe the current organization.
   context "space in another organization" do
     let(:another_manager) do
-      OrganizationMembership.create!(organization: organizations(:another), user: users(:maria), role: :manager)
+      OrganizationMembership.create!(organization: organizations.another, user: users.maria, role: :manager)
     end
 
     permissions :show?, :update?, :destroy? do
       it "denies a member of another organization a public space" do
-        expect(subject).not_to permit(PolicyUserContext.new(organization_memberships(:om_hc_maria)), spaces(:is_default))
+        expect(subject).not_to permit(PolicyUserContext.new(organization_memberships.om_hc_maria), spaces.is_default)
       end
 
       it "denies a manager of another organization a private space" do
-        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces(:is_stefans))
+        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces.is_stefans)
       end
     end
 
     permissions :archive? do
       it "denies a manager of another organization" do
-        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces(:is_default))
+        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces.is_default)
       end
     end
 
     permissions :unarchive? do
       it "denies a manager of another organization" do
-        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces(:is_archived))
+        expect(subject).not_to permit(PolicyUserContext.new(another_manager), spaces.is_archived)
       end
     end
   end
 
   permissions :show? do
     it "grants access if space access mode is public" do
-      expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_is_stefan)), spaces(:is_default))
+      expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_is_stefan), spaces.is_default)
     end
 
     it "denies access if user is not a member of the space" do
-      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships(:om_hc_maria)), spaces(:hc_administrators))
+      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships.om_hc_maria), spaces.hc_administrators)
     end
 
     it "grants access if user is a member of the space" do
-      expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_hc_stefan)), spaces(:hc_administrators))
+      expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_hc_stefan), spaces.hc_administrators)
     end
   end
 
   permissions :update? do
     it "grants access if space access mode is public" do
-      expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_is_stefan)), spaces(:is_default))
+      expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_is_stefan), spaces.is_default)
     end
 
     it "grants access if user is a manager in the organization" do
-      expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_is_pawel)), spaces(:is_stefans))
+      expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_is_pawel), spaces.is_stefans)
     end
 
     it "denies access if space access mode is restricted" do
-      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships(:om_hc_maria)), spaces(:hc_restricted))
+      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships.om_hc_maria), spaces.hc_restricted)
     end
 
     it "denies access if user is not a member of the space" do
-      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships(:om_hc_maria)), spaces(:hc_administrators))
+      expect(subject).not_to permit(PolicyUserContext.new(organization_memberships.om_hc_maria), spaces.hc_administrators)
     end
 
     it "grants access if user is a member of the space" do
-      expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_hc_stefan)), spaces(:hc_administrators))
+      expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_hc_stefan), spaces.hc_administrators)
     end
 
     context "archived space" do
       it "grants access if user is a manager in the organization" do
-        expect(subject).to permit(PolicyUserContext.new(organization_memberships(:om_is_pawel)), spaces(:is_archived))
+        expect(subject).to permit(PolicyUserContext.new(organization_memberships.om_is_pawel), spaces.is_archived)
       end
 
       it "denies access if user is a member of the space" do
-        expect(subject).not_to permit(PolicyUserContext.new(organization_memberships(:om_is_stefan)), spaces(:is_archived))
+        expect(subject).not_to permit(PolicyUserContext.new(organization_memberships.om_is_stefan), spaces.is_archived)
       end
     end
   end

@@ -6,11 +6,9 @@ require Rails.root.join("db/migrate/20260831120100_backfill_object_icons_from_ti
 # ship completely unexercised -- and it runs unattended against self-hosted
 # databases on boot, where an abort means a failed upgrade.
 RSpec.describe BackfillObjectIconsFromTitles do
-  fixtures :organizations, :spaces
-
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:another_space) { spaces(:is_stefans) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:another_space) { spaces.is_stefans }
 
   # The shims bypass validations and callbacks, which is exactly the state the
   # migration finds rows in.

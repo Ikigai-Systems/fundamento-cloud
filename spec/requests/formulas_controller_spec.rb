@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe FormulasController, type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   before do
     sign_in user

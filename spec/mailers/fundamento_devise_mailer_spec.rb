@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe FundamentoDeviseMailer, type: :mailer do
-  fixtures :organizations, :users
-
   describe "#invitation_instructions" do
-    let(:organization) { organizations(:is) }
-    let(:inviter) { users(:pawel) }
+    let(:organization) { organizations.is }
+    let(:inviter) { users.pawel }
     let(:invitation) { User.invite!({ email: "new@example.com" }, inviter, invitation_data: { organization_id: organization.id }) }
     let(:mail) { ActionMailer::Base.deliveries.last }
     let(:html) { mail.html_part&.body&.decoded || mail.body.decoded }

@@ -1,15 +1,15 @@
 require 'rails_helper'
 
 RSpec.describe PublicLinksController, type: :request do
-  fixtures :organizations, :spaces, :users, :organization_memberships, :documents, :public_links
+  fixtures :public_links
 
-  let(:user) { users(:pawel) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:document) { documents.one }
 
   before do
     sign_in user
 
-    post select_organization_path(organizations(:is))
+    post select_organization_path(organizations.is)
 
     expect(response).to have_http_status(:found)
   end
@@ -32,8 +32,8 @@ RSpec.describe PublicLinksController, type: :request do
       it "returns an error when public link already exist" do
         post public_links_path(format: :json), params: {
           public_link: {
-            object_id: documents(:two).id,
-            object_type: documents(:two).class.to_s,
+            object_id: documents.two.id,
+            object_type: documents.two.class.to_s,
           }
         }
 
@@ -43,7 +43,7 @@ RSpec.describe PublicLinksController, type: :request do
   end
 
   describe "PATCH /public_links/:id" do
-    let(:document) { documents(:two) }
+    let(:document) { documents.two }
     let(:public_link) { public_links(:public_link_to_two) }
 
     it "refreshes the non predictable id" do

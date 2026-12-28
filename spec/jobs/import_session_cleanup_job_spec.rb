@@ -3,11 +3,10 @@ require "rails_helper"
 RSpec.describe ImportSessionCleanupJob, type: :job do
   include ActiveJob::TestHelper
 
-  fixtures :organizations, :users, :spaces, :organization_memberships, :documents
 
-  let(:org) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:membership) { organization_memberships(:om_is_pawel) }
+  let(:org) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:membership) { organization_memberships.om_is_pawel }
 
   def session(**attributes)
     ImportSession.create!(
@@ -78,7 +77,7 @@ RSpec.describe ImportSessionCleanupJob, type: :job do
       _file, blob = source_file(stale, key: "shared-source-key")
 
       attachment = Attachment.create!(
-        organization: org, parent: documents(:one), filename: "note.md", mime_type: "text/markdown"
+        organization: org, parent: documents.one, filename: "note.md", mime_type: "text/markdown"
       )
       attachment.file.attach(blob)
 

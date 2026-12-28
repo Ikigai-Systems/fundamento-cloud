@@ -2,7 +2,7 @@ require "rails_helper"
 require "sentry/test_helper"
 
 RSpec.describe "MCP endpoint", type: :request do
-  fixtures :users, :organizations, :organization_memberships, :oauth_applications, :oauth_access_tokens
+  fixtures :oauth_applications, :oauth_access_tokens
 
   def call_mcp(path, token = nil)
     headers = { "Content-Type" => "application/json" }
@@ -47,8 +47,8 @@ RSpec.describe "MCP endpoint", type: :request do
 
     it "serves an API token for that organization and rejects one for another" do
       api_token = ApiToken.create!(
-        organization: organizations(:hc),
-        organization_membership: organization_memberships(:om_hc_pawel),
+        organization: organizations.hc,
+        organization_membership: organization_memberships.om_hc_pawel,
         title: "HeroCoders MCP",
       ).encrypted_token
 
@@ -81,13 +81,13 @@ RSpec.describe "MCP endpoint", type: :request do
   describe "a trashed organization" do
     let(:api_token) do
       ApiToken.create!(
-        organization: organizations(:is),
-        organization_membership: organization_memberships(:om_is_pawel),
+        organization: organizations.is,
+        organization_membership: organization_memberships.om_is_pawel,
         title: "Infinite Sites MCP",
       ).encrypted_token
     end
 
-    before { organizations(:is).trash! }
+    before { organizations.is.trash! }
 
     it "refuses its OAuth tokens" do
       call_mcp("/api/mcp/organizations/is", oauth_token)
@@ -102,7 +102,7 @@ RSpec.describe "MCP endpoint", type: :request do
     end
 
     it "accepts the same tokens again once untrashed" do
-      organizations(:is).untrash!
+      organizations.is.untrash!
 
       call_mcp("/api/mcp/organizations/is", oauth_token)
       expect(response).to have_http_status(:ok)
@@ -213,8 +213,8 @@ RSpec.describe "MCP endpoint", type: :request do
         rpc({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "list_spaces_tool", arguments: {} } })
 
         expect(response.parsed_body.dig("result", "structuredContent", "error")).to eq("internal_error")
-        expect(last_sentry_event.user).to eq(id: users(:pawel).id)
-        expect(last_sentry_event.tags).to include(organization_id: organizations(:is).id)
+        expect(last_sentry_event.user).to eq(id: users.pawel.id)
+        expect(last_sentry_event.tags).to include(organization_id: organizations.is.id)
       end
     end
 

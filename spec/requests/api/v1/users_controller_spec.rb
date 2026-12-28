@@ -1,17 +1,15 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Users", type: :request do
-  fixtures :organizations, :users, :organization_memberships
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
 
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-
-  let(:ikigai_systems) { organizations(:is) }
-  let(:herocoders) { organizations(:hc) }
+  let(:ikigai_systems) { organizations.is }
+  let(:herocoders) { organizations.hc }
   
-  let(:pawel_ikigai_systems) { organization_memberships(:om_is_pawel) }
-  let(:stefan_ikigai_systems) { organization_memberships(:om_is_stefan) }
-  let(:pawel_herocoders) { organization_memberships(:om_hc_pawel) }
+  let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
+  let(:stefan_ikigai_systems) { organization_memberships.om_is_stefan }
+  let(:pawel_herocoders) { organization_memberships.om_hc_pawel }
   
   let!(:pawel_is_token) do
     ApiToken.create!(
@@ -101,11 +99,11 @@ RSpec.describe "Api::V1::Users", type: :request do
 
       context "with cross-organization access" do
         it "returns not found when accessing user from different organization" do
-          get "/api/v1/users/#{users(:john).id}",
+          get "/api/v1/users/#{users.john.id}",
             headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
           expect(response).to have_http_status(:not_found)
-          expect(response.body).to eq("'#{users(:john).id}' is invalid user reference")
+          expect(response.body).to eq("'#{users.john.id}' is invalid user reference")
         end
       end
     end
@@ -121,11 +119,11 @@ RSpec.describe "Api::V1::Users", type: :request do
 
       it "returns not found for user ID that exists but is not accessible due to authorization" do
         # This would test Pundit policy restrictions if they prevent access
-        get "/api/v1/users/#{users(:john).id}",
+        get "/api/v1/users/#{users.john.id}",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:not_found)
-        expect(response.body).to eq("'#{users(:john).id}' is invalid user reference")
+        expect(response.body).to eq("'#{users.john.id}' is invalid user reference")
       end
     end
   end

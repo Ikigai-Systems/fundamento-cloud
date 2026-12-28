@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe UnarchiveSpaceTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_archived) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_archived }
 
   let(:server_context) do
     {
@@ -17,7 +15,7 @@ RSpec.describe UnarchiveSpaceTool, type: :model do
   describe ".call" do
     context "when called by a manager" do
       before do
-        organization_memberships(:om_is_pawel).update!(role: :manager)
+        organization_memberships.om_is_pawel.update!(role: :manager)
       end
 
       it "unarchives the space and returns a success message" do
@@ -32,7 +30,7 @@ RSpec.describe UnarchiveSpaceTool, type: :model do
 
     context "when called by a non-manager" do
       before do
-        organization_memberships(:om_is_pawel).update!(role: :member)
+        organization_memberships.om_is_pawel.update!(role: :member)
       end
 
       it "returns an authorization error" do

@@ -1,12 +1,12 @@
 require "rails_helper"
 
 RSpec.describe "Reddit PAGE_VISIT on first space home visit", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :versions
+  fixtures :space_memberships, :versions
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:home_doc) { documents(:two) } # has a version so show won't redirect
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:home_doc) { documents.two } # has a version so show won't redirect
 
   before do
     sign_in user
@@ -40,7 +40,7 @@ RSpec.describe "Reddit PAGE_VISIT on first space home visit", type: :request do
   end
 
   it "does not enqueue PAGE_VISIT for non-home documents" do
-    regular_doc = documents(:one)
+    regular_doc = documents.one
 
     expect {
       get document_path(regular_doc, format: :json)

@@ -6,11 +6,10 @@ require "rubygems/package"
 # the properties that matter are the same in all three: it contains this tenant's rows,
 # only this tenant's rows, and nothing secret.
 RSpec.describe Tenant::ExportBuilder do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents,
-           "tables/tables", :api_tokens
+  fixtures "tables/tables", :api_tokens
 
-  let(:organization) { organizations(:is) }
-  let(:other_organization) { organizations(:hc) }
+  let(:organization) { organizations.is }
+  let(:other_organization) { organizations.hc }
 
   # Reads the archive back the way an operator would: open the tar, find the table's
   # JSONL, gunzip it, parse a row per line.

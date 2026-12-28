@@ -2,12 +2,12 @@
 require "rails_helper"
 
 RSpec.describe "GET /search", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, "tables/tables"
+  fixtures "tables/tables"
 
-  let(:pawel) { users(:pawel) }
-  let(:stefan) { users(:stefan) }
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:pawel) { users.pawel }
+  let(:stefan) { users.stefan }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   before do
     sign_in pawel
@@ -183,7 +183,7 @@ RSpec.describe "GET /search", type: :request do
     end
 
     it "excludes documents in an archived space, even for a manager" do
-      archived = spaces(:is_archived)
+      archived = spaces.is_archived
       archived.documents.create!(title: "Archived Checklist", organization: organization)
 
       expect(organization.organization_memberships.find_by(user: pawel)).to be_manager
@@ -193,8 +193,8 @@ RSpec.describe "GET /search", type: :request do
 
   describe "authorization" do
     it "excludes documents from another organization" do
-      other = organizations(:hc)
-      spaces(:hc_default).documents.create!(title: "Foreign Checklist", organization: other)
+      other = organizations.hc
+      spaces.hc_default.documents.create!(title: "Foreign Checklist", organization: other)
 
       expect(titles(search("Foreign"))).to be_empty
     end

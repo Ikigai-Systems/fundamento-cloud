@@ -1,15 +1,13 @@
 require "rails_helper"
 
 RSpec.describe User, type: :model do
-  fixtures :users, :organizations, :organization_memberships
-
   # Every path that asks "which organizations does this user belong to" -- the picker,
   # EnsureOrganization, the ActionCable connection check, UserPolicy, the MCP tools --
   # goes through this one association. Scoping it here is what keeps a trashed
   # organization out of all of them at once.
   describe "#organizations" do
     it "excludes trashed organizations" do
-      user = users(:pawel)
+      user = users.pawel
       trashed = user.organizations.first
       expect(trashed).to be_present
 
@@ -20,7 +18,7 @@ RSpec.describe User, type: :model do
   end
 
   describe "#sign_out_everywhere!" do
-    let(:user) { users(:pawel) }
+    let(:user) { users.pawel }
 
     it "audits that it happened without storing the token" do
       user.sign_out_everywhere!
@@ -35,9 +33,9 @@ RSpec.describe User, type: :model do
   # comments there). These examples pin the behaviour those overrides depend on, so a gem
   # release that changes it fails here, not in production. Request specs cover the controller.
   describe "organization invitations" do
-    let(:inviter) { users(:pawel) }
-    let(:is_org) { organizations(:is) }
-    let(:hc_org) { organizations(:hc) }
+    let(:inviter) { users.pawel }
+    let(:is_org) { organizations.is }
+    let(:hc_org) { organizations.hc }
 
     def invite(email, organization)
       described_class.invite!({ email: email }, inviter, invitation_data: { organization_id: organization.id })
@@ -75,7 +73,7 @@ RSpec.describe User, type: :model do
     end
 
     context "when a registered user has a pending invitation to another organization" do
-      let(:john) { users(:john) }
+      let(:john) { users.john }
 
       before do
         john.update!(password: "a-long-password-1", password_confirmation: "a-long-password-1", confirmed_at: Time.current)

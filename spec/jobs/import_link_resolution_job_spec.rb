@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe ImportLinkResolutionJob, type: :job do
-  fixtures :organizations, :users, :spaces, :organization_memberships
-
-  let(:org) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
-  let(:membership) { organization_memberships(:om_is_pawel) }
+  let(:org) { organizations.is }
+  let(:space) { spaces.is_default }
+  let(:membership) { organization_memberships.om_is_pawel }
   let(:session) do
     ImportSession.create!(
       organization: org, space: space,
@@ -225,12 +223,12 @@ RSpec.describe ImportLinkResolutionJob, type: :job do
         combined_map = { "project.md" => "doc_abc" }
 
         # Set up a target document with heading blocks
-        doc = Document.create!(id: "doc_abc", organization: organizations(:is), space: spaces(:is_default), title: "Project")
+        doc = Document.create!(id: "doc_abc", organization: organizations.is, space: spaces.is_default, title: "Project")
         doc.versions.create!(
           content_blocks: [
             { "id" => "block-uuid-1", "type" => "heading", "props" => { "level" => 1 }, "content" => [{ "type" => "text", "text" => "GitGuardian" }], "children" => [] }
           ],
-          created_by: users(:pawel)
+          created_by: users.pawel
         )
 
         result = job.send(:process_wiki_links_in_markdown, "See [[project#GitGuardian]]", combined_map)
@@ -243,12 +241,12 @@ RSpec.describe ImportLinkResolutionJob, type: :job do
       it "resolves heading case-insensitively" do
         combined_map = { "project.md" => "doc_abc" }
 
-        doc = Document.create!(id: "doc_abc", organization: organizations(:is), space: spaces(:is_default), title: "Project")
+        doc = Document.create!(id: "doc_abc", organization: organizations.is, space: spaces.is_default, title: "Project")
         doc.versions.create!(
           content_blocks: [
             { "id" => "block-uuid-1", "type" => "heading", "props" => { "level" => 1 }, "content" => [{ "type" => "text", "text" => "My Heading" }], "children" => [] }
           ],
-          created_by: users(:pawel)
+          created_by: users.pawel
         )
 
         result = job.send(:process_wiki_links_in_markdown, "See [[project#my heading]]", combined_map)
@@ -259,12 +257,12 @@ RSpec.describe ImportLinkResolutionJob, type: :job do
       it "omits data-fragment when heading does not match" do
         combined_map = { "project.md" => "doc_abc" }
 
-        doc = Document.create!(id: "doc_abc", organization: organizations(:is), space: spaces(:is_default), title: "Project")
+        doc = Document.create!(id: "doc_abc", organization: organizations.is, space: spaces.is_default, title: "Project")
         doc.versions.create!(
           content_blocks: [
             { "id" => "block-uuid-1", "type" => "heading", "props" => { "level" => 1 }, "content" => [{ "type" => "text", "text" => "Other Heading" }], "children" => [] }
           ],
-          created_by: users(:pawel)
+          created_by: users.pawel
         )
 
         result = job.send(:process_wiki_links_in_markdown, "See [[project#Nonexistent]]", combined_map)
@@ -286,14 +284,14 @@ RSpec.describe ImportLinkResolutionJob, type: :job do
         let(:combined_map) { { "project.md" => "doc_abc" } }
 
         before do
-          doc = Document.create!(id: "doc_abc", organization: organizations(:is), space: spaces(:is_default), title: "Project")
+          doc = Document.create!(id: "doc_abc", organization: organizations.is, space: spaces.is_default, title: "Project")
           doc.versions.create!(
             content_blocks: [
               { "id" => "abc123", "type" => "paragraph", "content" => [{ "type" => "text", "text" => "Claim" }], "children" => [
                 { "id" => "nested-1", "type" => "paragraph", "content" => [], "children" => [] }
               ] }
             ],
-            created_by: users(:pawel)
+            created_by: users.pawel
           )
         end
 
@@ -519,12 +517,12 @@ RSpec.describe ImportLinkResolutionJob, type: :job do
       it "converts ![[document#heading]] embed to mention with fragment" do
         combined_map = { "project.md" => "doc_abc" }
 
-        doc = Document.create!(id: "doc_abc", organization: organizations(:is), space: spaces(:is_default), title: "Project")
+        doc = Document.create!(id: "doc_abc", organization: organizations.is, space: spaces.is_default, title: "Project")
         doc.versions.create!(
           content_blocks: [
             { "id" => "block-uuid-1", "type" => "heading", "props" => { "level" => 1 }, "content" => [{ "type" => "text", "text" => "GitGuardian" }], "children" => [] }
           ],
-          created_by: users(:pawel)
+          created_by: users.pawel
         )
 
         result = job.send(:process_wiki_links_in_markdown, "Here ![[project#GitGuardian]]", combined_map)

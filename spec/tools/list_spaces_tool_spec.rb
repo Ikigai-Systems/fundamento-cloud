@@ -1,10 +1,10 @@
 require "rails_helper"
 
 RSpec.describe ListSpacesTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents
+  fixtures :space_memberships
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
 
   let(:server_context) do
     {
@@ -26,19 +26,19 @@ RSpec.describe ListSpacesTool, type: :model do
         expect(json_response).to be_an(Array)
         expect(json_response.length).to eq(2)
         expect(json_response.first["name"]).to eq("Default IS")
-        expect(json_response.first["id"]).to eq(spaces(:is_default).id)
+        expect(json_response.first["id"]).to eq(spaces.is_default.id)
         expect(json_response.second["name"]).to eq("Stefan's Private Space")
-        expect(json_response.second["id"]).to eq(spaces(:is_stefans).id)
+        expect(json_response.second["id"]).to eq(spaces.is_stefans.id)
       end
 
       it "includes documents from the space hierarchy" do
-        doc = documents(:one)
-        spaces(:is_default).update!(hierarchy: [{"id" => doc.id, "children" => []}])
+        doc = documents.one
+        spaces.is_default.update!(hierarchy: [{"id" => doc.id, "children" => []}])
 
         response = ListSpacesTool.call(server_context: server_context)
 
         json_response = JSON.parse(response.content.first[:text])
-        default_space = json_response.find { |s| s["id"] == spaces(:is_default).id }
+        default_space = json_response.find { |s| s["id"] == spaces.is_default.id }
         expect(default_space["documents"]).to eq([{"id" => doc.id, "npi" => doc.id, "title" => doc.title, "icon" => nil, "color" => nil, "children" => []}])
       end
     end
@@ -47,7 +47,7 @@ RSpec.describe ListSpacesTool, type: :model do
       let(:server_context) do
         {
           user_id: user.id,
-          organization_id: organizations(:another).id
+          organization_id: organizations.another.id
         }
       end
 

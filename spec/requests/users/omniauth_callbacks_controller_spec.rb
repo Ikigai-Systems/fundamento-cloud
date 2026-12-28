@@ -1,8 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Users::OmniauthCallbacksController, type: :request do
-  fixtures :users
-
   let(:google_uid) { "google-uid-123" }
   let(:google_email) { "newuser@example.com" }
 
@@ -34,7 +32,7 @@ RSpec.describe Users::OmniauthCallbacksController, type: :request do
 
   describe "Google OAuth callback" do
     context "when a matching UserIdentity exists (uid match)" do
-      let(:existing_user) { users(:pawel) }
+      let(:existing_user) { users.pawel }
 
       before do
         UserIdentity.create!(
@@ -63,7 +61,7 @@ RSpec.describe Users::OmniauthCallbacksController, type: :request do
     end
 
     context "when a user exists with the same email but no identity (silent link)" do
-      let(:existing_user) { users(:pawel) }
+      let(:existing_user) { users.pawel }
 
       before do
         Rails.application.env_config["omniauth.auth"] = auth_hash.merge(
@@ -116,7 +114,7 @@ RSpec.describe Users::OmniauthCallbacksController, type: :request do
     end
 
     context "when an existing user with a name signs in via Google" do
-      let(:existing_user) { users(:pawel) }
+      let(:existing_user) { users.pawel }
       let(:original_first_name) { existing_user.first_name }
 
       before do

@@ -5,10 +5,8 @@ require "rails_helper"
 # reconciler shipped. spec/tasks/object_references_rake_spec.rb covers the rake
 # wrapper; this covers the contract the migration depends on.
 RSpec.describe ObjectReferenceBackfill do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:organization) { organizations(:is) }
-  let(:user) { users(:pawel) }
+  let(:organization) { organizations.is }
+  let(:user) { users.pawel }
 
   before { ObjectReference.delete_all }
 
@@ -52,19 +50,19 @@ RSpec.describe ObjectReferenceBackfill do
 
   it "builds references for content saved before the reconciler existed" do
     mention_id = unique_id("mention")
-    unreconciled_version(documents(:one), mention_id, entity: "user", entity_id: user.id)
+    unreconciled_version(documents.one, mention_id, entity: "user", entity_id: user.id)
 
     described_class.run
 
     reference = ObjectReference.find_by(source_node_id: mention_id)
     expect(reference).to be_present
-    expect(reference.source_id).to eq(documents(:one).id)
+    expect(reference.source_id).to eq(documents.one.id)
     expect(reference.target_type).to eq("User")
     expect(reference.target_id).to eq(user.id)
   end
 
   it "is idempotent" do
-    unreconciled_version(documents(:one), unique_id("mention"), entity: "document", entity_id: documents(:two).id)
+    unreconciled_version(documents.one, unique_id("mention"), entity: "document", entity_id: documents.two.id)
 
     described_class.run
     after_first = ObjectReference.count
@@ -77,7 +75,7 @@ RSpec.describe ObjectReferenceBackfill do
 
   it "leaves references the reconciler already wrote alone" do
     mention_id = unique_id("mention")
-    documents(:one).versions.create!(
+    documents.one.versions.create!(
       content_blocks: mention_content(mention_id, entity: "user", entity_id: user.id),
       created_by: user
     )

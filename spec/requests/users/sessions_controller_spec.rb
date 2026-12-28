@@ -1,9 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Users::SessionsController, type: :request do
-  let(:user) { users(:pawel) }
+  let(:user) { users.pawel }
 
-  fixtures :users
 
   describe "POST /users/sign_in" do
     context "with valid credentials" do

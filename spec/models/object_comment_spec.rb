@@ -1,15 +1,15 @@
 require "rails_helper"
 
 RSpec.describe ObjectComment, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :object_comments
+  fixtures :object_comments
 
-  let(:document) { documents(:one) }
+  let(:document) { documents.one }
   let(:content) { [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}] }
 
   def build_comment(**attributes)
     ObjectComment.new(
-      organization: organizations(:is),
-      organization_membership: organization_memberships(:om_is_pawel),
+      organization: organizations.is,
+      organization_membership: organization_memberships.om_is_pawel,
       object: document,
       content: content,
       **attributes

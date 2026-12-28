@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentChannel, type: :channel do
-  fixtures :organizations, :users, :organization_memberships,
-           :spaces, :space_memberships, :documents
+  fixtures :space_memberships
 
   let(:user) { organization_membership.user }
   let(:organization) { organization_membership.organization }
@@ -16,7 +15,7 @@ RSpec.describe DocumentChannel, type: :channel do
   end
 
   describe ".broadcast_update" do
-    let(:organization_membership) { organization_memberships(:om_is_stefan) }
+    let(:organization_membership) { organization_memberships.om_is_stefan }
 
     # A browser reads a sync message: the message type, the sync type (2 is an update), then the
     # update itself.
@@ -40,8 +39,8 @@ RSpec.describe DocumentChannel, type: :channel do
 
   describe "#subscribed" do
     context "when the document belongs to a public space" do
-      let(:organization_membership) { organization_memberships(:om_is_stefan) }
-      let(:document) { documents(:one) } # is_default space, public
+      let(:organization_membership) { organization_memberships.om_is_stefan }
+      let(:document) { documents.one } # is_default space, public
 
       it "confirms the subscription" do
         subscribe(documentId: document.id)
@@ -57,11 +56,11 @@ RSpec.describe DocumentChannel, type: :channel do
     end
 
     context "when the document belongs to a private space the user has access to" do
-      let(:organization_membership) { organization_memberships(:om_is_stefan) }
+      let(:organization_membership) { organization_memberships.om_is_stefan }
       let(:document) do
         Document.create!(
-          organization: organizations(:is),
-          space: spaces(:is_stefans),
+          organization: organizations.is,
+          space: spaces.is_stefans,
           title: "Stefan's doc"
         )
       end
@@ -74,11 +73,11 @@ RSpec.describe DocumentChannel, type: :channel do
     end
 
     context "when the document belongs to a private space the user does not have access to" do
-      let(:organization_membership) { organization_memberships(:om_hc_stefan) }
+      let(:organization_membership) { organization_memberships.om_hc_stefan }
       let(:document) do
         Document.create!(
-          organization: organizations(:hc),
-          space: spaces(:hc_pawels),
+          organization: organizations.hc,
+          space: spaces.hc_pawels,
           title: "Pawel's private doc"
         )
       end
@@ -95,8 +94,8 @@ RSpec.describe DocumentChannel, type: :channel do
     # that stayed subscribed would keep persisting into a record the user believes is
     # deleted -- and would overwrite it wholesale if it were ever restored.
     context "when the document is trashed" do
-      let(:organization_membership) { organization_memberships(:om_is_stefan) }
-      let(:document) { documents(:one) }
+      let(:organization_membership) { organization_memberships.om_is_stefan }
+      let(:document) { documents.one }
 
       before { document.trash!(by: user) }
 
@@ -108,8 +107,8 @@ RSpec.describe DocumentChannel, type: :channel do
     end
 
     context "when the document belongs to a different organization" do
-      let(:organization_membership) { organization_memberships(:om_hc_stefan) }
-      let(:document) { documents(:one) } # belongs to org "is"
+      let(:organization_membership) { organization_memberships.om_hc_stefan }
+      let(:document) { documents.one } # belongs to org "is"
 
       it "rejects the subscription" do
         subscribe(documentId: document.id)
@@ -119,7 +118,7 @@ RSpec.describe DocumentChannel, type: :channel do
     end
 
     context "when the document does not exist" do
-      let(:organization_membership) { organization_memberships(:om_is_pawel) }
+      let(:organization_membership) { organization_memberships.om_is_pawel }
 
       it "rejects the subscription" do
         subscribe(documentId: "nonexistent")
@@ -132,8 +131,8 @@ RSpec.describe DocumentChannel, type: :channel do
   describe "editing session tracking" do
     fixtures :document_editing_sessions
 
-    let(:organization_membership) { organization_memberships(:om_is_pawel) }
-    let(:document) { documents(:one) }
+    let(:organization_membership) { organization_memberships.om_is_pawel }
+    let(:document) { documents.one }
 
     context "on subscribe" do
       it "creates a DocumentEditingSession" do

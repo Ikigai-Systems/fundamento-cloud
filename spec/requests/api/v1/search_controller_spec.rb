@@ -1,15 +1,15 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Search", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :tags, :object_tags
+  fixtures :space_memberships, :tags, :object_tags
 
-  let(:organization) { organizations(:is) }
-  let(:space) { spaces(:is_default) }
+  let(:organization) { organizations.is }
+  let(:space) { spaces.is_default }
 
   let!(:token) do
     ApiToken.create!(
       organization: organization,
-      organization_membership: organization_memberships(:om_is_pawel),
+      organization_membership: organization_memberships.om_is_pawel,
       title: "Test API Token for Pawel at IS"
     )
   end
@@ -33,7 +33,7 @@ RSpec.describe "Api::V1::Search", type: :request do
     it "accepts list parameters" do
       get api_v1_search_path, params: { tags: ["#status/wip"], object_types: ["Document"] }, headers: headers
 
-      expect(JSON.parse(response.body)["objects"].map { |object| object["id"] }).to eq([documents(:one).id])
+      expect(JSON.parse(response.body)["objects"].map { |object| object["id"] }).to eq([documents.one.id])
     end
 
     it "answers 422 with the reason when the search is invalid" do

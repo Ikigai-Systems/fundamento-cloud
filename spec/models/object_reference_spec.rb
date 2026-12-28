@@ -1,18 +1,18 @@
 require "rails_helper"
 
 RSpec.describe ObjectReference, type: :model do
-  fixtures :organizations, :users, :spaces, :documents, :object_references
+  fixtures :object_references
 
   describe "validations" do
     it "is valid with all required fields" do
       mention = ObjectReference.new(
         source_node_id: SecureRandom.uuid,
         source_type: "Document",
-        source_id: documents(:one).id,
+        source_id: documents.one.id,
         target_type: "Document",
-        target_id: documents(:two).id,
+        target_id: documents.two.id,
         title: "Two",
-        organization: organizations(:is)
+        organization: organizations.is
       )
       expect(mention).to be_valid
     end
@@ -21,11 +21,11 @@ RSpec.describe ObjectReference, type: :model do
       mention = ObjectReference.new(
         source_node_id: SecureRandom.uuid,
         source_type: "Document",
-        source_id: documents(:one).id,
+        source_id: documents.one.id,
         target_type: "Document",
         target_id: nil,
         title: "Missing Doc",
-        organization: organizations(:is)
+        organization: organizations.is
       )
       expect(mention).to be_valid
     end
@@ -86,7 +86,7 @@ RSpec.describe ObjectReference, type: :model do
     end
 
     it ".for_source returns mentions for a specific source" do
-      doc_one = documents(:one)
+      doc_one = documents.one
       results = ObjectReference.for_source(doc_one)
       expect(results).to include(object_references(:doc_mention_to_doc))
       expect(results).to include(object_references(:doc_mention_to_user))
@@ -94,7 +94,7 @@ RSpec.describe ObjectReference, type: :model do
     end
 
     it ".pointing_to returns mentions targeting a specific object" do
-      doc_two = documents(:two)
+      doc_two = documents.two
       results = ObjectReference.pointing_to("Document", doc_two.id)
       expect(results).to include(object_references(:doc_mention_to_doc))
       expect(results).not_to include(object_references(:doc_mention_to_user))
@@ -107,11 +107,11 @@ RSpec.describe ObjectReference, type: :model do
       mention = ObjectReference.create!(
         source_node_id: source_node,
         source_type: "Document",
-        source_id: documents(:one).id,
+        source_id: documents.one.id,
         target_type: "Document",
-        target_id: documents(:two).id,
+        target_id: documents.two.id,
         title: "Test",
-        organization: organizations(:is)
+        organization: organizations.is
       )
       expect(mention.id).to be_present
       expect(mention.id).not_to eq(source_node)

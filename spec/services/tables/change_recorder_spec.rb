@@ -1,11 +1,10 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeRecorder, type: :service do
-  fixtures :organizations, :users, :organization_memberships, :spaces
   fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
 
   let(:table) { tables_tables(:projects) }
-  let(:pawel) { users(:pawel) }
+  let(:pawel) { users.pawel }
   let(:cell) { tables_cells(:projects_jira_key) }
 
   # A before hook, not an around one: the global Current.reset in spec/support runs as a
@@ -68,11 +67,11 @@ RSpec.describe Tables::ChangeRecorder, type: :service do
 
       it "does not fold another person's edit into the first person's" do
         cell.update!(value: "A")
-        Current.user = users(:stefan)
+        Current.user = users.stefan
         cell.update!(value: "B")
 
         expect(Tables::ChangeEvent.where(kind: :cell_updated).pluck(:actor_id))
-          .to contain_exactly(pawel.id, users(:stefan).id)
+          .to contain_exactly(pawel.id, users.stefan.id)
       end
 
       it "does not fold across a version boundary" do

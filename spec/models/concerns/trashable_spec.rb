@@ -5,10 +5,8 @@ require "rails_helper"
 # Trashing marks the record and touches nothing else, which is what makes putting it back
 # a single UPDATE.
 RSpec.describe Trashable do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:organization) { organizations(:is) }
-  let(:user) { users(:pawel) }
+  let(:organization) { organizations.is }
+  let(:user) { users.pawel }
 
   describe "#trash!" do
     it "marks the record as trashed without destroying it" do
@@ -49,7 +47,7 @@ RSpec.describe Trashable do
 
   describe "scopes" do
     it "partitions records into kept and trashed" do
-      trashed = organizations(:hc)
+      trashed = organizations.hc
       trashed.trash!(by: user)
 
       expect(Organization.kept).to include(organization)

@@ -3,9 +3,7 @@
 require "rails_helper"
 
 RSpec.describe UserAvatarsGroup, type: :component do
-  fixtures :organizations, :users
-
-  let(:organization) { organizations(:is) }
+  let(:organization) { organizations.is }
 
   describe "rendering" do
     it "renders nothing when users list is empty" do

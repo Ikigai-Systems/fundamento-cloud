@@ -1,11 +1,9 @@
 require "rails_helper"
 
 RSpec.describe SpaceSidebarTree do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents
-
-  let(:space) { spaces(:is_default) }
-  let(:one) { documents(:one) }
-  let(:two) { documents(:two) }
+  let(:space) { spaces.is_default }
+  let(:one) { documents.one }
+  let(:two) { documents.two }
 
   def node(document, children = [])
     { "id" => document.id, "children" => children }
@@ -19,7 +17,7 @@ RSpec.describe SpaceSidebarTree do
     space.update!(hierarchy: [node(one, [node(two)])])
     before_hierarchy = space.hierarchy.deep_dup
 
-    one.trash!(by: users(:pawel))
+    one.trash!(by: users.pawel)
 
     result = described_class.new(space: space.reload, can_update_space: true).as_json
 

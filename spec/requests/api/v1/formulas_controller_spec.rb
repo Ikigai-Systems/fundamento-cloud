@@ -3,12 +3,10 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Formulas", type: :request do
-  fixtures :organizations, :users, :organization_memberships, :spaces
-
-  let(:pawel) { users(:pawel) }
-  let(:ikigai_systems) { organizations(:is) }
-  let(:is_default_space) { spaces(:is_default) }
-  let(:pawel_ikigai_systems) { organization_memberships(:om_is_pawel) }
+  let(:pawel) { users.pawel }
+  let(:ikigai_systems) { organizations.is }
+  let(:is_default_space) { spaces.is_default }
+  let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
 
   let!(:pawel_is_token) do
     ApiToken.create!(
@@ -100,7 +98,7 @@ RSpec.describe "Api::V1::Formulas", type: :request do
             id: "duplicate_projects",
             name: tables_tables(:projects).name,
             organization: ikigai_systems,
-            space: spaces(:is_stefans)
+            space: spaces.is_stefans
           )
 
           post api_v1_formulas_eval_path,

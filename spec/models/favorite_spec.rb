@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe Favorite, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :documents, :favorites
+  fixtures :favorites
 
-  let(:membership) { organization_memberships(:om_is_pawel) }
-  let(:space) { spaces(:is_default) }
-  # Use documents(:two) — documents(:one) is already favorited by is_favorite_1 fixture
+  let(:membership) { organization_memberships.om_is_pawel }
+  let(:space) { spaces.is_default }
+  # Use documents.two — documents.one is already favorited by is_favorite_1 fixture
   # and the uniqueness constraint would prevent creating another favorite for it.
-  let(:document) { documents(:two) }
+  let(:document) { documents.two }
 
   describe "space channel broadcasting" do
     it "broadcasts prepend to space channel when a space-owned object is starred" do
