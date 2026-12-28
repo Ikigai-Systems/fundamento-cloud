@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Search", type: :request do
-  fixtures :space_memberships, :tags, :object_tags
+  fixtures :tags, :object_tags
+  before { seed "cases/space_memberships" }
 
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }

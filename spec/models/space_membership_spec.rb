@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SpaceMembership, type: :model do
-  fixtures :space_memberships, :teams
+  before { seed "cases/space_memberships", "cases/teams", "cases/team_space_membership" }
 
   let(:is_org) { organizations.is }
   let(:hc_org) { organizations.hc }
@@ -13,25 +13,25 @@ RSpec.describe SpaceMembership, type: :model do
   let(:om_is_stefan) { organization_memberships.om_is_stefan }
   let(:om_hc_pawel) { organization_memberships.om_hc_pawel }
 
-  let(:hc_administrators_team) { teams(:hc_administrators) }
+  let(:hc_administrators_team) { teams.hc_administrators }
 
   describe "associations" do
     it "belongs to organization" do
-      membership = space_memberships(:is_stefans_membership_1)
+      membership = space_memberships.is_stefans_membership_1
 
       expect(membership.organization).to eq(is_org)
       expect(membership.organization).to be_a(Organization)
     end
 
     it "belongs to space" do
-      membership = space_memberships(:is_stefans_membership_1)
+      membership = space_memberships.is_stefans_membership_1
 
       expect(membership.space).to be_a(Space)
       expect(membership.space.organization).to eq(is_org)
     end
 
     it "belongs to member polymorphically" do
-      membership = space_memberships(:is_stefans_membership_1)
+      membership = space_memberships.is_stefans_membership_1
 
       expect(membership.member).to be_a(OrganizationMembership)
       expect(membership.member).to eq(om_is_stefan)
@@ -139,13 +139,13 @@ RSpec.describe SpaceMembership, type: :model do
   describe "#display_name" do
     context "when member is OrganizationMembership" do
       it "returns display_name from organization_membership" do
-        membership = space_memberships(:is_stefans_membership_1)
+        membership = space_memberships.is_stefans_membership_1
 
         expect(membership.display_name).to eq(om_is_stefan.display_name)
       end
 
       it "delegates to user's display_name" do
-        membership = space_memberships(:is_stefans_membership_1)
+        membership = space_memberships.is_stefans_membership_1
         expected_name = om_is_stefan.user.display_name
 
         expect(membership.display_name).to eq(expected_name)
@@ -154,7 +154,7 @@ RSpec.describe SpaceMembership, type: :model do
 
     context "when member is Team" do
       it "returns name from team" do
-        membership = space_memberships(:hc_administrators_membership_1)
+        membership = space_memberships.hc_administrators_membership_1
 
         expect(membership.display_name).to eq(hc_administrators_team.name)
       end
@@ -167,7 +167,7 @@ RSpec.describe SpaceMembership, type: :model do
     end
 
     it "can find record using composite key" do
-      membership = space_memberships(:is_stefans_membership_1)
+      membership = space_memberships.is_stefans_membership_1
 
       found = SpaceMembership.find([
         membership.space_id,
@@ -179,7 +179,7 @@ RSpec.describe SpaceMembership, type: :model do
     end
 
     it "prevents duplicate memberships" do
-      existing = space_memberships(:is_stefans_membership_1)
+      existing = space_memberships.is_stefans_membership_1
 
       duplicate = SpaceMembership.new(
         organization: existing.organization,
@@ -238,7 +238,7 @@ RSpec.describe SpaceMembership, type: :model do
 
   describe "role enum" do
     it "has :manager role" do
-      membership = space_memberships(:is_stefans_membership_1)
+      membership = space_memberships.is_stefans_membership_1
 
       expect(membership.role).to eq("manager")
       expect(membership.manager?).to be true
@@ -266,29 +266,6 @@ RSpec.describe SpaceMembership, type: :model do
     end
   end
 
-  describe "with fixtures" do
-    it "loads OrganizationMembership memberships from fixtures" do
-      membership = space_memberships(:is_stefans_membership_1)
-
-      expect(membership.member_type).to eq("OrganizationMembership")
-      expect(membership.member).to be_a(OrganizationMembership)
-      expect(membership.member.id).to eq("om_is_stefan")
-    end
-
-    it "loads Team memberships from fixtures" do
-      membership = space_memberships(:hc_administrators_membership_1)
-
-      expect(membership.member_type).to eq("Team")
-      expect(membership.member).to be_a(Team)
-    end
-
-    it "has correct organization reference in fixtures" do
-      membership = space_memberships(:is_stefans_membership_1)
-
-      expect(membership.organization_id).to eq("is")
-      expect(membership.organization).to eq(is_org)
-    end
-  end
 
   describe "querying through associations" do
     it "can find all OrganizationMembership members of a space" do

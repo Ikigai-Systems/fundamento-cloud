@@ -10,11 +10,12 @@ RSpec.describe PublicController, type: :request do
     end
   end
 
-  fixtures :versions, :public_links
+  fixtures :versions
+  before { seed "cases/public_links" }
 
   let(:pawel) { users.pawel }
   let(:document) { documents.two }
-  let(:public_link) { public_links(:public_link_to_two) }
+  let(:public_link) { public_links.public_link_to_two }
   let(:public_url) { "/public/#{public_link.id}" }
 
   describe "GET #show" do

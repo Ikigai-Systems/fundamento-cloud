@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe SpacesController, type: :request do
-  fixtures :space_memberships, :teams, :team_memberships
+  before { seed "cases/space_memberships", "cases/teams", "cases/team_space_membership" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }
@@ -10,7 +10,7 @@ RSpec.describe SpacesController, type: :request do
   let(:public_space) { spaces.hc_default }
   let(:private_space) { spaces.hc_pawels }
   let(:administrators_space) { spaces.hc_administrators }
-  let(:team) { teams(:hc_administrators) }
+  let(:team) { teams.hc_administrators }
 
   describe "GET #edit" do
     context "as a manager" do
@@ -904,7 +904,7 @@ RSpec.describe SpacesController, type: :request do
     end
 
     context "tab=starred" do
-      fixtures :favorites
+      before { seed "cases/favorites" }
 
       it "renders the membership's starred items from this space" do
         # is_favorite_1 favorites documents.one, which lives in spaces.is_default.

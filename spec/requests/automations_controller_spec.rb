@@ -1,7 +1,8 @@
 require "rails_helper"
 
 RSpec.describe AutomationsController, type: :request do
-  fixtures :space_memberships, :automations
+  fixtures :automations
+  before { seed "cases/space_memberships" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }

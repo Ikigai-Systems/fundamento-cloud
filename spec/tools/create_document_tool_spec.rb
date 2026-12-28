@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe CreateDocumentTool, type: :model do
-  fixtures :space_memberships
+  before { seed "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

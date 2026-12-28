@@ -2,8 +2,7 @@ require "rails_helper"
 require "vips"
 
 RSpec.describe ReadAttachmentTool, type: :model do
-  fixtures :space_memberships
-  before { seed "cases/document_content" }
+  before { seed "cases/document_content", "cases/space_memberships" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }

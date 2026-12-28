@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe TeamMembership, type: :model do
-  fixtures :teams, :team_memberships
+  before { seed "cases/teams" }
 
   let(:is_org) { organizations.is }
   let(:hc_org) { organizations.hc }
@@ -12,25 +12,25 @@ RSpec.describe TeamMembership, type: :model do
   let(:om_hc_stefan) { organization_memberships.om_hc_stefan }
   let(:om_hc_maria) { organization_memberships.om_hc_maria }
 
-  let(:hc_administrators_team) { teams(:hc_administrators) }
+  let(:hc_administrators_team) { teams.hc_administrators }
 
   describe "associations" do
     it "belongs to organization" do
-      membership = team_memberships(:hc_administrators_membership_1)
+      membership = team_memberships.hc_administrators_membership_1
 
       expect(membership.organization).to eq(hc_org)
       expect(membership.organization).to be_a(Organization)
     end
 
     it "belongs to team" do
-      membership = team_memberships(:hc_administrators_membership_1)
+      membership = team_memberships.hc_administrators_membership_1
 
       expect(membership.team).to be_a(Team)
       expect(membership.team).to eq(hc_administrators_team)
     end
 
     it "belongs to member polymorphically" do
-      membership = team_memberships(:hc_administrators_membership_1)
+      membership = team_memberships.hc_administrators_membership_1
 
       expect(membership.member).to be_a(OrganizationMembership)
       expect(membership.member).to eq(om_hc_stefan)
@@ -156,13 +156,13 @@ RSpec.describe TeamMembership, type: :model do
   describe "#display_name" do
     context "when member is OrganizationMembership" do
       it "returns display_name from organization_membership" do
-        membership = team_memberships(:hc_administrators_membership_1)
+        membership = team_memberships.hc_administrators_membership_1
 
         expect(membership.display_name).to eq(om_hc_stefan.display_name)
       end
 
       it "delegates to user's display_name" do
-        membership = team_memberships(:hc_administrators_membership_1)
+        membership = team_memberships.hc_administrators_membership_1
         expected_name = om_hc_stefan.user.display_name
 
         expect(membership.display_name).to eq(expected_name)
@@ -176,7 +176,7 @@ RSpec.describe TeamMembership, type: :model do
     end
 
     it "can find record using composite key" do
-      membership = team_memberships(:hc_administrators_membership_1)
+      membership = team_memberships.hc_administrators_membership_1
 
       found = TeamMembership.find([
         membership.team_id,
@@ -188,7 +188,7 @@ RSpec.describe TeamMembership, type: :model do
     end
 
     it "prevents duplicate memberships" do
-      existing = team_memberships(:hc_administrators_membership_1)
+      existing = team_memberships.hc_administrators_membership_1
 
       duplicate = TeamMembership.new(
         organization: existing.organization,
@@ -246,7 +246,7 @@ RSpec.describe TeamMembership, type: :model do
 
   describe "role enum" do
     it "does not have role enum (commented out in model)" do
-      membership = team_memberships(:hc_administrators_membership_1)
+      membership = team_memberships.hc_administrators_membership_1
 
       expect(membership).not_to respond_to(:role)
       expect(membership).not_to respond_to(:manager?)
@@ -257,28 +257,6 @@ RSpec.describe TeamMembership, type: :model do
     end
   end
 
-  describe "with fixtures" do
-    it "loads OrganizationMembership memberships from fixtures" do
-      membership = team_memberships(:hc_administrators_membership_1)
-
-      expect(membership.member_type).to eq("OrganizationMembership")
-      expect(membership.member).to be_a(OrganizationMembership)
-      expect(membership.member.id).to eq("om_hc_stefan")
-    end
-
-    it "has correct organization reference in fixtures" do
-      membership = team_memberships(:hc_administrators_membership_1)
-
-      expect(membership.organization_id).to eq("hc")
-      expect(membership.organization).to eq(hc_org)
-    end
-
-    it "has correct team reference in fixtures" do
-      membership = team_memberships(:hc_administrators_membership_1)
-
-      expect(membership.team).to eq(hc_administrators_team)
-    end
-  end
 
   describe "querying through associations" do
     it "can find all OrganizationMembership members of a team" do

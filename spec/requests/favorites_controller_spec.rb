@@ -1,14 +1,14 @@
 require "rails_helper"
 
 RSpec.describe FavoritesController, type: :request do
-  fixtures :favorites
+  before { seed "cases/favorites" }
 
   let(:manager) { users.pawel }
   let(:member) { users.stefan }
   let(:organization) { organizations.hc }
   let(:document_one) { documents.one }
   let(:document_two) { documents.two }
-  let(:favorite) { favorites(:hc_favorite_1) }
+  let(:favorite) { favorites.hc_favorite_1 }
 
   describe "POST #create" do
     context "as a manager" do
