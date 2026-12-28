@@ -65,7 +65,10 @@ class Table < ApplicationRecord
 
   # Every table gets a baseline version, so the first edit has something to be restored
   # back to rather than only appearing in the change log.
-  after_commit :enqueue_initial_version, on: :create
+  # Set by the test seeds (spec/seeds/setup.rb), which must not snapshot every seeded table.
+  attr_accessor :seeding
+
+  after_commit :enqueue_initial_version, on: :create, unless: :seeding
 
   def title
     name

@@ -20,8 +20,9 @@ never load them: `Oaken.lookup_paths` is `["spec/seeds"]` only, and the dev seed
   It loads `people` (4 users, 3 organizations), `base` (memberships, 8 spaces) and `documents` (two
   documents). Layers: `oaken_people` and `oaken_base` seed only the lower ones.
 - `spec/seeds/cases/*.rb` are opt-in data for one feature. Seed them in the spec that needs them.
-- `spec/seeds/setup.rb` holds the defaults and helpers (confirmed users, skipped callbacks on
-  organizations and spaces, `register` lines, `without_table_change_events`).
+- `spec/seeds/setup.rb` holds the defaults and helpers (confirmed users, `create_seed` helpers that set
+  `seeding: true` so an organization, space or table skips its creation callback, `register` lines,
+  `without_table_change_events`).
 
 ## Reading and seeding
 

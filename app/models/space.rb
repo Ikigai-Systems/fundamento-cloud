@@ -37,7 +37,10 @@ class Space < ApplicationRecord
 
   validates_uniqueness_of :name, scope: [:organization_id]
 
-  after_create :create_home_document!
+  # Set by the test seeds (spec/seeds/setup.rb) to create a space without its home document.
+  attr_accessor :seeding
+
+  after_create :create_home_document!, unless: :seeding
 
   enum :access_mode, [:public, :restricted, :private], suffix: true, validate: true
 
