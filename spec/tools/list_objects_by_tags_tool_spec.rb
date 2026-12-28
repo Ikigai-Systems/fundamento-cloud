@@ -19,7 +19,7 @@ RSpec.describe ListObjectsByTagsTool, type: :model do
   describe ".call" do
     context "listing documents by tags" do
       before do
-        # Document :one already has tags from fixtures: status/wip and project/tomorrow
+        # Document :one already has tags from the object_tags case: status/wip and project/tomorrow
       end
 
       it "returns documents that have all specified tags" do

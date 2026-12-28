@@ -9,9 +9,6 @@ RSpec.describe Objects::TagsController, type: :request do
   let(:is_default_space) { spaces.is_default }
   let(:document_one) { documents.one }
   let(:document_two) { documents.two }
-  let(:is_policy_tag) { tags.is_policy }
-  let(:is_status_wip_tag) { tags.is_status_wip }
-  let(:is_status_done_tag) { tags.is_status_done }
 
   # Create tables dynamically since table fixtures have issues with nested fixtures
   let(:table_one) do
