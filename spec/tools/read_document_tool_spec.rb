@@ -113,7 +113,7 @@ RSpec.describe ReadDocumentTool, type: :model do
 
         it "gives a read-only user the saved version, even when asked for the live one" do
           document.space.update!(access_mode: :restricted)
-          reader = {user_id: users(:stefan).id, organization_id: organization.id}
+          reader = {user_id: users.stefan.id, organization_id: organization.id}
 
           result = read_as(reader, source: "live")
 
@@ -126,7 +126,7 @@ RSpec.describe ReadDocumentTool, type: :model do
           document.versions.destroy_all
           document.space.update!(access_mode: :restricted)
 
-          result = read_as({user_id: users(:stefan).id, organization_id: organization.id})
+          result = read_as({user_id: users.stefan.id, organization_id: organization.id})
 
           expect(result["source"]).to eq("live")
           expect(result["content"]).to include("Welcome in your space!")

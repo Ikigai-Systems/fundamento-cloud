@@ -2,11 +2,12 @@ require "rails_helper"
 require "vips"
 
 RSpec.describe ReadAttachmentTool, type: :model do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :object_contents
+  fixtures :space_memberships
+  before { seed "cases/document_content" }
 
-  let(:user) { users(:pawel) }
-  let(:organization) { organizations(:is) }
-  let(:document) { documents(:one) }
+  let(:user) { users.pawel }
+  let(:organization) { organizations.is }
+  let(:document) { documents.one }
   let(:server_context) { {user_id: user.id, organization_id: organization.id} }
 
   def attach(bytes, filename:, mime_type:, parent: document, organization: self.organization)
@@ -161,8 +162,8 @@ RSpec.describe ReadAttachmentTool, type: :model do
   end
 
   it "does not find an attachment of another organization" do
-    other = organizations(:hc)
-    attachment = attach("secret", filename: "s.txt", mime_type: "text/plain", parent: documents(:one), organization: other)
+    other = organizations.hc
+    attachment = attach("secret", filename: "s.txt", mime_type: "text/plain", parent: documents.one, organization: other)
 
     response = call(attachment)
 
@@ -173,7 +174,7 @@ RSpec.describe ReadAttachmentTool, type: :model do
   it "refuses a user who may not see the document it belongs to" do
     attachment = attach("private", filename: "p.txt", mime_type: "text/plain")
     document.space.update!(access_mode: :private)
-    stefan = {user_id: users(:stefan).id, organization_id: organization.id}
+    stefan = {user_id: users.stefan.id, organization_id: organization.id}
 
     response = call(attachment, stefan)
 

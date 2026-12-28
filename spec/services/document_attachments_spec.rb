@@ -1,12 +1,13 @@
 require "rails_helper"
 
 RSpec.describe DocumentAttachments do
-  fixtures :organizations, :users, :organization_memberships, :spaces, :space_memberships, :documents, :object_contents
+  fixtures :space_memberships
+  before { seed "cases/document_content" }
 
-  let(:organization) { organizations(:is) }
-  let(:document) { documents(:one) }
-  let(:other_document) { documents(:two) }
-  let(:pundit_user) { PolicyUserContext.new(users(:pawel), organization) }
+  let(:organization) { organizations.is }
+  let(:document) { documents.one }
+  let(:other_document) { documents.two }
+  let(:pundit_user) { PolicyUserContext.new(users.pawel, organization) }
 
   def attach(parent:, filename:, mime_type: "image/png")
     Attachment.create!(organization: organization, parent: parent, filename: filename, mime_type: mime_type).tap do |attachment|
@@ -37,7 +38,7 @@ RSpec.describe DocumentAttachments do
   end
 
   it "leaves out a reference that matches nothing, and one of another organization" do
-    foreign = Attachment.create!(organization: organizations(:hc), parent: documents(:one), filename: "f.png", mime_type: "image/png")
+    foreign = Attachment.create!(organization: organizations.hc, parent: documents.one, filename: "f.png", mime_type: "image/png")
 
     expect(list([{"id" => "b", "type" => "image", "props" => {"url" => "attachment:missing"}}, *blocks_for(foreign)])).to eq([])
   end
@@ -46,7 +47,7 @@ RSpec.describe DocumentAttachments do
     private_space = Space.create!(organization: organization, name: "Hidden", access_mode: :private)
     hidden_document = Document.create!(space: private_space, organization: organization, title: "Hidden")
     hidden = attach(parent: hidden_document, filename: "hidden.png")
-    reader = PolicyUserContext.new(users(:stefan), organization)
+    reader = PolicyUserContext.new(users.stefan, organization)
     allowed = attach(parent: document, filename: "ok.png")
 
     expect(list(blocks_for(hidden, allowed), user: reader).map { |entry| entry[:name] }).to eq(["ok.png"])
