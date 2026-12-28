@@ -42,7 +42,7 @@ RSpec.describe "resolving an attachment during the id transition" do
     end
 
     it "resolves several, by either identifier, within the scope, without their file data" do
-      other = attachments(:two)
+      other = attachments.two
       found = Attachment.resolve_many([npi, other.id], scope: attachment.organization.attachments)
 
       expect(found.map(&:id)).to match_array([attachment.id, other.id].select { |id| attachment.organization.attachments.exists?(id: id) })
