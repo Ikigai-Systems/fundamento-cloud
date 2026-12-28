@@ -7,8 +7,7 @@ paths:
 
 ## Test data
 
-Seed with `cy.appScenario("core")` and, for opt-in data, `cy.appScenario("cases", { cases: [...] })`,
-not `cy.appFixtures` (removed). Rules and gotchas are in `test-data.md`.
+Seed data with `cy.appScenario`. How, and the gotchas, are in `test-data.md`.
 
 ## Turbo Stream broadcasts after `appEval`
 
