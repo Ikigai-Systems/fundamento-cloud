@@ -2,7 +2,7 @@ require "rails_helper"
 require "sentry/test_helper"
 
 RSpec.describe "MCP endpoint", type: :request do
-  fixtures :oauth_applications, :oauth_access_tokens
+  before { seed "cases/oauth" }
 
   def call_mcp(path, token = nil)
     headers = { "Content-Type" => "application/json" }

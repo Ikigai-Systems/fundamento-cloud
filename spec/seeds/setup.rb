@@ -7,6 +7,11 @@ register ObjectTag
 register ObjectComment
 register ObjectReaction
 register ObjectReference
+# These classes live under another namespace than their table name suggests.
+register DeviseInvitable::Invitation, as: :devise_invitations
+register Doorkeeper::Application, as: :oauth_applications
+register Doorkeeper::AccessGrant, as: :oauth_access_grants
+register Doorkeeper::AccessToken, as: :oauth_access_tokens
 
 section :user_defaults do
   users.defaults password: "password"
