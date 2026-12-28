@@ -1,11 +1,11 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeEvent, type: :model do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:organization) { organizations.is }
-  let(:table) { tables_tables(:projects) }
-  let(:other_table) { tables_tables(:orders) }
+  let(:table) { tables.projects }
+  let(:other_table) { tables.orders }
 
   def record(on: table, **attributes)
     described_class.create!(
@@ -42,7 +42,7 @@ RSpec.describe Tables::ChangeEvent, type: :model do
     # written in the same transaction as the mutation they describe.
     #
     # Asserted by looking for the lock rather than by racing threads: every example here runs
-    # inside DatabaseCleaner's transaction, so a second connection cannot see the fixtures at
+    # inside DatabaseCleaner's transaction, so a second connection cannot see the seeded data at
     # all. Real contention is measured by hand against seeded data; what a spec can pin is that
     # the lock is taken, and taken on a key of its own so change events and version snapshots
     # do not wait on each other.

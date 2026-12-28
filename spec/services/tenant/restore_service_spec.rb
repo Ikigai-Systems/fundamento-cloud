@@ -5,8 +5,7 @@ require "rails_helper"
 # The scenario this exists for is the ordinary one -- somebody deleted a document and wants
 # it back -- so the tests are written as that story rather than as table mechanics.
 RSpec.describe Tenant::RestoreService do
-  fixtures "tables/tables", "tables/columns", "tables/rows"
-  before { seed "cases/document_content", "cases/versions", "cases/object_references", "cases/tags", "cases/object_tags", "cases/object_comments" }
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/document_content", "cases/versions", "cases/object_references", "cases/tags", "cases/object_tags", "cases/object_comments" }
 
   let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
@@ -159,7 +158,7 @@ RSpec.describe Tenant::RestoreService do
   # The planner exists to be consulted, not admired. A restore that runs into a conflict it
   # was warned about leaves the tenant half restored.
   it "refuses to run when the plan is blocked" do
-    table = tables_tables(:projects)
+    table = tables.projects
     name = table.name
     space = table.space
     archive

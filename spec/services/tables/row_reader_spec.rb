@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::RowReader, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   it "needs someone to evaluate as for typed rows" do
     expect { described_class.new(table).typed_rows }.to raise_error(ArgumentError, /evaluate_as/)

@@ -3,15 +3,14 @@ require "rails_helper"
 # The whole-archive assertion: export a tenant, delete it, put it back, export again, and
 # require the two archives to agree table by table.
 #
-# Every other spec here checks one thing at a time against sparse fixtures. This one is the only
+# Every other spec here checks one thing at a time against a sparse dataset. This one is the only
 # thing that would notice a table being silently dropped, a column arriving mangled, or a
 # reference pointing somewhere new -- which is how all three of the bugs this work has produced
 # so far actually presented.
 RSpec.describe "tenant archive round trip" do
   # Deliberately every table a fixture or the seed fills: the point of this spec is breadth, and a
   # table with no rows proves nothing about its restore path.
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells", "tables/change_events", :object_visitors
-  before { seed "cases/api_tokens", "cases/devise_invitations", "cases/oauth", "cases/organization_membership_properties", "cases/import_sessions", "cases/import_files", "cases/attachments", "cases/active_storage", "cases/automations", "cases/automation_invocations", "cases/document_content", "cases/versions", "cases/object_references", "cases/document_editing_sessions" }
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells", "cases/table_change_events", "cases/object_visitors", "cases/api_tokens", "cases/devise_invitations", "cases/oauth", "cases/organization_membership_properties", "cases/import_sessions", "cases/import_files", "cases/attachments", "cases/active_storage", "cases/automations", "cases/automation_invocations", "cases/document_content", "cases/versions", "cases/object_references", "cases/document_editing_sessions" }
   before { seed "cases/tags", "cases/object_tags", "cases/object_comments", "cases/object_reactions",
                 "cases/space_memberships", "cases/teams", "cases/team_space_membership", "cases/public_links", "cases/favorites" }
 
@@ -123,7 +122,7 @@ RSpec.describe "tenant archive round trip" do
 
   it "keeps the color of a colored document and table" do
     documents.one.update!(color: "indigo")
-    tables_tables(:projects).update!(color: "lime")
+    tables.projects.update!(color: "lime")
 
     export do |reader|
       organization.destroy!
@@ -131,7 +130,7 @@ RSpec.describe "tenant archive round trip" do
     end
 
     expect(Document.find(documents.one.id).color).to eq("indigo")
-    expect(Table.find(tables_tables(:projects).id).color).to eq("lime")
+    expect(Table.find(tables.projects.id).color).to eq("lime")
   end
 
   # The property the whole matching apparatus exists for. A restore that is not idempotent is a

@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe TableVersionPruneJob, type: :job do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   def version_at(time, kind: :auto, sequential_id:)
     table.versions.create!(

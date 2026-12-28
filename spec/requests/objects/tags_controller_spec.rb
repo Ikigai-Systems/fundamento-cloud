@@ -10,7 +10,7 @@ RSpec.describe Objects::TagsController, type: :request do
   let(:document_one) { documents.one }
   let(:document_two) { documents.two }
 
-  # Create tables dynamically since table fixtures have issues with nested fixtures
+  # Create a table on demand
   let(:table_one) do
     Table.find_or_create_by!(id: "test_table_one") do |table|
       table.name = "Test Table One"
@@ -27,7 +27,7 @@ RSpec.describe Objects::TagsController, type: :request do
   describe "POST /d/:document_id/tags (update document tags)" do
     context "when adding new tags to a document" do
       it "replaces existing tags with new ones" do
-        # Document one starts with tags from fixtures
+        # Document one starts with the tags from cases/object_tags
         initial_tag_names = document_one.tags.pluck(:name)
         expect(initial_tag_names).to include("status/wip", "project/tomorrow")
 

@@ -71,7 +71,7 @@ RSpec.describe "Api::V1::Formulas", type: :request do
       end
 
       context "with table references" do
-        fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+        before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
         it "looks up a table by name when space_id is provided" do
           post api_v1_formulas_eval_path,
@@ -85,7 +85,7 @@ RSpec.describe "Api::V1::Formulas", type: :request do
 
         it "looks up a table by id" do
           post api_v1_formulas_eval_path,
-            params: { formula: "Table(\"#{tables_tables(:projects).id}\")" },
+            params: { formula: "Table(\"#{tables.projects.id}\")" },
             headers: auth_headers
 
           expect(response).to have_http_status(:ok)
@@ -96,13 +96,13 @@ RSpec.describe "Api::V1::Formulas", type: :request do
         it "returns error when table name is ambiguous across spaces (no space_id)" do
           Table.create!(
             id: "duplicate_projects",
-            name: tables_tables(:projects).name,
+            name: tables.projects.name,
             organization: ikigai_systems,
             space: spaces.is_stefans
           )
 
           post api_v1_formulas_eval_path,
-            params: { formula: "Table(\"#{tables_tables(:projects).name}\")" },
+            params: { formula: "Table(\"#{tables.projects.name}\")" },
             headers: auth_headers
 
           expect(response).to have_http_status(:ok)

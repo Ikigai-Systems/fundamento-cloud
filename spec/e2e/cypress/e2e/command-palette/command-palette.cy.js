@@ -30,11 +30,8 @@ describe("Command Palette (Ctrl+K)", () => {
     cy.app("clean");
 
     cy.appScenario("oaken_core");
-    cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership"] });
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["tables/tables", "tables/columns", "tables/rows", "tables/cells"]
-    });
+    cy.appScenario("oaken_cases", { cases: ["space_memberships", "teams", "team_space_membership", "tables", "table_columns", "table_rows", "table_cells"] });
+
   });
 
   beforeEach(() => {
@@ -432,7 +429,7 @@ describe("Command Palette (Ctrl+K)", () => {
   });
 
   describe("Object icons in search results", () => {
-    // This file cleans once in before(), so the fixtures are shared across
+    // This file cleans once in before(), so the seeded data is shared across
     // tests. Create a document rather than renaming one the earlier tests
     // still look for.
     const createIconedDocument = () => cy.appEval(`

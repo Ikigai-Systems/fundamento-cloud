@@ -4,7 +4,7 @@ describe("Document Tags", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    // Load fixtures
+    // Seed the data
     cy.appScenario("oaken_core");
     cy.appScenario("oaken_cases", { cases: ["tags", "object_tags", "versions"] });
 
@@ -30,7 +30,7 @@ describe("Document Tags", function () {
       cy.contains("Tags").should("be.visible");
     });
 
-    // Verify existing tags are displayed (if any exist in fixtures)
+    // Verify existing tags are displayed (the seeded tags)
     cy.appEval(`Document.find('${documentId}').tags.pluck(:name)`).then((tagNames) => {
       expect(tagNames.length).to.be.at.least(1);
 

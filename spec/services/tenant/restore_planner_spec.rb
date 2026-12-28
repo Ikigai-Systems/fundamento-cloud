@@ -6,8 +6,7 @@ require "rails_helper"
 # whether to run a restore from this, so it has to be complete about what it would touch
 # and honest about what it cannot do.
 RSpec.describe Tenant::RestorePlanner do
-  fixtures "tables/tables", "tables/columns", "tables/rows"
-  before { seed "cases/api_tokens", "cases/document_content" }
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/api_tokens", "cases/document_content" }
 
   let(:organization) { organizations.is }
   let(:archive) { Tenant::ExportBuilder.new(organization).build }
@@ -103,7 +102,7 @@ RSpec.describe Tenant::RestorePlanner do
   # told beforehand is the difference between a choice and a half-finished restore.
   it "reports a unique-index conflict rather than discovering it mid-restore" do
     archive
-    table = tables_tables(:projects)
+    table = tables.projects
     original_name = table.name
     space = table.space
     table.destroy!

@@ -1,13 +1,10 @@
 require 'rails_helper'
 
 RSpec.describe Tables::DeleteRowsService, type: :service do
-  fixtures "tables/tables"
-  fixtures "tables/columns"
-  fixtures "tables/rows"
-  fixtures "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   it "deletes all rows" do
-    table_data = tables_tables(:projects).data_to_json
+    table_data = tables.projects.data_to_json
 
     expect(table_data).to match(hash_including(:rows, :columns))
     expect(table_data[:rows].map(&:values)).to match([
@@ -23,9 +20,9 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
       have_attributes(name: "Value"),
     ])
 
-    described_class.new(tables_tables(:projects)).call
+    described_class.new(tables.projects).call
 
-    table_data = tables_tables(:projects).reload.data_to_json
+    table_data = tables.projects.reload.data_to_json
 
     expect(table_data[:columns]).to match([
       have_attributes(name: "Key"),
@@ -38,7 +35,7 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
   end
 
   it "deletes first row" do
-    table_data = tables_tables(:projects).data_to_json
+    table_data = tables.projects.data_to_json
 
     expect(table_data).to match(hash_including(:rows, :columns))
     expect(table_data[:rows].map(&:values)).to match([
@@ -54,11 +51,11 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
       have_attributes(name: "Value"),
     ])
 
-    described_class.new(tables_tables(:projects)).call(rows_to_delete: [
-      tables_rows(:projects_row_1)
+    described_class.new(tables.projects).call(rows_to_delete: [
+      tables_rows.projects_row_1
     ])
 
-    table_data = tables_tables(:projects).reload.data_to_json
+    table_data = tables.projects.reload.data_to_json
 
     expect(table_data[:columns]).to match([
       have_attributes(name: "Key"),
@@ -74,7 +71,7 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
   end
 
   it "deletes middle row" do
-    table_data = tables_tables(:projects).data_to_json
+    table_data = tables.projects.data_to_json
 
     expect(table_data).to match(hash_including(:rows, :columns))
     expect(table_data[:rows].map(&:values)).to match([
@@ -90,11 +87,11 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
       have_attributes(name: "Value"),
     ])
 
-    described_class.new(tables_tables(:projects)).call(rows_to_delete: [
-      tables_rows(:projects_row_2)
+    described_class.new(tables.projects).call(rows_to_delete: [
+      tables_rows.projects_row_2
     ])
 
-    table_data = tables_tables(:projects).reload.data_to_json
+    table_data = tables.projects.reload.data_to_json
 
     expect(table_data[:columns]).to match([
       have_attributes(name: "Key"),
@@ -110,7 +107,7 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
   end
 
   it "deletes last row" do
-    table_data = tables_tables(:projects).data_to_json
+    table_data = tables.projects.data_to_json
 
     expect(table_data).to match(hash_including(:rows, :columns))
     expect(table_data[:rows].map(&:values)).to match([
@@ -126,11 +123,11 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
       have_attributes(name: "Value"),
     ])
 
-    described_class.new(tables_tables(:projects)).call(rows_to_delete: [
-      tables_rows(:projects_row_3)
+    described_class.new(tables.projects).call(rows_to_delete: [
+      tables_rows.projects_row_3
     ])
 
-    table_data = tables_tables(:projects).reload.data_to_json
+    table_data = tables.projects.reload.data_to_json
 
     expect(table_data[:columns]).to match([
       have_attributes(name: "Key"),
@@ -146,7 +143,7 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
   end
 
   it "deletes all rows (row by row)" do
-    table_data = tables_tables(:projects).data_to_json
+    table_data = tables.projects.data_to_json
 
     expect(table_data).to match(hash_including(:rows, :columns))
     expect(table_data[:rows].map(&:values)).to match([
@@ -162,13 +159,13 @@ RSpec.describe Tables::DeleteRowsService, type: :service do
       have_attributes(name: "Value"),
     ])
 
-    described_class.new(tables_tables(:projects)).call(rows_to_delete: [
-      tables_rows(:projects_row_2),
-      tables_rows(:projects_row_1),
-      tables_rows(:projects_row_3)
+    described_class.new(tables.projects).call(rows_to_delete: [
+      tables_rows.projects_row_2,
+      tables_rows.projects_row_1,
+      tables_rows.projects_row_3
     ])
 
-    table_data = tables_tables(:projects).reload.data_to_json
+    table_data = tables.projects.reload.data_to_json
 
     expect(table_data[:columns]).to match([
       have_attributes(name: "Key"),

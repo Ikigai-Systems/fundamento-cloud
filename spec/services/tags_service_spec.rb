@@ -452,9 +452,9 @@ RSpec.describe TagsService, type: :model do
   end
 
   context "with tables" do
-    fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+    before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-    let(:table) { tables_tables(:projects) }
+    let(:table) { tables.projects }
     let(:table_service) { TagsService.new(object: table, organization: organization) }
 
     it "works with table objects" do

@@ -4,13 +4,9 @@ describe("Table Tags", function () {
   beforeEach(() => {
     cy.app("clean");
 
-    // Load fixtures
+    // Seed the data
     cy.appScenario("oaken_base");
-    cy.appScenario("oaken_cases", { cases: ["tags"] });
-    cy.appFixtures({
-      fixtures_dir: "spec/fixtures",
-      fixtures: ["tables/tables", "tables/tags"]
-    });
+    cy.appScenario("oaken_cases", { cases: ["tags", "tables", "table_tags"] });
 
     cy.loginWithSession("pawel@ikigai.systems", "password");
 
@@ -34,7 +30,7 @@ describe("Table Tags", function () {
       cy.contains("Tags").should("be.visible");
     });
 
-    // Verify existing tags are displayed (if any exist in fixtures)
+    // Verify existing tags are displayed (the seeded tags)
     cy.appEval(`Table.find('${tableId}').tags.pluck(:name)`).then((tagNames) => {
       expect(tagNames.length).to.be.at.least(1);
 

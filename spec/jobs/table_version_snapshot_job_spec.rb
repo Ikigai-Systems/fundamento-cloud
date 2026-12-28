@@ -1,13 +1,13 @@
 require "rails_helper"
 
 RSpec.describe TableVersionSnapshotJob, type: :job do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   it "creates the version for the changes that accumulated" do
     Current.set(user: users.pawel, change_source: "ui") do
-      tables_cells(:projects_jira_key).update!(value: "A")
+      tables_cells.projects_jira_key.update!(value: "A")
     end
 
     expect { described_class.perform_now(table) }.to change { table.versions.count }.by(1)
@@ -20,7 +20,7 @@ RSpec.describe TableVersionSnapshotJob, type: :job do
     expect(Sentry).to receive(:capture_exception).with(instance_of(IndexError), hash_including(:extra))
 
     Current.set(user: users.pawel, change_source: "ui") do
-      tables_cells(:projects_jira_key).update!(value: "A")
+      tables_cells.projects_jira_key.update!(value: "A")
     end
 
     expect { described_class.perform_now(table) }.not_to raise_error

@@ -1,9 +1,9 @@
 require "rails_helper"
 
 RSpec.describe Tables::ChangeSummary, type: :service do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
 
   def event(kind, payload)
     Tables::ChangeEvent.new(

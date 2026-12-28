@@ -3,9 +3,9 @@ require "rails_helper"
 # Ceilings that keep a table small enough for the snapshot builder to handle. They are
 # enforced at every entry point that can grow a table, not just in the UI.
 RSpec.describe "Table size limits", type: :model do
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
-  let(:table) { tables_tables(:projects) }
+  let(:table) { tables.projects }
   let(:organization) { table.organization }
 
   describe "rows" do
@@ -48,7 +48,7 @@ RSpec.describe "Table size limits", type: :model do
     before { stub_const("Table::MAX_CELL_VALUE_LENGTH", 10) }
 
     it "refuses a value longer than the ceiling" do
-      cell = tables_cells(:projects_jira_key)
+      cell = tables_cells.projects_jira_key
       cell.value = "x" * 11
 
       expect(cell).not_to be_valid
@@ -56,7 +56,7 @@ RSpec.describe "Table size limits", type: :model do
   end
 
   describe "CSV import" do
-    let(:empty_table) { tables_tables(:orders) }
+    let(:empty_table) { tables.orders }
 
     before do
       empty_table.cells.delete_all

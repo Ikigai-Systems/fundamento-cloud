@@ -9,7 +9,7 @@ require "rails_helper"
 # A leak here is a trust bug rather than a cosmetic one: a document the user believes
 # they deleted keeps turning up, and clicking it 404s.
 RSpec.describe "trashed records are not visible through policy scopes" do
-  fixtures "tables/tables"
+  before { seed "cases/tables" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
@@ -29,7 +29,7 @@ RSpec.describe "trashed records are not visible through policy scopes" do
   end
 
   it "excludes a trashed table" do
-    table = tables_tables(:projects)
+    table = tables.projects
     expect(scope_for(Table)).to include(table)
 
     table.trash!(by: user)

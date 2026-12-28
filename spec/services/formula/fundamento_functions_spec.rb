@@ -32,12 +32,12 @@ RSpec.describe Formula::Engine, type: :model do
   end
 
   describe "Table" do
-    fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+    before { seed "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
     let(:space) { spaces.is_default }
 
     it "returns a table" do
-      result = engine.evaluate("Table(\"#{tables_tables(:projects).id}\")")
+      result = engine.evaluate("Table(\"#{tables.projects.id}\")")
 
       expect(result).to be_a(Array)
       expect(result[0]).to include("Description", "Key", "Name", "Value")
@@ -47,14 +47,14 @@ RSpec.describe Formula::Engine, type: :model do
       let(:space) { nil }
 
       it "looks up a table by id across the organization" do
-        result = engine.evaluate("Table(\"#{tables_tables(:projects).id}\")")
+        result = engine.evaluate("Table(\"#{tables.projects.id}\")")
 
         expect(result).to be_a(Array)
         expect(result[0]).to include("Description", "Key", "Name", "Value")
       end
 
       it "looks up a table by name when unique in the organization" do
-        result = engine.evaluate("Table(\"#{tables_tables(:projects).name}\")")
+        result = engine.evaluate("Table(\"#{tables.projects.name}\")")
 
         expect(result).to be_a(Array)
       end
@@ -62,13 +62,13 @@ RSpec.describe Formula::Engine, type: :model do
       it "raises AmbiguousTable when name matches multiple tables in the organization" do
         Table.create!(
           id: "duplicate_projects",
-          name: tables_tables(:projects).name,
+          name: tables.projects.name,
           organization: organization,
           space: spaces.is_stefans
         )
 
         expect {
-          engine.evaluate("Table(\"#{tables_tables(:projects).name}\")")
+          engine.evaluate("Table(\"#{tables.projects.name}\")")
         }.to raise_error(Formula::TableLookup::AmbiguousTable, /Multiple tables/)
       end
     end

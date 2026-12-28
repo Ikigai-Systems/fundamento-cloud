@@ -1,8 +1,7 @@
 require "rails_helper"
 
 RSpec.describe ListTablesTool, type: :model do
-  before { seed "cases/space_memberships" }
-  fixtures "tables/tables", "tables/columns", "tables/rows", "tables/cells"
+  before { seed "cases/space_memberships", "cases/tables", "cases/table_columns", "cases/table_rows", "cases/table_cells" }
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
@@ -17,20 +16,20 @@ RSpec.describe ListTablesTool, type: :model do
 
   describe ".call" do
     it "returns each table's icon" do
-      tables_tables(:projects).update!(name: "📁 Projects")
+      tables.projects.update!(name: "📁 Projects")
 
-      tables = ListTablesTool.call(server_context: server_context).structured_content[:tables]
+      listed = ListTablesTool.call(server_context: server_context).structured_content[:tables]
 
-      expect(tables.find { _1[:id] == tables_tables(:projects).id }[:icon]).to eq(type: "emoji", value: "📁")
+      expect(listed.find { _1[:id] == tables.projects.id }[:icon]).to eq(type: "emoji", value: "📁")
     end
 
     it "returns each table's color by name, or null" do
-      tables_tables(:projects).update!(color: "lime")
+      tables.projects.update!(color: "lime")
 
-      tables = ListTablesTool.call(server_context: server_context).structured_content[:tables]
+      listed = ListTablesTool.call(server_context: server_context).structured_content[:tables]
 
-      expect(tables.find { _1[:id] == tables_tables(:projects).id }[:color]).to eq("lime")
-      expect(tables.reject { _1[:id] == tables_tables(:projects).id }.map { _1[:color] }.uniq).to eq([nil])
+      expect(listed.find { _1[:id] == tables.projects.id }[:color]).to eq("lime")
+      expect(listed.reject { _1[:id] == tables.projects.id }.map { _1[:color] }.uniq).to eq([nil])
     end
 
     it "lists all non-archived tables in the organization" do
@@ -46,7 +45,7 @@ RSpec.describe ListTablesTool, type: :model do
       response = ListTablesTool.call(server_context: server_context)
 
       projects = response.structured_content[:tables].find { |t| t[:name] == "Projects" }
-      expect(projects[:id]).to eq(tables_tables(:projects).id)
+      expect(projects[:id]).to eq(tables.projects.id)
       expect(projects[:space_id]).to eq(space.id)
       expect(projects[:space_name]).to eq(space.name)
       expect(projects[:column_count]).to be > 0
@@ -82,7 +81,7 @@ RSpec.describe ListTablesTool, type: :model do
 
       response = ListTablesTool.call(server_context: other_context)
       table_ids = response.structured_content[:tables].map { |t| t[:id] }
-      expect(table_ids).not_to include(tables_tables(:projects).id)
+      expect(table_ids).not_to include(tables.projects.id)
     end
 
     context "when an unexpected error occurs" do

@@ -6,8 +6,7 @@ require "rubygems/package"
 # the properties that matter are the same in all three: it contains this tenant's rows,
 # only this tenant's rows, and nothing secret.
 RSpec.describe Tenant::ExportBuilder do
-  fixtures "tables/tables"
-  before { seed "cases/api_tokens" }
+  before { seed "cases/tables", "cases/api_tokens" }
 
   let(:organization) { organizations.is }
   let(:other_organization) { organizations.hc }
@@ -96,7 +95,7 @@ RSpec.describe Tenant::ExportBuilder do
 
   # `ORDER BY 1` sorted by whichever column is physically first. Built from schema.rb that
   # is always the id, so every spec passed; in production a migrated table led with a json
-  # column and every export failed. The fixtures can't reproduce the column order, so this
+  # column and every export failed. The seeded data can't reproduce the column order, so this
   # asserts what the order is built from instead.
   it "pages every table by its primary key" do
     queries = []

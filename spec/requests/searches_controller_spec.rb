@@ -2,7 +2,7 @@
 require "rails_helper"
 
 RSpec.describe "GET /search", type: :request do
-  fixtures "tables/tables"
+  before { seed "cases/tables" }
 
   let(:pawel) { users.pawel }
   let(:stefan) { users.stefan }
