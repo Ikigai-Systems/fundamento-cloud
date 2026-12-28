@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe DocumentBlockReconciler do
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   def paragraph(id, children: [])
     {"id" => id, "type" => "paragraph", "content" => [], "children" => children}

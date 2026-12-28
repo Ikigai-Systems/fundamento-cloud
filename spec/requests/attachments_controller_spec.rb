@@ -12,7 +12,7 @@ RSpec.describe AttachmentsController, type: :request do
 
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:pawel) { users.pawel }
 
   before do

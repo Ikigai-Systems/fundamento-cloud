@@ -2,8 +2,8 @@ require "rails_helper"
 
 # What the BackfillDocumentBlocks migration runs, for versions saved before the index existed.
 RSpec.describe DocumentBlockBackfill do
-  let(:with_comment) { documents.one }
-  let(:without_comment) { documents.two }
+  let(:with_comment) { documents.draft }
+  let(:without_comment) { documents.published }
 
   def paragraph(id)
     {"id" => id, "type" => "paragraph", "content" => [], "children" => []}

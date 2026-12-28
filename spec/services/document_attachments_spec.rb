@@ -4,8 +4,8 @@ RSpec.describe DocumentAttachments do
   before { seed "cases/document_content", "cases/space_memberships" }
 
   let(:organization) { organizations.is }
-  let(:document) { documents.one }
-  let(:other_document) { documents.two }
+  let(:document) { documents.draft }
+  let(:other_document) { documents.published }
   let(:pundit_user) { PolicyUserContext.new(users.pawel, organization) }
 
   def attach(parent:, filename:, mime_type: "image/png")
@@ -37,7 +37,7 @@ RSpec.describe DocumentAttachments do
   end
 
   it "leaves out a reference that matches nothing, and one of another organization" do
-    foreign = Attachment.create!(organization: organizations.hc, parent: documents.one, filename: "f.png", mime_type: "image/png")
+    foreign = Attachment.create!(organization: organizations.hc, parent: documents.draft, filename: "f.png", mime_type: "image/png")
 
     expect(list([{"id" => "b", "type" => "image", "props" => {"url" => "attachment:missing"}}, *blocks_for(foreign)])).to eq([])
   end

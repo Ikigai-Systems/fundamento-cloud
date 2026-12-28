@@ -2,8 +2,8 @@ require "rails_helper"
 
 RSpec.describe SpaceSidebarTree do
   let(:space) { spaces.is_default }
-  let(:one) { documents.one }
-  let(:two) { documents.two }
+  let(:one) { documents.draft }
+  let(:two) { documents.published }
 
   def node(document, children = [])
     { "id" => document.id, "children" => children }

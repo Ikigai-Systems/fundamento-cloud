@@ -56,8 +56,8 @@ RSpec.describe Tenant::RestoreService do
   # has to be rewritten -- a mention notes the version it was made in. Left alone, it would
   # point at whatever row holds that number now.
   describe "a deleted document's versions" do
-    let(:document) { documents.two }
-    let!(:version) { versions.two_version_1 }
+    let(:document) { documents.published }
+    let!(:version) { versions.published_version_1 }
     let!(:reference_id) { object_references.non_current_user_mention.id }
 
     before do
@@ -84,13 +84,13 @@ RSpec.describe Tenant::RestoreService do
     # to another row -- another document's here, another tenant's in production.
     it "do not take an id another row now holds" do
       Version.insert!({
-        id: version.id, document_id: documents.one.id, sequential_id: 999,
+        id: version.id, document_id: documents.draft.id, sequential_id: 999,
         created_at: Time.current, updated_at: Time.current,
       })
 
       restore
 
-      expect(Version.find(version.id).document_id).to eq(documents.one.id)
+      expect(Version.find(version.id).document_id).to eq(documents.draft.id)
       expect(Version.where(document_id: document.id, sequential_id: version.sequential_id)).to exist
     end
   end
@@ -99,7 +99,7 @@ RSpec.describe Tenant::RestoreService do
   # first. The space is inserted without one and given it back in a second pass.
   it "gives a restored space back its home document" do
     space = spaces.is_default
-    home = documents.one
+    home = documents.draft
     space.update!(home_document: home)
     archive
     space.destroy!

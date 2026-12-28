@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe ObjectComment, type: :model do
   before { seed "cases/object_comments" }
 
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:content) { [{"type" => "paragraph", "content" => [{"type" => "text", "text" => "A comment"}]}] }
 
   def build_comment(**attributes)

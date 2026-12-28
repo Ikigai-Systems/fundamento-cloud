@@ -15,7 +15,7 @@ RSpec.describe ReadDocumentTool, type: :model do
 
   describe ".call" do
     context "happy case - user has access to document" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
 
       it "returns the icon separately from the title" do
         document.update!(title: "🔥 Hot Topic")
@@ -160,7 +160,7 @@ RSpec.describe ReadDocumentTool, type: :model do
     end
 
     context "frontmatter option" do
-      let(:document) { documents.one }
+      let(:document) { documents.draft }
 
       before do
         document.assign_title_and_icon(title: "Plan: Q4", icon: "🔥")
@@ -223,7 +223,7 @@ RSpec.describe ReadDocumentTool, type: :model do
 
       it "returns not found error response when document belongs to different organization" do
         response = ReadDocumentTool.call(
-          id: documents.one.id,
+          id: documents.draft.id,
           server_context: unauthorized_context
         )
         expect(response).to be_a(MCP::Tool::Response)
@@ -237,7 +237,7 @@ RSpec.describe ReadDocumentTool, type: :model do
         expect(Sentry).to receive(:capture_exception).with(instance_of(RuntimeError), anything)
         allow(DocumentBlueprint).to receive(:render).and_raise(RuntimeError, "Something went wrong")
         response = ReadDocumentTool.call(
-          id: documents.one.id,
+          id: documents.draft.id,
           server_context: server_context
         )
         expect(response.error?).to be true

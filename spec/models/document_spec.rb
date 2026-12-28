@@ -7,7 +7,7 @@ RSpec.describe Document, type: :model do
     before { seed "cases/document_editing_sessions" }
 
     it "returns unique users from editing sessions ordered by name" do
-      document = documents.one
+      document = documents.draft
       contributors = document.contributors
 
       expect(contributors).to be_an(ActiveRecord::Relation)
@@ -16,7 +16,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "includes both editors and viewers" do
-      document = documents.one
+      document = documents.draft
       contributors = document.contributors
 
       expect(contributors.map(&:id)).to include("user_pawel")
@@ -24,7 +24,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "returns empty relation when no editing sessions exist" do
-      document = documents.two
+      document = documents.published
       document.editing_sessions.delete_all
 
       expect(document.contributors).to be_empty
@@ -47,8 +47,8 @@ RSpec.describe Document, type: :model do
 
   describe "object_reference cleanup on destroy" do
     let(:organization) { organizations.is }
-    let(:source_doc) { documents.one }
-    let(:target_doc) { documents.two }
+    let(:source_doc) { documents.draft }
+    let(:target_doc) { documents.published }
 
     it "nullifies target_id on object_references pointing to deleted document" do
       om = ObjectReference.create!(
@@ -91,7 +91,7 @@ RSpec.describe Document, type: :model do
   # pointing at it marked broken rather than dangling.
   describe "object references on destroy" do
     it "deletes the references the document was the source of" do
-      document = documents.one
+      document = documents.draft
 
       expect { document.destroy! }
         .to change { ObjectReference.where(source_type: "Document", source_id: "one").count }
@@ -102,7 +102,7 @@ RSpec.describe Document, type: :model do
       reference = object_references.doc_mention_to_doc
       expect(reference.target_id).to eq("two")
 
-      documents.two.destroy!
+      documents.published.destroy!
 
       expect(reference.reload.target_id).to be_nil
       expect(reference.reload).to be_broken
@@ -114,7 +114,7 @@ RSpec.describe Document, type: :model do
   # Every imported document was undeletable, and TrashPurgeJob could never purge one.
   describe "a document that came from an import" do
     it "can be destroyed, and the import record survives saying so" do
-      document = documents.one
+      document = documents.draft
       session = ImportSession.create!(
         organization: document.organization, space: document.space,
         organization_membership: organization_memberships.om_is_pawel,
@@ -132,7 +132,7 @@ RSpec.describe Document, type: :model do
   end
 
   describe "comments on blocks the document no longer has" do
-    let(:document) { documents.two }
+    let(:document) { documents.published }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 
     def comment_on(block_id)
@@ -182,7 +182,7 @@ RSpec.describe Document, type: :model do
     end
 
     it "has no comments on removed blocks while it is a draft" do
-      draft = documents.one
+      draft = documents.draft
       draft.comments.create!(
         organization: organizations.is,
         organization_membership: organization_memberships.om_is_pawel,

@@ -489,7 +489,7 @@ RSpec.describe SpacesController, type: :request do
       end
 
       it "renders a space with no home document without loading the whole tree" do
-        space.update!(home_document: nil, hierarchy: [{ "id" => documents.one.id, "children" => [] }])
+        space.update!(home_document: nil, hierarchy: [{ "id" => documents.draft.id, "children" => [] }])
 
         get space_path(space)
 
@@ -825,7 +825,7 @@ RSpec.describe SpacesController, type: :request do
     before do
       sign_in user
       post select_organization_path(organization)
-      space.update!(hierarchy: [{ "id" => documents.one.id, "children" => [] }])
+      space.update!(hierarchy: [{ "id" => documents.draft.id, "children" => [] }])
     end
 
     context "without a tab" do
@@ -840,12 +840,12 @@ RSpec.describe SpacesController, type: :request do
         # A single <template> blueprint is rendered for the client to clone. What must NOT appear is
         # markup for an actual document: no link to one, and no per-document id anywhere.
         expect(html.css("template[data-sidebar-tree-target='itemTemplate']").count).to eq(1)
-        expect(response.body).not_to include(document_path(documents.one))
+        expect(response.body).not_to include(document_path(documents.draft))
         expect(response.body).not_to include("data-document-id")
 
         json = html.at("script[data-sidebar-tree-target='data']").text
         payload = JSON.parse(json)
-        expect(payload["nodes"].map { _1["id"] }).to eq([documents.one.id])
+        expect(payload["nodes"].map { _1["id"] }).to eq([documents.draft.id])
         expect(payload["canUpdateSpace"]).to be(true)
       end
 
@@ -907,12 +907,12 @@ RSpec.describe SpacesController, type: :request do
       before { seed "cases/favorites" }
 
       it "renders the membership's starred items from this space" do
-        # is_favorite_1 favorites documents.one, which lives in spaces.is_default.
+        # is_favorite_1 favorites documents.draft, which lives in spaces.is_default.
         get sidebar_space_path(space, tab: "starred"), headers: { "Turbo-Frame" => "starred_sidebar_tab" }
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("starred_sidebar_tab")
-        expect(response.body).to include(documents.one.title)
+        expect(response.body).to include(documents.draft.title)
       end
 
       it "does not render starred items from another space" do
@@ -974,7 +974,7 @@ RSpec.describe SpacesController, type: :request do
   # no way back into their own space.
   describe "GET /s/:id when the home document is trashed" do
     let(:space) { spaces.is_default }
-    let(:home) { documents.one }
+    let(:home) { documents.draft }
 
     before do
       sign_in users.pawel

@@ -6,8 +6,8 @@ RSpec.describe FavoritesController, type: :request do
   let(:manager) { users.pawel }
   let(:member) { users.stefan }
   let(:organization) { organizations.hc }
-  let(:document_one) { documents.one }
-  let(:document_two) { documents.two }
+  let(:draft_document) { documents.draft }
+  let(:published_document) { documents.published }
   let(:favorite) { favorites.hc_favorite_1 }
 
   describe "POST #create" do
@@ -21,7 +21,7 @@ RSpec.describe FavoritesController, type: :request do
         expect {
           post favorites_path, params: {
             favorite: {
-              object_id: document_two.id,
+              object_id: published_document.id,
               object_type: "Document"
             }
           }, as: :json
@@ -31,7 +31,7 @@ RSpec.describe FavoritesController, type: :request do
         expect(new_favorite.id).to be_a(String)
         expect(new_favorite.id.length).to eq(10)
         expect(new_favorite.organization_membership.user).to eq(manager)
-        expect(new_favorite.object).to eq(document_two)
+        expect(new_favorite.object).to eq(published_document)
 
         expect(response).to have_http_status(:created)
       end
@@ -58,7 +58,7 @@ RSpec.describe FavoritesController, type: :request do
         expect {
           post favorites_path, params: {
             favorite: {
-              object_id: document_two.id,
+              object_id: published_document.id,
               object_type: "Document"
             }
           }, as: :json
@@ -72,7 +72,7 @@ RSpec.describe FavoritesController, type: :request do
       it "redirects to sign in" do
         post favorites_path, params: {
           favorite: {
-            object_id: document_two.id,
+            object_id: published_document.id,
             object_type: "Document"
           }
         }
@@ -92,7 +92,7 @@ RSpec.describe FavoritesController, type: :request do
       it "destroys favorite" do
         organization_membership = OrganizationMembership.find_by(user: manager, organization: organization)
         favorite_to_destroy = organization_membership.favorites.create!(
-          object: document_two
+          object: published_document
         )
 
         expect {
@@ -124,7 +124,7 @@ RSpec.describe FavoritesController, type: :request do
       it "can delete own favorites" do
         organization_membership = OrganizationMembership.find_by(user: member, organization: organization)
         own_favorite = organization_membership.favorites.create!(
-          object: document_two
+          object: published_document
         )
 
         expect {

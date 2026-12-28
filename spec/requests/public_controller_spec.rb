@@ -13,7 +13,7 @@ RSpec.describe PublicController, type: :request do
   before { seed "cases/versions", "cases/public_links" }
 
   let(:pawel) { users.pawel }
-  let(:document) { documents.two }
+  let(:document) { documents.published }
   let(:public_link) { public_links.public_link_to_two }
   let(:public_url) { "/public/#{public_link.id}" }
 

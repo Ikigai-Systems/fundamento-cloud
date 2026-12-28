@@ -6,7 +6,7 @@ RSpec.describe CommentsController, type: :request do
   let(:author) { users.pawel }
   let(:other_user) { users.stefan }
   let(:organization) { organizations.is }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:comment) { object_comments.one }
 
   let(:turbo_headers) { { "Turbo-Frame" => "object_comments" } }
@@ -108,7 +108,7 @@ RSpec.describe CommentsController, type: :request do
     describe "comments on blocks that are gone" do
       before { seed "cases/versions" }
 
-      let(:document) { documents.two }
+      let(:document) { documents.published }
       let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
       let(:orphan_headers) { { "Turbo-Frame" => "object_comments_orphaned" } }
 

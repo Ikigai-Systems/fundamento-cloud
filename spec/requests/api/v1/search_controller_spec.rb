@@ -34,7 +34,7 @@ RSpec.describe "Api::V1::Search", type: :request do
     it "accepts list parameters" do
       get api_v1_search_path, params: { tags: ["#status/wip"], object_types: ["Document"] }, headers: headers
 
-      expect(JSON.parse(response.body)["objects"].map { |object| object["id"] }).to eq([documents.one.id])
+      expect(JSON.parse(response.body)["objects"].map { |object| object["id"] }).to eq([documents.draft.id])
     end
 
     it "answers 422 with the reason when the search is invalid" do

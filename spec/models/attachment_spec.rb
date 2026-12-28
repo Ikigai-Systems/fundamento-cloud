@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Attachment, type: :model do
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
 
   describe "associations" do
     it "belongs to organization" do

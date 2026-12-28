@@ -6,7 +6,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
   let(:is_default_space) { spaces.is_default }
-  let(:document_one) { documents.one }
+  let(:draft_document) { documents.draft }
   let(:pawel_ikigai_systems) { organization_memberships.om_is_pawel }
 
   let!(:pawel_is_token) do
@@ -60,13 +60,13 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
         allow(BlocknoteConverterService).to receive(:yjs_to_blocks).and_return(sample_blocks)
 
-        get "/api/v1/documents/#{document_one.id}.json",
+        get "/api/v1/documents/#{draft_document.id}.json",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
 
-        expect(json_response["id"]).to eq(document_one.id)
+        expect(json_response["id"]).to eq(draft_document.id)
         expect(json_response["title"]).to be_present
         expect(json_response["created_at"]).to be_present
         expect(json_response["updated_at"]).to be_present
@@ -81,10 +81,10 @@ RSpec.describe "Api::V1::Documents", type: :request do
     end
 
     it "returns the icon separately from the title" do
-      document_one.update!(title: "🔥 Hot Topic")
+      draft_document.update!(title: "🔥 Hot Topic")
       allow(BlocknoteConverterService).to receive(:yjs_to_blocks).and_return([])
 
-      get "/api/v1/documents/#{document_one.id}.json",
+      get "/api/v1/documents/#{draft_document.id}.json",
         headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
       expect(response.parsed_body).to include("title" => "Hot Topic", "icon" => { "type" => "emoji", "value" => "🔥" })
@@ -105,12 +105,12 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:yjs_to_blocks).and_return(sample_blocks)
         allow(BlocknoteConverterService).to receive(:blocks_to_markdown).and_return(sample_markdown)
 
-        get "/api/v1/documents/#{document_one.id}.markdown",
+        get "/api/v1/documents/#{draft_document.id}.markdown",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
 
-        # expect(json_response["id"]).to eq(document_one.id)
+        # expect(json_response["id"]).to eq(draft_document.id)
         # expect(json_response["title"]).to be_present
         expect(response.body).to eq(sample_markdown)
         # expect(json_response["tags"]).to be_an(Array)
@@ -125,7 +125,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:yjs_to_blocks).and_return([])
         allow(BlocknoteConverterService).to receive(:blocks_to_markdown).and_return(sample_markdown)
 
-        get "/api/v1/documents/#{document_one.id}.markdown",
+        get "/api/v1/documents/#{draft_document.id}.markdown",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response.body).to eq(sample_markdown)
@@ -142,16 +142,16 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       def style_document!
-        document_one.assign_title_and_icon(title: "Plan: Q4 \"launch\" #1", icon: "🔥")
-        document_one.assign_color("indigo")
-        document_one.save!
-        TagsService.new(object: document_one, organization: ikigai_systems).update_tags(["blog", "ikigai/blog"])
+        draft_document.assign_title_and_icon(title: "Plan: Q4 \"launch\" #1", icon: "🔥")
+        draft_document.assign_color("indigo")
+        draft_document.save!
+        TagsService.new(object: draft_document, organization: ikigai_systems).update_tags(["blog", "ikigai/blog"])
       end
 
       it "default markdown output has no frontmatter" do
         style_document!
 
-        get "/api/v1/documents/#{document_one.id}.md", headers: headers
+        get "/api/v1/documents/#{draft_document.id}.md", headers: headers
 
         expect(response.body).to eq(markdown)
       end
@@ -159,7 +159,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       it "frontmatter=true includes title, tags, fundamento/icon and fundamento/color" do
         style_document!
 
-        get "/api/v1/documents/#{document_one.id}.md?frontmatter=true", headers: headers
+        get "/api/v1/documents/#{draft_document.id}.md?frontmatter=true", headers: headers
 
         expect(response).to have_http_status(:ok)
         body, data = Class.new { include MarkdownFrontmatter }.new.extract_frontmatter(response.body)
@@ -174,9 +174,9 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "keeps < and & raw in the frontmatter title" do
-        document_one.update!(title: "Fish & <Chips>")
+        draft_document.update!(title: "Fish & <Chips>")
 
-        get "/api/v1/documents/#{document_one.id}.md?frontmatter=true", headers: headers
+        get "/api/v1/documents/#{draft_document.id}.md?frontmatter=true", headers: headers
 
         _body, data = Class.new { include MarkdownFrontmatter }.new.extract_frontmatter(response.body)
         expect(data["title"]).to eq("Fish & <Chips>")
@@ -186,7 +186,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         it "frontmatter=#{value} is off" do
           style_document!
 
-          get "/api/v1/documents/#{document_one.id}.md?frontmatter=#{value}", headers: headers
+          get "/api/v1/documents/#{draft_document.id}.md?frontmatter=#{value}", headers: headers
 
           expect(response.body).to eq(markdown)
         end
@@ -195,10 +195,10 @@ RSpec.describe "Api::V1::Documents", type: :request do
       it "the JSON format ignores the parameter" do
         style_document!
 
-        get "/api/v1/documents/#{document_one.id}.json", headers: headers
+        get "/api/v1/documents/#{draft_document.id}.json", headers: headers
         plain = response.parsed_body
 
-        get "/api/v1/documents/#{document_one.id}.json?frontmatter=true", headers: headers
+        get "/api/v1/documents/#{draft_document.id}.json?frontmatter=true", headers: headers
 
         expect(response.parsed_body).to eq(plain)
         expect(response.parsed_body["content"]).to eq([])
@@ -208,7 +208,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
     context "when document has versions" do
       it "returns content from the latest version" do
         # Create a version for the document
-        version = document_one.versions.create!(
+        version = draft_document.versions.create!(
           content_blocks: [
             {
               "id" => "version-block-1",
@@ -221,7 +221,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         # Stub the service to verify it's not called
         allow(BlocknoteConverterService).to receive(:yjs_to_blocks)
 
-        get "/api/v1/documents/#{document_one.id}.json",
+        get "/api/v1/documents/#{draft_document.id}.json",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
@@ -233,7 +233,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "converts versioned content to markdown when format is markdown" do
-        version = document_one.versions.create!(
+        version = draft_document.versions.create!(
           content_blocks: [
             {
               "id" => "version-block-1",
@@ -246,7 +246,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         sample_markdown = "# Versioned Content"
         allow(BlocknoteConverterService).to receive(:blocks_to_markdown).and_return(sample_markdown)
 
-        get "/api/v1/documents/#{document_one.id}.markdown",
+        get "/api/v1/documents/#{draft_document.id}.markdown",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
@@ -261,13 +261,13 @@ RSpec.describe "Api::V1::Documents", type: :request do
         tag1 = is_default_space.tags.create!(name: "business", organization: ikigai_systems)
         tag2 = is_default_space.tags.create!(name: "important", organization: ikigai_systems)
 
-        document_one.object_tags.create!(tag: tag1, organization: ikigai_systems)
-        document_one.object_tags.create!(tag: tag2, organization: ikigai_systems)
+        draft_document.object_tags.create!(tag: tag1, organization: ikigai_systems)
+        draft_document.object_tags.create!(tag: tag2, organization: ikigai_systems)
 
         sample_blocks = [{ "id" => "1", "type" => "paragraph" }]
         allow(BlocknoteConverterService).to receive(:yjs_to_blocks).and_return(sample_blocks)
 
-        get "/api/v1/documents/#{document_one.id}.json",
+        get "/api/v1/documents/#{draft_document.id}.json",
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
@@ -288,7 +288,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
     context "without authentication" do
       it "returns unauthorized" do
-        get "/api/v1/documents/#{document_one.id}"
+        get "/api/v1/documents/#{draft_document.id}"
 
         expect(response).to have_http_status(:unauthorized)
       end
@@ -306,7 +306,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "returns not found when accessing document from different organization" do
-        get "/api/v1/documents/#{document_one.id}",
+        get "/api/v1/documents/#{draft_document.id}",
           headers: { "Authorization" => "Bearer #{other_org_token.encrypted_token}" }
 
         expect(response).to have_http_status(:not_found)
@@ -701,7 +701,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         markdown_content = file_fixture("documents/updated_content.md").read
 
         expect {
-          patch api_v1_document_path(id: document_one.id),
+          patch api_v1_document_path(id: draft_document.id),
             params: {
               document: {
                 markdown: markdown_content
@@ -713,31 +713,31 @@ RSpec.describe "Api::V1::Documents", type: :request do
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
 
-        expect(json_response["id"]).to eq(document_one.id)
-        expect(json_response["title"]).to eq(document_one.title)
+        expect(json_response["id"]).to eq(draft_document.id)
+        expect(json_response["title"]).to eq(draft_document.title)
         expect(json_response["updated_at"]).to be_present
 
         # Verify new version was created
-        document_one.reload
-        expect(document_one.versions.count).to eq(1)
+        draft_document.reload
+        expect(draft_document.versions.count).to eq(1)
       end
 
       describe "sync_version" do
         let(:headers) { { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" } }
 
         def patch_markdown(**document)
-          patch api_v1_document_path(id: document_one.id), params: { document: { markdown: "# New" }.merge(document) }, headers: headers
+          patch api_v1_document_path(id: draft_document.id), params: { document: { markdown: "# New" }.merge(document) }, headers: headers
         end
 
         it "is returned by an update, for the next one" do
           patch_markdown
 
           expect(response).to have_http_status(:ok)
-          expect(JSON.parse(response.body)["sync_version"]).to eq(document_one.reload.sync_version)
+          expect(JSON.parse(response.body)["sync_version"]).to eq(draft_document.reload.sync_version)
         end
 
         it "is not returned when the document is read, as that content may be a saved version" do
-          get api_v1_document_path(id: document_one.id), headers: headers
+          get api_v1_document_path(id: draft_document.id), headers: headers
 
           expect(JSON.parse(response.body)).not_to have_key("sync_version")
         end
@@ -749,7 +749,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         end
 
         it "lets the update through when it is the current one, and stays optional" do
-          patch_markdown(sync_version: document_one.sync_version)
+          patch_markdown(sync_version: draft_document.sync_version)
           expect(response).to have_http_status(:ok)
 
           patch_markdown
@@ -757,14 +757,14 @@ RSpec.describe "Api::V1::Documents", type: :request do
         end
 
         it "answers 409 with the current one when the content changed since, and writes nothing" do
-          read = document_one.sync_version
-          document_one.content.update!(sync: document_one.content.sync + "x".b)
+          read = draft_document.sync_version
+          draft_document.content.update!(sync: draft_document.content.sync + "x".b)
 
           expect { patch_markdown(sync_version: read) }.not_to change(Version, :count)
 
           expect(response).to have_http_status(:conflict)
           body = JSON.parse(response.body)
-          expect(body["sync_version"]).to eq(document_one.reload.sync_version)
+          expect(body["sync_version"]).to eq(draft_document.reload.sync_version)
           expect(body["errors"]["base"]).to include("changed since you read it")
         end
       end
@@ -779,7 +779,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:blocks_to_yjs).and_return(sample_sync)
 
         expect {
-          patch api_v1_document_path(id: document_one.id),
+          patch api_v1_document_path(id: draft_document.id),
             params: {
               document: {
                 markdown: markdown_with_frontmatter
@@ -791,9 +791,9 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        expect(document_one.tags.count).to eq(2)
-        expect(document_one.tags.pluck(:name)).to contain_exactly("updated/tag1", "updated/tag2")
+        draft_document.reload
+        expect(draft_document.tags.count).to eq(2)
+        expect(draft_document.tags.pluck(:name)).to contain_exactly("updated/tag1", "updated/tag2")
 
         # Verify markdown content was processed without frontmatter
         expect(BlocknoteConverterService).to have_received(:markdown_to_blocks) do |markdown|
@@ -806,7 +806,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       it "replaces existing tags when updating with new frontmatter tags" do
         # Create initial tags
         initial_tag = is_default_space.tags.create!(name: "initial/tag", organization: ikigai_systems)
-        document_one.object_tags.create!(tag: initial_tag, organization: ikigai_systems)
+        draft_document.object_tags.create!(tag: initial_tag, organization: ikigai_systems)
 
         markdown_with_frontmatter = file_fixture("documents/replace_tags.md").read
 
@@ -816,7 +816,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_return(sample_blocks)
         allow(BlocknoteConverterService).to receive(:blocks_to_yjs).and_return(sample_sync)
 
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: markdown_with_frontmatter
@@ -826,17 +826,17 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        expect(document_one.tags.count).to eq(2)
-        expect(document_one.tags).not_to include(initial_tag)
-        expect(document_one.tags.pluck(:name)).to contain_exactly("new/tag1", "new/tag2")
+        draft_document.reload
+        expect(draft_document.tags.count).to eq(2)
+        expect(draft_document.tags).not_to include(initial_tag)
+        expect(draft_document.tags.pluck(:name)).to contain_exactly("new/tag1", "new/tag2")
       end
 
       it "sets created_by on new version" do
         allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_return([])
         allow(BlocknoteConverterService).to receive(:blocks_to_yjs).and_return({})
 
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "Updated Content"
@@ -846,8 +846,8 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        expect(document_one.versions.last.created_by).to eq(pawel)
+        draft_document.reload
+        expect(draft_document.versions.last.created_by).to eq(pawel)
       end
 
       it "updates document sync field" do
@@ -857,7 +857,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_return(sample_blocks)
         allow(BlocknoteConverterService).to receive(:blocks_to_yjs_update).and_return(["update", sample_sync])
 
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "# Updated Content"
@@ -867,26 +867,26 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        expect(document_one.content.sync).to eq(sample_sync)
+        draft_document.reload
+        expect(draft_document.content.sync).to eq(sample_sync)
       end
     end
 
     context "renaming" do
       it "renames the document without creating a version" do
         expect {
-          patch api_v1_document_path(id: document_one.id),
+          patch api_v1_document_path(id: draft_document.id),
             params: { document: { title: "Renamed" } },
             headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
         }.not_to change(Version, :count)
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["title"]).to eq("Renamed")
-        expect(document_one.reload.title).to eq("Renamed")
+        expect(draft_document.reload.title).to eq("Renamed")
       end
 
       it "rejects a blank title" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: { document: { title: "" } },
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
@@ -894,7 +894,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "rejects a request with neither title nor markdown" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: { document: { parent_document_id: "x" } },
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
@@ -905,17 +905,17 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
     context "icon" do
       it "sets the icon and returns it" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: { document: { icon: "🔥" } },
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["icon"]).to eq("type" => "emoji", "value" => "🔥")
-        expect(document_one.reload.icon).to eq(Icon.emoji("🔥"))
+        expect(draft_document.reload.icon).to eq(Icon.emoji("🔥"))
       end
 
       it "rejects an icon that isn't a single emoji" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: { document: { icon: "fire" } },
           headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
 
@@ -932,52 +932,52 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "sets the color and returns its name" do
-        patch_color(document_one, "Indigo")
+        patch_color(draft_document, "Indigo")
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["color"]).to eq("indigo")
-        expect(document_one.reload.color).to eq("indigo")
-        expect(document_one.title).to eq(documents.one.title)
+        expect(draft_document.reload.color).to eq("indigo")
+        expect(draft_document.title).to eq(documents.draft.title)
       end
 
       it "clears the color with an empty string" do
-        document_one.update!(color: "blue")
+        draft_document.update!(color: "blue")
 
-        patch_color(document_one, "")
+        patch_color(draft_document, "")
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["color"]).to be_nil
-        expect(document_one.reload.color).to be_nil
+        expect(draft_document.reload.color).to be_nil
       end
 
       it "leaves the color unchanged when omitted" do
-        document_one.update!(color: "blue")
+        draft_document.update!(color: "blue")
 
-        patch api_v1_document_path(id: document_one.id), params: { document: { title: "Renamed" } }, headers: headers
+        patch api_v1_document_path(id: draft_document.id), params: { document: { title: "Renamed" } }, headers: headers
 
         expect(response).to have_http_status(:ok)
         expect(response.parsed_body["color"]).to eq("blue")
-        expect(document_one.reload.color).to eq("blue")
+        expect(draft_document.reload.color).to eq("blue")
       end
 
       it "rejects an unknown color with 422 and a message naming the eight colors" do
-        document_one.update!(color: "blue")
+        draft_document.update!(color: "blue")
 
-        patch_color(document_one, "chartreuse")
+        patch_color(draft_document, "chartreuse")
 
         expect(response).to have_http_status(:unprocessable_entity)
         expect(response.parsed_body["errors"]["base"]).to eq("Color must be one of: #{all_names}")
-        expect(document_one.reload.color).to eq("blue")
+        expect(draft_document.reload.color).to eq("blue")
       end
 
       it "rejects a color that isn't a string with 422" do
         [5, true].each do |value|
-          patch_color(document_one, value)
+          patch_color(draft_document, value)
 
           expect(response).to have_http_status(:unprocessable_entity)
           expect(response.parsed_body["errors"]["base"]).to eq("Color must be one of: #{all_names}")
         end
-        expect(document_one.reload.color).to be_nil
+        expect(draft_document.reload.color).to be_nil
       end
 
       it "rejects a user without edit permission and leaves the color alone" do
@@ -996,7 +996,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "always includes color in the document JSON" do
-        get api_v1_document_path(id: document_one.id, format: :json), headers: headers
+        get api_v1_document_path(id: draft_document.id, format: :json), headers: headers
         expect(response.parsed_body).to have_key("color")
         expect(response.parsed_body["color"]).to be_nil
 
@@ -1007,7 +1007,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
     context "with invalid API token" do
       it "returns unauthorized" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "Updated Content"
@@ -1021,7 +1021,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
 
     context "without authentication" do
       it "returns unauthorized" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "Updated Content"
@@ -1044,7 +1044,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
       end
 
       it "returns not found when updating document from different organization" do
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "Updated Content"
@@ -1075,7 +1075,7 @@ RSpec.describe "Api::V1::Documents", type: :request do
         allow(BlocknoteConverterService).to receive(:markdown_to_blocks)
           .and_raise(BlocknoteConverterService::ConversionError.new("Conversion failed"))
 
-        patch api_v1_document_path(id: document_one.id),
+        patch api_v1_document_path(id: draft_document.id),
           params: {
             document: {
               markdown: "Updated Content"

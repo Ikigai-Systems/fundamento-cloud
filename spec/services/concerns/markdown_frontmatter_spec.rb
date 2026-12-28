@@ -195,7 +195,7 @@ RSpec.describe MarkdownFrontmatter do
   describe "Document#to_frontmatter read back by extract_frontmatter" do
     before { seed "cases/document_content" }
 
-    let(:document) { documents.one }
+    let(:document) { documents.draft }
 
     def tag!(document, *names)
       TagsService.new(object: document, organization: document.organization).update_tags(names)

@@ -292,19 +292,19 @@ RSpec.describe Space, type: :model do
 
     it "returns only the documents that exist, ignoring orphaned entries" do
       space.update!(hierarchy: [
-        { "id" => "does-not-exist", "children" => [{ "id" => documents.one.id, "children" => [] }] }
+        { "id" => "does-not-exist", "children" => [{ "id" => documents.draft.id, "children" => [] }] }
       ])
 
       result = space.documents_from_hierarchy(scope: space.documents.select(:id, :title))
 
-      expect(result.map(&:id)).to eq([documents.one.id])
+      expect(result.map(&:id)).to eq([documents.draft.id])
     end
 
     it "does not mutate the hierarchy" do
       # It used to splice orphans out in memory without saving — surprising for a reader,
       # redone on every render, and persistable by an unrelated later save.
       hierarchy = [
-        { "id" => "does-not-exist", "children" => [{ "id" => documents.one.id, "children" => [] }] }
+        { "id" => "does-not-exist", "children" => [{ "id" => documents.draft.id, "children" => [] }] }
       ]
       space.update!(hierarchy: hierarchy)
 
@@ -316,11 +316,11 @@ RSpec.describe Space, type: :model do
     end
 
     it "uses the given scope for the lookup" do
-      space.update!(hierarchy: [{ "id" => documents.one.id, "children" => [] }])
+      space.update!(hierarchy: [{ "id" => documents.draft.id, "children" => [] }])
 
       result = space.documents_from_hierarchy(scope: space.documents.select(:id, :title))
 
-      expect(result.map(&:id)).to eq([documents.one.id])
+      expect(result.map(&:id)).to eq([documents.draft.id])
       expect { result.first.archived }.to raise_error(ActiveModel::MissingAttributeError)
     end
   end

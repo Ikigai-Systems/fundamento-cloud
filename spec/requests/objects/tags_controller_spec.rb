@@ -7,8 +7,8 @@ RSpec.describe Objects::TagsController, type: :request do
   let(:stefan) { users.stefan }
   let(:ikigai_systems) { organizations.is }
   let(:is_default_space) { spaces.is_default }
-  let(:document_one) { documents.one }
-  let(:document_two) { documents.two }
+  let(:draft_document) { documents.draft }
+  let(:published_document) { documents.published }
 
   # Create a table on demand
   let(:table_one) do
@@ -28,31 +28,31 @@ RSpec.describe Objects::TagsController, type: :request do
     context "when adding new tags to a document" do
       it "replaces existing tags with new ones" do
         # Document one starts with the tags from cases/object_tags
-        initial_tag_names = document_one.tags.pluck(:name)
+        initial_tag_names = draft_document.tags.pluck(:name)
         expect(initial_tag_names).to include("status/wip", "project/tomorrow")
 
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["replaced-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        tag_names = document_one.tags.pluck(:name)
+        draft_document.reload
+        tag_names = draft_document.tags.pluck(:name)
         expect(tag_names).to eq(["replaced-tag"])
         expect(tag_names).not_to include("status/wip", "project/tomorrow")
       end
 
       it "reuses existing tags in the space instead of creating duplicates" do
         # First, create a tag
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["reusable-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
         expect(Tag.where(name: "reusable-tag", space: is_default_space).count).to eq(1)
 
         # Now use the same tag on a different document
-        post document_tags_path(document_two),
+        post document_tags_path(published_document),
           params: { tags: ["reusable-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
@@ -61,19 +61,19 @@ RSpec.describe Objects::TagsController, type: :request do
 
         # Both documents should have the same tag
         tag = Tag.find_by(name: "reusable-tag", space: is_default_space)
-        expect(document_one.reload.tags).to include(tag)
-        expect(document_two.reload.tags).to include(tag)
+        expect(draft_document.reload.tags).to include(tag)
+        expect(published_document.reload.tags).to include(tag)
       end
 
       it "supports hierarchical tags with slashes" do
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["category/subcategory/item"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        tag = document_one.tags.find_by(name: "category/subcategory/item")
+        draft_document.reload
+        tag = draft_document.tags.find_by(name: "category/subcategory/item")
         expect(tag).to be_present
         expect(tag.depth).to eq(2)
         expect(tag.root_name).to eq("category")
@@ -82,20 +82,20 @@ RSpec.describe Objects::TagsController, type: :request do
 
       it "removes all tags when empty array is provided" do
         # Ensure document has tags first
-        expect(document_one.tags).not_to be_empty
+        expect(draft_document.tags).not_to be_empty
 
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: [] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
         expect(response).to have_http_status(:ok)
 
-        document_one.reload
-        expect(document_one.tags).to be_empty
+        draft_document.reload
+        expect(draft_document.tags).to be_empty
       end
 
       it "renders turbo_stream replacing the tags sidebar component" do
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["test-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
@@ -112,7 +112,7 @@ RSpec.describe Objects::TagsController, type: :request do
       end
 
       it "redirects to sign in" do
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["test-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
@@ -143,7 +143,7 @@ RSpec.describe Objects::TagsController, type: :request do
 
       it "shares tags between documents and tables in the same space" do
         # Add a tag to a document
-        post document_tags_path(document_one),
+        post document_tags_path(draft_document),
           params: { tags: ["shared-tag"] },
           headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
@@ -159,7 +159,7 @@ RSpec.describe Objects::TagsController, type: :request do
 
         # Both document and table should share the tag
         shared_tag = Tag.find_by(name: "shared-tag", space: is_default_space)
-        expect(document_one.tags).to include(shared_tag)
+        expect(draft_document.tags).to include(shared_tag)
         expect(table_one.tags).to include(shared_tag)
       end
 
@@ -223,27 +223,27 @@ RSpec.describe Objects::TagsController, type: :request do
 
   describe "Tag normalization" do
     it "normalizes tag names (lowercase, trimmed)" do
-      post document_tags_path(document_one),
+      post document_tags_path(draft_document),
         params: { tags: ["  UPPERCASE-TAG  "] },
         headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
       expect(response).to have_http_status(:ok)
 
-      document_one.reload
-      tag_names = document_one.tags.pluck(:name)
+      draft_document.reload
+      tag_names = draft_document.tags.pluck(:name)
       expect(tag_names).to include("uppercase-tag")
       expect(tag_names).not_to include("  UPPERCASE-TAG  ")
     end
 
     it "handles multiple tags with mixed case" do
-      post document_tags_path(document_one),
+      post document_tags_path(draft_document),
         params: { tags: ["Tag-One", "tag-two", "TAG-THREE"] },
         headers: { "Accept" => "text/vnd.turbo-stream.html" }
 
       expect(response).to have_http_status(:ok)
 
-      document_one.reload
-      tag_names = document_one.tags.pluck(:name)
+      draft_document.reload
+      tag_names = draft_document.tags.pluck(:name)
       expect(tag_names).to match_array(["tag-one", "tag-two", "tag-three"])
     end
   end

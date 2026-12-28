@@ -4,7 +4,7 @@ RSpec.describe DocumentsController, type: :request do
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
   let(:is_default_space) { spaces.is_default }
-  let(:document_one) { documents.one }
+  let(:draft_document) { documents.draft }
 
   describe "GET /d/:id" do
     context "when authenticated" do
@@ -14,11 +14,11 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "accesses document via id parameter with JSON format" do
-        get document_path(document_one, format: :json)
+        get document_path(draft_document, format: :json)
 
         expect(response).to have_http_status(:ok)
         json_response = JSON.parse(response.body)
-        expect(json_response["id"]).to eq(document_one.id)
+        expect(json_response["id"]).to eq(draft_document.id)
       end
 
       # Table cells and mentions tell "deleted" from "no access" by these two statuses.
@@ -35,9 +35,9 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "answers 404 with JSON for a trashed document" do
-        document_one.trash!
+        draft_document.trash!
 
-        get document_path(document_one, format: :json)
+        get document_path(draft_document, format: :json)
 
         expect(response).to have_http_status(:not_found)
       end
@@ -51,13 +51,13 @@ RSpec.describe DocumentsController, type: :request do
     end
 
     it "returns color for a colored document and nil for an uncolored one" do
-      document_one.update!(color: "crimson")
+      draft_document.update!(color: "crimson")
 
       get documents_path(format: :json, mention: true)
 
       rows = JSON.parse(response.body).index_by { _1["id"] }
-      expect(rows[document_one.id]["color"]).to eq("crimson")
-      expect(rows.except(document_one.id).values.map { _1["color"] }.uniq).to eq([nil])
+      expect(rows[draft_document.id]["color"]).to eq("crimson")
+      expect(rows.except(draft_document.id).values.map { _1["color"] }.uniq).to eq([nil])
     end
   end
 
@@ -71,7 +71,7 @@ RSpec.describe DocumentsController, type: :request do
       it "accesses document edit via id parameter" do
         # Skip full rendering by checking controller processing
         allow_any_instance_of(DocumentsController).to receive(:render)
-        get edit_document_path(document_one)
+        get edit_document_path(draft_document)
 
         expect(response).to have_http_status(:ok)
       end
@@ -88,13 +88,13 @@ RSpec.describe DocumentsController, type: :request do
       it "moves document via id parameter" do
         other_space = ikigai_systems.spaces.create!(name: "Other Space")
 
-        post move_document_path(document_one),
+        post move_document_path(draft_document),
           params: { document: { space_id: other_space.id } },
-          headers: { "Turbo-Frame" => "edit_document_#{document_one.id}" }
+          headers: { "Turbo-Frame" => "edit_document_#{draft_document.id}" }
 
         expect(response).to have_http_status(:ok)
-        document_one.reload
-        expect(document_one.space_id).to eq(other_space.id)
+        draft_document.reload
+        expect(draft_document.space_id).to eq(other_space.id)
       end
 
       context "when the document has children" do
@@ -159,7 +159,7 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "accesses document hierarchy via id parameter" do
-        get hierarchy_document_path(document_one),
+        get hierarchy_document_path(draft_document),
           headers: { "Turbo-Frame" => "document_hierarchy" }
 
         expect(response).to have_http_status(:ok)
@@ -175,16 +175,16 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "updates document via id parameter" do
-        patch document_path(document_one, format: :json),
+        patch document_path(draft_document, format: :json),
           params: { document: { title: "Updated Title" } }
 
-        document_one.reload
-        expect(document_one.title).to eq("Updated Title")
+        draft_document.reload
+        expect(draft_document.title).to eq("Updated Title")
       end
 
       context "archiving" do
         let(:space) { is_default_space }
-        let(:child) { documents.two }
+        let(:child) { documents.published }
         let(:grandchild) { space.documents.create!(title: "Grandchild", organization: ikigai_systems) }
         let(:trashed_child) { space.documents.create!(title: "Trashed", organization: ikigai_systems) }
         let(:sibling) { space.documents.create!(title: "Sibling", organization: ikigai_systems) }
@@ -192,7 +192,7 @@ RSpec.describe DocumentsController, type: :request do
         before do
           trashed_child.trash!
           space.update!(hierarchy: [
-            { "id" => document_one.id, "children" => [
+            { "id" => draft_document.id, "children" => [
               { "id" => child.id, "children" => [{ "id" => grandchild.id, "children" => [] }] },
               { "id" => trashed_child.id, "children" => [] }
             ] },
@@ -201,18 +201,18 @@ RSpec.describe DocumentsController, type: :request do
         end
 
         it "archives every descendant with the document and leaves others alone" do
-          patch document_path(document_one), params: { document: { archived: true } }
+          patch document_path(draft_document), params: { document: { archived: true } }
 
-          expect([document_one, child, grandchild].map { _1.reload.archived }).to all(be(true))
+          expect([draft_document, child, grandchild].map { _1.reload.archived }).to all(be(true))
           expect(trashed_child.reload.archived).to be(false)
           expect(sibling.reload.archived).to be(false)
           expect(flash[:notice]).to eq("Document and its 2 descendants have been archived.")
         end
 
         it "uses the singular for a single descendant" do
-          space.update!(hierarchy: [{ "id" => document_one.id, "children" => [{ "id" => child.id, "children" => [] }] }])
+          space.update!(hierarchy: [{ "id" => draft_document.id, "children" => [{ "id" => child.id, "children" => [] }] }])
 
-          patch document_path(document_one), params: { document: { archived: true } }
+          patch document_path(draft_document), params: { document: { archived: true } }
 
           expect(flash[:notice]).to eq("Document and its 1 descendant have been archived.")
         end
@@ -221,14 +221,14 @@ RSpec.describe DocumentsController, type: :request do
           patch document_path(sibling), params: { document: { archived: true } }
 
           expect(sibling.reload.archived).to be(true)
-          expect(document_one.reload.archived).to be(false)
+          expect(draft_document.reload.archived).to be(false)
           expect(flash[:notice]).to eq("Document has been archived.")
         end
 
         it "does not touch the children when restoring" do
           child.update!(archived: true)
 
-          patch document_path(document_one), params: { document: { archived: false } }
+          patch document_path(draft_document), params: { document: { archived: false } }
 
           expect(child.reload.archived).to be(true)
         end
@@ -242,50 +242,50 @@ RSpec.describe DocumentsController, type: :request do
         end
 
         it "sets the color and returns its name" do
-          patch_color(document_one, "Indigo")
+          patch_color(draft_document, "Indigo")
 
           expect(response).to have_http_status(:ok)
           expect(response.parsed_body["color"]).to eq("indigo")
-          expect(document_one.reload.color).to eq("indigo")
+          expect(draft_document.reload.color).to eq("indigo")
         end
 
         it "clears the color with an empty string" do
-          document_one.update!(color: "blue")
+          draft_document.update!(color: "blue")
 
-          patch_color(document_one, "")
+          patch_color(draft_document, "")
 
           expect(response).to have_http_status(:ok)
           expect(response.parsed_body["color"]).to be_nil
-          expect(document_one.reload.color).to be_nil
+          expect(draft_document.reload.color).to be_nil
         end
 
         it "leaves the color unchanged when omitted" do
-          document_one.update!(color: "blue")
+          draft_document.update!(color: "blue")
 
-          patch document_path(document_one, format: :json), params: { document: { title: "Renamed" } }
+          patch document_path(draft_document, format: :json), params: { document: { title: "Renamed" } }
 
           expect(response.parsed_body["color"]).to eq("blue")
-          expect(document_one.reload.color).to eq("blue")
+          expect(draft_document.reload.color).to eq("blue")
         end
 
         it "rejects an unknown color with 422 and a message naming the eight colors" do
-          document_one.update!(color: "blue")
+          draft_document.update!(color: "blue")
 
-          patch_color(document_one, "chartreuse")
+          patch_color(draft_document, "chartreuse")
 
           expect(response).to have_http_status(:unprocessable_entity)
           expect(response.parsed_body["errors"]["base"]).to eq("Color must be one of: #{all_names}")
-          expect(document_one.reload.color).to eq("blue")
+          expect(draft_document.reload.color).to eq("blue")
         end
 
         it "rejects a color that isn't a string with 422" do
           [5, true].each do |value|
-            patch_color(document_one, value)
+            patch_color(draft_document, value)
 
             expect(response).to have_http_status(:unprocessable_entity)
             expect(response.parsed_body["errors"]["base"]).to eq("Color must be one of: #{all_names}")
           end
-          expect(document_one.reload.color).to be_nil
+          expect(draft_document.reload.color).to be_nil
         end
 
         it "rejects a user without edit permission and leaves the color alone" do
@@ -301,7 +301,7 @@ RSpec.describe DocumentsController, type: :request do
         end
 
         it "always includes color in the document JSON" do
-          get document_path(document_one, format: :json)
+          get document_path(draft_document, format: :json)
 
           expect(response.parsed_body).to have_key("color")
           expect(response.parsed_body["color"]).to be_nil
@@ -320,23 +320,23 @@ RSpec.describe DocumentsController, type: :request do
       sign_in pawel
       post select_organization_path(ikigai_systems)
       is_default_space.update!(hierarchy: [
-        { "id" => document_one.id, "children" => [{ "id" => documents.two.id, "children" => [] }] }
+        { "id" => draft_document.id, "children" => [{ "id" => documents.published.id, "children" => [] }] }
       ])
-      documents.two.trash!(by: pawel)
+      documents.published.trash!(by: pawel)
     end
 
     it "omits the trashed child instead of failing" do
-      get hierarchy_document_path(document_one), headers: { "Turbo-Frame" => "content" }
+      get hierarchy_document_path(draft_document), headers: { "Turbo-Frame" => "content" }
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).not_to include(documents.two.title)
+      expect(response.body).not_to include(documents.published.title)
     end
   end
 
   describe "comments on blocks the document no longer has" do
     before { seed "cases/versions" }
 
-    let(:document) { documents.two }
+    let(:document) { documents.published }
     let(:removed_block_id) { "db948229-12cb-4357-92dc-94494df434ef" }
 
     before do
@@ -375,11 +375,11 @@ RSpec.describe DocumentsController, type: :request do
     before do
       sign_in pawel
       post select_organization_path(ikigai_systems)
-      document_one.trash!(by: pawel)
+      draft_document.trash!(by: pawel)
     end
 
     it "is not found" do
-      get document_path(document_one)
+      get document_path(draft_document)
 
       expect(response).to have_http_status(:not_found)
     end
@@ -394,17 +394,17 @@ RSpec.describe DocumentsController, type: :request do
 
       it "trashes the document instead of destroying it" do
         expect {
-          delete document_path(document_one)
+          delete document_path(draft_document)
         }.not_to change(Document, :count)
 
-        expect(document_one.reload).to be_trashed
-        expect(document_one.deleted_by_id).to eq(pawel.id)
+        expect(draft_document.reload).to be_trashed
+        expect(draft_document.deleted_by_id).to eq(pawel.id)
       end
 
       it "hides the trashed document from the space" do
-        delete document_path(document_one)
+        delete document_path(draft_document)
 
-        expect(is_default_space.documents.kept).not_to include(document_one)
+        expect(is_default_space.documents.kept).not_to include(draft_document)
       end
 
     end
@@ -418,7 +418,7 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "renders the content_frame layout (contains frame tag, no left sidebar)" do
-        get edit_document_path(document_one),
+        get edit_document_path(draft_document),
           headers: { "Turbo-Frame" => "content" }
 
         expect(response).to have_http_status(:ok)
@@ -427,7 +427,7 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "includes the content_sidebar frame for the document" do
-        get edit_document_path(document_one),
+        get edit_document_path(draft_document),
           headers: { "Turbo-Frame" => "content" }
 
         expect(response.body).to include('id="content_sidebar"')
@@ -443,15 +443,15 @@ RSpec.describe DocumentsController, type: :request do
       end
 
       it "renders full layout including left sidebar on direct access" do
-        get edit_document_path(document_one)
+        get edit_document_path(draft_document)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('id="space-sidebar"')
       end
 
       it "does not use content_frame layout for other frame requests" do
-        get hierarchy_document_path(document_one),
-          headers: { "Turbo-Frame" => "document_hierarchy_#{document_one.id}" }
+        get hierarchy_document_path(draft_document),
+          headers: { "Turbo-Frame" => "document_hierarchy_#{draft_document.id}" }
 
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include('id="content"')

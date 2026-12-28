@@ -6,7 +6,7 @@ RSpec.describe ReadAttachmentTool, type: :model do
 
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:server_context) { {user_id: user.id, organization_id: organization.id} }
 
   def attach(bytes, filename:, mime_type:, parent: document, organization: self.organization)
@@ -162,7 +162,7 @@ RSpec.describe ReadAttachmentTool, type: :model do
 
   it "does not find an attachment of another organization" do
     other = organizations.hc
-    attachment = attach("secret", filename: "s.txt", mime_type: "text/plain", parent: documents.one, organization: other)
+    attachment = attach("secret", filename: "s.txt", mime_type: "text/plain", parent: documents.draft, organization: other)
 
     response = call(attachment)
 

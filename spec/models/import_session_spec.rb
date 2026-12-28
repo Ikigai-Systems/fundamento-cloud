@@ -117,7 +117,7 @@ RSpec.describe ImportSession, type: :model do
 
     let!(:attachment) do
       import_file = ImportFile.create!(
-        import_session: session, document: documents.one, relative_path: "note.docx",
+        import_session: session, document: documents.draft, relative_path: "note.docx",
         file_type: :document, status: :completed
       )
       import_file.file.attach(
@@ -126,7 +126,7 @@ RSpec.describe ImportSession, type: :model do
       )
 
       Attachment.create!(
-        organization: org, parent: documents.one, filename: "note.docx",
+        organization: org, parent: documents.draft, filename: "note.docx",
         mime_type: import_file.file.blob.content_type
       ).tap { |a| a.file.attach(import_file.file.blob) }
     end

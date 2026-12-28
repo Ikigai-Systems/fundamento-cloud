@@ -6,7 +6,7 @@ RSpec.describe "Reddit PAGE_VISIT on first space home visit", type: :request do
   let(:user) { users.pawel }
   let(:organization) { organizations.is }
   let(:space) { spaces.is_default }
-  let(:home_doc) { documents.two } # has a version so show won't redirect
+  let(:home_doc) { documents.published } # has a version so show won't redirect
 
   before do
     sign_in user
@@ -40,7 +40,7 @@ RSpec.describe "Reddit PAGE_VISIT on first space home visit", type: :request do
   end
 
   it "does not enqueue PAGE_VISIT for non-home documents" do
-    regular_doc = documents.one
+    regular_doc = documents.draft
 
     expect {
       get document_path(regular_doc, format: :json)

@@ -5,7 +5,7 @@ RSpec.describe Documents::VersionsController, type: :request do
 
   let(:pawel) { users.pawel }
   let(:ikigai_systems) { organizations.is }
-  let(:document) { documents.two }
+  let(:document) { documents.published }
 
   before do
     sign_in pawel
@@ -90,7 +90,7 @@ RSpec.describe Documents::VersionsController, type: :request do
     end
 
     it "does not claim sessions from other documents" do
-      other_doc_session = document_editing_sessions.session_pawel_doc_one
+      other_doc_session = document_editing_sessions.session_pawel_draft
 
       post document_versions_path(document), params: { content_blocks: content_blocks }
 
@@ -101,7 +101,7 @@ RSpec.describe Documents::VersionsController, type: :request do
     it "allows querying editors vs present members on the version" do
       # Link the seeded editing session to a previous version so it won't be claimed
       previous_version = document.versions.create!(content_blocks: [], created_by: pawel)
-      document_editing_sessions.session_pawel_doc_two.update!(version: previous_version)
+      document_editing_sessions.session_pawel_published.update!(version: previous_version)
 
       DocumentEditingSession.create!(
         document: document,

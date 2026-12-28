@@ -76,7 +76,7 @@ RSpec.describe ImportSessionCleanupJob, type: :job do
       _file, blob = source_file(stale, key: "shared-source-key")
 
       attachment = Attachment.create!(
-        organization: org, parent: documents.one, filename: "note.md", mime_type: "text/markdown"
+        organization: org, parent: documents.draft, filename: "note.md", mime_type: "text/markdown"
       )
       attachment.file.attach(blob)
 

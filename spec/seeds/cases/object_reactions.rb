@@ -4,4 +4,4 @@
 # Depends on `core` and `cases/object_comments`.
 
 object_reactions.create :on_a_comment, id: 9201, organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, object: object_comments.one, emoji: "🎉", created_at: 30.minutes.ago
-object_reactions.create :on_a_document, id: 9202, organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, object: documents.one, emoji: "👍", created_at: 30.minutes.ago
+object_reactions.create :on_a_document, id: 9202, organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, object: documents.draft, emoji: "👍", created_at: 30.minutes.ago

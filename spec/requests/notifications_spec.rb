@@ -59,7 +59,7 @@ RSpec.describe "GET /notifications", type: :request do
   it "does not count mentions of other users" do
     ObjectReference.create!(
       source_node_id: "someone-else",
-      source: documents.one,
+      source: documents.draft,
       target_type: "User",
       target_id: users.pawel.id,
       title: "Pawel",

@@ -8,9 +8,9 @@ RSpec.describe ObjectReference, type: :model do
       mention = ObjectReference.new(
         source_node_id: SecureRandom.uuid,
         source_type: "Document",
-        source_id: documents.one.id,
+        source_id: documents.draft.id,
         target_type: "Document",
-        target_id: documents.two.id,
+        target_id: documents.published.id,
         title: "Two",
         organization: organizations.is
       )
@@ -21,7 +21,7 @@ RSpec.describe ObjectReference, type: :model do
       mention = ObjectReference.new(
         source_node_id: SecureRandom.uuid,
         source_type: "Document",
-        source_id: documents.one.id,
+        source_id: documents.draft.id,
         target_type: "Document",
         target_id: nil,
         title: "Missing Doc",
@@ -86,16 +86,16 @@ RSpec.describe ObjectReference, type: :model do
     end
 
     it ".for_source returns mentions for a specific source" do
-      doc_one = documents.one
-      results = ObjectReference.for_source(doc_one)
+      draft_doc = documents.draft
+      results = ObjectReference.for_source(draft_doc)
       expect(results).to include(object_references.doc_mention_to_doc)
       expect(results).to include(object_references.doc_mention_to_user)
       expect(results).not_to include(object_references.broken_doc_mention)
     end
 
     it ".pointing_to returns mentions targeting a specific object" do
-      doc_two = documents.two
-      results = ObjectReference.pointing_to("Document", doc_two.id)
+      published_doc = documents.published
+      results = ObjectReference.pointing_to("Document", published_doc.id)
       expect(results).to include(object_references.doc_mention_to_doc)
       expect(results).not_to include(object_references.doc_mention_to_user)
     end
@@ -107,9 +107,9 @@ RSpec.describe ObjectReference, type: :model do
       mention = ObjectReference.create!(
         source_node_id: source_node,
         source_type: "Document",
-        source_id: documents.one.id,
+        source_id: documents.draft.id,
         target_type: "Document",
-        target_id: documents.two.id,
+        target_id: documents.published.id,
         title: "Test",
         organization: organizations.is
       )

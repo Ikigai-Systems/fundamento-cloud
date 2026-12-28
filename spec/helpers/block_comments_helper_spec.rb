@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe BlockCommentsHelper, type: :helper do
-  let(:document) { documents.one }
+  let(:document) { documents.draft }
   let(:can_create) { true }
 
   before do
@@ -55,7 +55,7 @@ RSpec.describe BlockCommentsHelper, type: :helper do
     context "for a version" do
       before { seed "cases/versions" }
 
-      let(:document) { documents.two }
+      let(:document) { documents.published }
       let(:version) { document.versions.first }
 
       it "has the commented blocks that version has, and takes no new comments" do

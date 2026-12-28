@@ -43,7 +43,7 @@ RSpec.describe "object_references:backfill" do
   end
 
   it "processes document versions and creates object_references" do
-    doc = documents.one
+    doc = documents.draft
     mention_id = unique_id("mention")
     Version.insert!({
       document_id: doc.id,
@@ -63,13 +63,13 @@ RSpec.describe "object_references:backfill" do
   end
 
   it "is idempotent — running twice produces same result" do
-    doc = documents.one
+    doc = documents.draft
     mention_id = unique_id("mention")
     Version.insert!({
       document_id: doc.id,
       sequential_id: 100,
       created_by_id: user.id,
-      content_blocks: mention_content(mention_id, entity: "document", entity_id: documents.two.id),
+      content_blocks: mention_content(mention_id, entity: "document", entity_id: documents.published.id),
       created_at: 3.days.ago,
       updated_at: 3.days.ago
     })
@@ -83,7 +83,7 @@ RSpec.describe "object_references:backfill" do
   end
 
   it "sets created_at to version.created_at, not current time" do
-    doc = documents.one
+    doc = documents.draft
     mention_id = unique_id("mention")
     old_time = 10.days.ago.change(usec: 0)
     Version.insert!({
@@ -108,7 +108,7 @@ RSpec.describe "object_references:backfill" do
   end
 
   it "handles missing targets (broken references)" do
-    doc = documents.one
+    doc = documents.draft
     mention_id = unique_id("mention")
     Version.insert!({
       document_id: doc.id,
@@ -135,7 +135,7 @@ RSpec.describe "object_references:backfill" do
   end
 
   it "processes comments on documents" do
-    doc = documents.one
+    doc = documents.draft
     org_membership = organization_memberships.om_is_pawel
     mention_id = unique_id("mention")
 

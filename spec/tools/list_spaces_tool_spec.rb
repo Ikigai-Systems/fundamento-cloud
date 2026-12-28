@@ -32,7 +32,7 @@ RSpec.describe ListSpacesTool, type: :model do
       end
 
       it "includes documents from the space hierarchy" do
-        doc = documents.one
+        doc = documents.draft
         spaces.is_default.update!(hierarchy: [{"id" => doc.id, "children" => []}])
 
         response = ListSpacesTool.call(server_context: server_context)
