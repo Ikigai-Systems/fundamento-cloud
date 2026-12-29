@@ -18,6 +18,20 @@ if defined?(CypressOnRails)
     # }
   end
 
+  # The middleware serializes whatever a test command returns (results.to_json), including
+  # records a command built. That is the harness, not the app, so the serialization guard
+  # in ApplicationRecord is switched off for the command handler only; requests that pass
+  # through to the application keep it.
+  Rails.application.config.after_initialize do
+    CypressOnRails::Middleware.prepend(Module.new do
+      private
+
+      def handle_command(request)
+        ApplicationRecord.without_serialization_guard { super }
+      end
+    end)
+  end
+
   # # if you compile your asssets on CI
   # if ENV['CYPRESS'].present? && ENV['CI'].present?
   #  Rails.application.configure do

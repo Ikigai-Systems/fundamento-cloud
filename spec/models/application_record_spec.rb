@@ -20,6 +20,12 @@ RSpec.describe ApplicationRecord do
       expect(UserBlueprint.render_as_hash(user, view: :api).keys).to include(:id, :email)
     end
 
+    it "can be switched off for the end-to-end test harness, and only inside the block" do
+      ApplicationRecord.without_serialization_guard { expect(user.as_json).to include("id" => user.id) }
+
+      expect { user.as_json }.to raise_error(ApplicationRecord::UnnamedFieldsSerialization)
+    end
+
     it "reports instead of raising in production, so a missed call site is not an outage" do
       allow(Rails.env).to receive(:production?).and_return(true)
       expect(Sentry).to receive(:capture_exception).with(an_instance_of(ApplicationRecord::UnnamedFieldsSerialization))

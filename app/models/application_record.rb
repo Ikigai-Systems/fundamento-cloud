@@ -1,6 +1,18 @@
 class ApplicationRecord < ActiveRecord::Base
   class UnnamedFieldsSerialization < StandardError; end
 
+  UNGUARDED_SERIALIZATION_KEY = :application_record_unguarded_serialization
+
+  # Runs the block with the check switched off. Only for code that is not part of the
+  # product, such as the end-to-end test harness returning whatever a test command built.
+  def self.without_serialization_guard
+    previous = Thread.current[UNGUARDED_SERIALIZATION_KEY]
+    Thread.current[UNGUARDED_SERIALIZATION_KEY] = true
+    yield
+  ensure
+    Thread.current[UNGUARDED_SERIALIZATION_KEY] = previous
+  end
+
   primary_abstract_class
 
   audited
@@ -31,7 +43,7 @@ class ApplicationRecord < ActiveRecord::Base
   # In production it is reported instead, so a call site the specs missed does not turn
   # into an outage.
   def serializable_hash(options = nil)
-    unless options&.key?(:only)
+    unless options&.key?(:only) || Thread.current[UNGUARDED_SERIALIZATION_KEY]
       caller_line = caller_locations.find { |l| l.path.include?("/app/") && !l.path.end_with?("application_record.rb", "concerns/has_icon.rb") }
       error = UnnamedFieldsSerialization.new("#{self.class.name} serialized without naming its fields (use only: or a Blueprint) at #{caller_line}")
       raise error unless Rails.env.production?
