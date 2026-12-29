@@ -26,6 +26,11 @@ RSpec.describe ApplicationRecord do
       expect { user.as_json }.to raise_error(ApplicationRecord::UnnamedFieldsSerialization)
     end
 
+    it "is on in the environments the specs run in (test for RSpec, e2e for Cypress) and nowhere else" do
+      expect(ApplicationRecord::GUARDED_ENVIRONMENTS).to contain_exactly("test", "e2e")
+      expect(ApplicationRecord::GUARDED_ENVIRONMENTS).not_to include("development", "production", "standalone")
+    end
+
     it "allows every call outside the test suite, where to_json is called from places we do not control" do
       allow(ApplicationRecord).to receive(:unnamed_serialization_guard).and_return(false)
       allow(Sentry).to receive(:capture_exception)

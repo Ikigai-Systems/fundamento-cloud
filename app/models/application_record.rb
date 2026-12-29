@@ -40,10 +40,12 @@ class ApplicationRecord < ActiveRecord::Base
   # including ones added later that must stay private; name them with `only:`, or render
   # through a Blueprint.
   #
-  # It raises only under test. to_json is called from places we do not control (the
-  # framework, gems, background jobs), so outside the suite every call is allowed and
-  # nothing is checked or reported.
-  class_attribute :unnamed_serialization_guard, instance_writer: false, default: Rails.env.test?
+  # It raises only in the environments the specs run in: test (RSpec) and e2e (Cypress).
+  # to_json is called from places we do not control (the framework, gems, background
+  # jobs), so everywhere else every call is allowed and nothing is checked or reported.
+  GUARDED_ENVIRONMENTS = %w[test e2e].freeze
+
+  class_attribute :unnamed_serialization_guard, instance_writer: false, default: GUARDED_ENVIRONMENTS.include?(Rails.env.to_s)
 
   def serializable_hash(options = nil)
     if unnamed_serialization_guard && !options&.key?(:only) && !Thread.current[UNGUARDED_SERIALIZATION_KEY]
