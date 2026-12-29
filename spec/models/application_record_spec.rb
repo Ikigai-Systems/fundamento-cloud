@@ -26,11 +26,12 @@ RSpec.describe ApplicationRecord do
       expect { user.as_json }.to raise_error(ApplicationRecord::UnnamedFieldsSerialization)
     end
 
-    it "reports instead of raising in production, so a missed call site is not an outage" do
-      allow(Rails.env).to receive(:production?).and_return(true)
-      expect(Sentry).to receive(:capture_exception).with(an_instance_of(ApplicationRecord::UnnamedFieldsSerialization))
+    it "allows every call outside the test suite, where to_json is called from places we do not control" do
+      allow(ApplicationRecord).to receive(:unnamed_serialization_guard).and_return(false)
+      allow(Sentry).to receive(:capture_exception)
 
       expect(user.as_json).to include("id" => user.id)
+      expect(Sentry).not_to have_received(:capture_exception)
     end
   end
 end

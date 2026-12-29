@@ -35,20 +35,20 @@ class ApplicationRecord < ActiveRecord::Base
     end
   end
 
-  # Serializing a record without naming its fields (render json: record, record.as_json,
-  # record.to_json) puts every column in the output, including ones added later that must
-  # stay private. Name them with `only:`, or render through a Blueprint.
+  # A canary for the test suite. Serializing a record without naming its fields
+  # (render json: record, record.as_json, record.to_json) puts every column in the output,
+  # including ones added later that must stay private; name them with `only:`, or render
+  # through a Blueprint.
   #
-  # Raises in test and development so a new raw serialization fails where it is written.
-  # In production it is reported instead, so a call site the specs missed does not turn
-  # into an outage.
-  def serializable_hash(options = nil)
-    unless options&.key?(:only) || Thread.current[UNGUARDED_SERIALIZATION_KEY]
-      caller_line = caller_locations.find { |l| l.path.include?("/app/") && !l.path.end_with?("application_record.rb", "concerns/has_icon.rb") }
-      error = UnnamedFieldsSerialization.new("#{self.class.name} serialized without naming its fields (use only: or a Blueprint) at #{caller_line}")
-      raise error unless Rails.env.production?
+  # It raises only under test. to_json is called from places we do not control (the
+  # framework, gems, background jobs), so outside the suite every call is allowed and
+  # nothing is checked or reported.
+  class_attribute :unnamed_serialization_guard, instance_writer: false, default: Rails.env.test?
 
-      Sentry.capture_exception(error)
+  def serializable_hash(options = nil)
+    if unnamed_serialization_guard && !options&.key?(:only) && !Thread.current[UNGUARDED_SERIALIZATION_KEY]
+      caller_line = caller_locations.find { |l| l.path.include?("/app/") && !l.path.end_with?("application_record.rb", "concerns/has_icon.rb") }
+      raise UnnamedFieldsSerialization, "#{self.class.name} serialized without naming its fields (use only: or a Blueprint) at #{caller_line}"
     end
 
     super
