@@ -6,7 +6,7 @@ class Api::V1::UsersController < Api::ApiController
 
     Pundit.authorize(pundit_user, @user, :show?)
 
-    render json: @user
+    render json: UserBlueprint.render(@user, view: :api)
   rescue Pundit::NotAuthorizedError, ActiveRecord::RecordNotFound => e
     render json: "'#{params[:id]}' is invalid user reference", status: :not_found
   end

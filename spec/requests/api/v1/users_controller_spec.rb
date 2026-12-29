@@ -50,6 +50,16 @@ RSpec.describe "Api::V1::Users", type: :request do
           expect(json_response["email"]).to eq("pawel@ikigai.systems")
         end
 
+        it "returns only the public fields, never the credentials stored on the user" do
+          stefan.update_columns(session_token: "a-secret-session-token")
+
+          get "/api/v1/users/#{stefan.id}",
+            headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
+
+          expect(JSON.parse(response.body).keys).to match_array(%w[id first_name last_name email created_at updated_at])
+          expect(response.body).not_to include("session_token")
+        end
+
         it "returns user data when manager accesses member in same organization" do
           get "/api/v1/users/#{stefan.id}",
             headers: { "Authorization" => "Bearer #{pawel_is_token.encrypted_token}" }
