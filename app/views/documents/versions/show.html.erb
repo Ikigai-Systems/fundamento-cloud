@@ -54,10 +54,10 @@
 
 <article class="flex flex-col">
   <%= react_component "ShowDocumentVersionPanel", {
-    version: @version.attributes.except("id"),
+    version: @version.to_react_props,
     document: @document.to_react_props,
     space: @space.to_react_props,
-    current_user: current_user,
+    current_user: current_user.to_react_props,
     features: enabled_feature_names,
     block_comments: block_comments_props(@document, version: @version),
   } %>

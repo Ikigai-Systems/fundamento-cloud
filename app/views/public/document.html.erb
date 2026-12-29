@@ -2,7 +2,7 @@
   <div class="bg-white dark:!bg-gray-800 overflow-auto">
     <%= react_component "PublicDocumentViewer", {
       document: document.to_react_props,
-      version: version.attributes.except("id"),
+      version: version.to_react_props,
       space: document.space.to_react_props
     }
     %>

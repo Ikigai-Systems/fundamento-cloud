@@ -63,7 +63,7 @@
 
 <article class="flex flex-col">
   <%= react_component "ViewTablePanel", {
-    table: @table,
+    table: @table.to_react_props,
     space: @space.to_react_props
   }, {
     data: TableDataBlueprint.render(@table.data_to_json(

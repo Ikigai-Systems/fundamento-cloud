@@ -1,6 +1,8 @@
 class PublicLinksController < ApplicationController
   include EnsureOrganization
 
+  JSON_FIELDS = %i[id object_id object_type allowed_emails created_at updated_at].freeze
+
   after_action :verify_authorized
 
   def new
@@ -10,7 +12,7 @@ class PublicLinksController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to public_links_path }
-      format.json { render json: @public_link }
+      format.json { render json: @public_link.as_json(only: JSON_FIELDS) }
       format.turbo_stream
     end
   end
@@ -24,7 +26,7 @@ class PublicLinksController < ApplicationController
     if @public_link.save
       respond_to do |format|
         format.html { redirect_to @public_link }
-        format.json { render json: @public_link, status: :created }
+        format.json { render json: @public_link.as_json(only: JSON_FIELDS), status: :created }
         format.turbo_stream
       end
     else
@@ -42,7 +44,7 @@ class PublicLinksController < ApplicationController
     if @public_link.save
       respond_to do |format|
         format.html { redirect_to @public_link }
-        format.json { render json: @public_link }
+        format.json { render json: @public_link.as_json(only: JSON_FIELDS) }
         format.turbo_stream
       end
     else
@@ -59,7 +61,7 @@ class PublicLinksController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to public_links_path }
-      format.json { render json: @public_link }
+      format.json { render json: @public_link.as_json(only: JSON_FIELDS) }
       format.turbo_stream
     end
   end
@@ -72,7 +74,7 @@ class PublicLinksController < ApplicationController
 
     respond_to do |format|
       format.html { redirect_to public_links_path }
-      format.json { render json: @public_link }
+      format.json { render json: @public_link.as_json(only: JSON_FIELDS) }
       format.turbo_stream
     end
   end
@@ -84,7 +86,7 @@ class PublicLinksController < ApplicationController
 
     respond_to do |format|
       format.html
-      format.json { render json: @public_links }
+      format.json { render json: @public_links.as_json(only: JSON_FIELDS) }
     end
   end
 

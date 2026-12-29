@@ -23,7 +23,7 @@ class DocumentsController < ApplicationController
           render json: policy_scope(current_organization.documents).select(:id, :title, *HasIcon::COLUMNS, *HasColor::COLUMNS),
             only: [:id, :title, *HasIcon::COLUMNS, *HasColor::COLUMNS]
         else
-          render json: policy_scope(current_organization.documents)
+          render json: policy_scope(current_organization.documents).map(&:to_react_props)
         end
       end
       format.all { head :unprocessable_content }
@@ -73,7 +73,7 @@ class DocumentsController < ApplicationController
     authorize @document, :show?
 
     respond_to do |format|
-      format.json { render json: @document }
+      format.json { render json: @document.to_react_props }
       format.html do
         if @document.draft?
           redirect_to edit_document_path(@document)
@@ -116,7 +116,7 @@ class DocumentsController < ApplicationController
     end
 
     respond_to do |format|
-      format.json { render json: @document.as_json }
+      format.json { render json: @document.to_react_props }
       format.html { render action: 'edit' }
     end
   end

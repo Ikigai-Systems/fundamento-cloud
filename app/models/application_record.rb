@@ -1,4 +1,6 @@
 class ApplicationRecord < ActiveRecord::Base
+  class UnnamedFieldsSerialization < StandardError; end
+
   primary_abstract_class
 
   audited
@@ -19,6 +21,24 @@ class ApplicationRecord < ActiveRecord::Base
     def skip_auditing
       define_singleton_method(:auditing_enabled) { false }
     end
+  end
+
+  # Serializing a record without naming its fields (render json: record, record.as_json,
+  # record.to_json) puts every column in the output, including ones added later that must
+  # stay private. Name them with `only:`, or render through a Blueprint.
+  #
+  # Raises in test and development so a new raw serialization fails where it is written.
+  # In production it is reported instead, so a call site the specs missed does not turn
+  # into an outage.
+  def serializable_hash(options = nil)
+    unless options&.key?(:only)
+      error = UnnamedFieldsSerialization.new("#{self.class.name} serialized without naming its fields (use only: or a Blueprint)")
+      raise error unless Rails.env.production?
+
+      Sentry.capture_exception(error)
+    end
+
+    super
   end
 
   private
