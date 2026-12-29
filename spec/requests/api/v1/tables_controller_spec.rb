@@ -23,6 +23,14 @@ RSpec.describe "Api::V1::Tables", type: :request do
       expect(response.parsed_body.dig("table", "name")).to eq("Public in HC")
     end
 
+    it "returns only the documented table fields" do
+      table = spaces.hc_default.tables.create!(organization: organizations.hc, name: "Metrics")
+
+      get_table(table, as: membership)
+
+      expect(response.parsed_body["table"].keys).to match_array(%w[id name icon color space_id archived created_at updated_at])
+    end
+
     it "returns the icon separately from the name" do
       table = spaces.hc_default.tables.create!(organization: organizations.hc, name: "📊 Metrics")
 

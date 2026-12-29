@@ -9,7 +9,16 @@ class Api::V1::TablesController < Api::ApiController
     )
 
     render json: {
-      table: @table.attributes.merge("icon" => @table.icon&.as_json, "color" => @table.color),
+      table: {
+        id: @table.id,
+        name: @table.name,
+        icon: @table.icon&.as_json,
+        color: @table.color,
+        space_id: @table.space_id,
+        archived: @table.archived,
+        created_at: @table.created_at,
+        updated_at: @table.updated_at
+      },
       data: TableDataBlueprint.render(@table.data_to_json(evaluate_formulas: true, evaluate_as: current_organization_membership))
     }
   end
