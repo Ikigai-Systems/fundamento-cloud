@@ -32,7 +32,8 @@ class ApplicationRecord < ActiveRecord::Base
   # into an outage.
   def serializable_hash(options = nil)
     unless options&.key?(:only)
-      error = UnnamedFieldsSerialization.new("#{self.class.name} serialized without naming its fields (use only: or a Blueprint)")
+      caller_line = caller_locations.find { |l| l.path.include?("/app/") && !l.path.end_with?("application_record.rb", "concerns/has_icon.rb") }
+      error = UnnamedFieldsSerialization.new("#{self.class.name} serialized without naming its fields (use only: or a Blueprint) at #{caller_line}")
       raise error unless Rails.env.production?
 
       Sentry.capture_exception(error)
