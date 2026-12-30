@@ -1,9 +1,9 @@
 <% content_for :focused_content do %>
   <div class="bg-white dark:!bg-gray-800 overflow-auto">
     <%= react_component "PublicDocumentViewer", {
-      document: document.to_react_props,
-      version: version.to_react_props,
-      space: document.space.to_react_props
+      document: DocumentBlueprint.render_as_hash(document, view: :react),
+      version: VersionBlueprint.render_as_hash(version),
+      space: SpaceBlueprint.render_as_hash(document.space, view: :react)
     }
     %>
   </div>

@@ -6,8 +6,8 @@
       data: {
         controller: "new-comment",
         turbo_frame: new_comment_frame_id,
-        new_comment_object_value: @resource.to_react_props.to_json,
-        new_comment_space_value: @resource.space.to_react_props.to_json,
+        new_comment_object_value: commentable_json(@resource),
+        new_comment_space_value: SpaceBlueprint.render(@resource.space, view: :react),
       } do |f| %>
 
     <%= render "devise/shared/error_messages", resource: @comment %>

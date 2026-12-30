@@ -153,13 +153,6 @@ RSpec.describe HasIcon do
     it "is nil when no icon is stored" do
       expect(new_document("Roadmap").icon).to be_nil
     end
-
-    it "serializes to a type/value pair for React props" do
-      document = new_document("🔥 Roadmap")
-      document.save!
-
-      expect(document.to_react_props[:icon].as_json).to eq({type: "emoji", value: "🔥"})
-    end
   end
 
   describe "#as_json" do

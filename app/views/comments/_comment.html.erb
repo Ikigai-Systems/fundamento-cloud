@@ -29,8 +29,8 @@
   <div class="rounded-xl border flex flex-col sidebar-colors pt-3"
        data-controller="edit-comment"
        data-edit-comment-comment-value="<%= {id: comment.id, content: comment.content}.to_json %>"
-       data-edit-comment-object-value="<%= resource.to_react_props.to_json %>"
-       data-edit-comment-space-value="<%= space.to_react_props.to_json %>"
+       data-edit-comment-object-value="<%= commentable_json(resource) %>"
+       data-edit-comment-space-value="<%= SpaceBlueprint.render(space, view: :react) %>"
        data-edit-comment-object-gid-value="<%= resource.to_gid_param %>"
        data-edit-comment-editing-class="min-h-[10rem]">
 

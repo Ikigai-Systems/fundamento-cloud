@@ -1,4 +1,10 @@
 module BlockCommentsHelper
+  # A document or a table, as the comment editor needs it for the object a comment belongs to.
+  def commentable_json(resource)
+    blueprint = resource.is_a?(Table) ? TableBlueprint : DocumentBlueprint
+    blueprint.render(resource, view: :react)
+  end
+
   # What the editor and the read-only document view need to show a block's comments under it.
   # The keys are camelCase because the Stimulus editor takes them as they are.
   #

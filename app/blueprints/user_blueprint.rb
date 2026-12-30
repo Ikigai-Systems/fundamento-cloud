@@ -10,6 +10,22 @@ class UserBlueprint < Blueprinter::Base
     field :email
   end
 
+  # The signed-in user as the editor reads it from a Stimulus value, which is not converted to
+  # camelCase on the way in, so these keys already are.
+  view :react do
+    exclude :first_name
+    exclude :last_name
+    exclude :created_at
+    exclude :updated_at
+
+    field :email
+    field :first_name, name: :firstName
+    field :last_name, name: :lastName
+    field :organization_role, name: :organizationRole
+    field :created_at, name: :createdAt
+    field :updated_at, name: :updatedAt
+  end
+
   view :formula do
     fields :display_name do |user|
       "#{first_name} #{last_name}"

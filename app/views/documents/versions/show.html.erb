@@ -54,10 +54,10 @@
 
 <article class="flex flex-col">
   <%= react_component "ShowDocumentVersionPanel", {
-    version: @version.to_react_props,
-    document: @document.to_react_props,
-    space: @space.to_react_props,
-    current_user: current_user.to_react_props,
+    version: VersionBlueprint.render_as_hash(@version),
+    document: DocumentBlueprint.render_as_hash(@document, view: :react),
+    space: SpaceBlueprint.render_as_hash(@space, view: :react),
+    current_user: UserBlueprint.render_as_hash(current_user, view: :react),
     features: enabled_feature_names,
     block_comments: block_comments_props(@document, version: @version),
   } %>

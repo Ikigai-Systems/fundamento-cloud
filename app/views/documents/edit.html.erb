@@ -5,7 +5,7 @@
 <% content_for :content_title do %>
   <%= react_component "EditableContentTitle", {
     content_type: "document",
-    document: @document.to_react_props,
+    document: DocumentBlueprint.render_as_hash(@document, view: :react),
     editable: true,
   } %>
 <% end %>
@@ -64,9 +64,9 @@
 
 <article class="flex flex-col flex-1"
          data-controller="editor"
-         data-editor-document-value="<%= @document.to_react_props.to_json %>"
-         data-editor-space-value="<%= @space.to_react_props.to_json %>"
-         data-editor-current-user-value="<%= current_user.to_react_props.to_json %>"
+         data-editor-document-value="<%= DocumentBlueprint.render(@document, view: :react) %>"
+         data-editor-space-value="<%= SpaceBlueprint.render(@space, view: :react) %>"
+         data-editor-current-user-value="<%= UserBlueprint.render(current_user, view: :react) %>"
          data-editor-database-id-value="<%= database_id %>"
          data-editor-features-value="<%= enabled_feature_names.to_json %>"
          data-editor-block-comments-value="<%= block_comments_props(@document).to_json %>"
