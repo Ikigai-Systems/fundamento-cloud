@@ -217,6 +217,11 @@ Rails.application.routes.draw do
       resource :mcp, path: "", only: [:create, :show], controller: :mcp
     end
 
+    namespace :v2 do
+      resource :me, only: [:show], controller: "me"
+      resources :spaces, only: [:index, :create]
+    end
+
     namespace :v1 do
       resources :automations, only: [] do
         resources :invocations, controller: "automation_invocations", only: [:create]
