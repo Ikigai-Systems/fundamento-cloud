@@ -89,6 +89,50 @@ RSpec.describe "Api::V2::Spaces", type: :request do
     end
   end
 
+  describe "rate limits" do
+    let(:memory_store) { ActiveSupport::Cache::MemoryStore.new }
+
+    before { allow(Rails).to receive(:cache).and_return(memory_store) }
+
+    it "says where the caller stands on every response" do
+      get "/api/v2/spaces", headers: headers
+
+      expect(response.headers["RateLimit-Limit"]).to eq("1200")
+      expect(response.headers["RateLimit-Remaining"]).to eq("1199")
+      expect(response.headers["RateLimit-Reset"].to_i).to be_between(1, 60)
+    end
+
+    it "answers a 429 problem with Retry-After once the budget is spent, and keeps counting reads and writes apart" do
+      allow(Api::V2::SpacesController).to receive(:rate_limits).and_return(read: 2, write: 1)
+
+      2.times { get "/api/v2/spaces", headers: headers }
+      expect(response).to have_http_status(:ok)
+
+      get "/api/v2/spaces", headers: headers
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(response.headers["Retry-After"].to_i).to be_between(1, 60)
+      expect(response.parsed_body).to include("type" => end_with("/rate-limited"), "retry_after" => response.headers["Retry-After"].to_i)
+
+      post "/api/v2/spaces", params: {name: "Write budget is separate"}, as: :json, headers: headers
+      expect(response).to have_http_status(:created)
+
+      post "/api/v2/spaces", params: {name: "Over the write budget"}, as: :json, headers: headers
+      expect(response).to have_http_status(:too_many_requests)
+    end
+
+    it "counts each user on their own" do
+      allow(Api::V2::SpacesController).to receive(:rate_limits).and_return(read: 1, write: 1)
+      stefan_token = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_stefan, title: "v2 spec stefan")
+
+      2.times { get "/api/v2/spaces", headers: headers }
+      expect(response).to have_http_status(:too_many_requests)
+
+      get "/api/v2/spaces", headers: {"Authorization" => "Bearer #{stefan_token.encrypted_token}"}
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
   describe "POST /api/v2/spaces" do
     it "takes a flat body and answers 201 with the space" do
       post "/api/v2/spaces", params: {name: "From v2"}, as: :json, headers: headers
@@ -112,6 +156,81 @@ RSpec.describe "Api::V2::Spaces", type: :request do
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.parsed_body["fields"]).to eq(["space"])
+    end
+
+    describe "with an Idempotency-Key" do
+      let(:idempotent_headers) { headers.merge("Idempotency-Key" => "create-space-1") }
+
+      it "creates once and replays the first answer to a retry" do
+        post "/api/v2/spaces", params: {name: "Once"}, as: :json, headers: idempotent_headers
+        first = response.parsed_body
+        expect(response).to have_http_status(:created)
+        expect(response.headers).not_to have_key("Idempotent-Replayed")
+
+        expect {
+          post "/api/v2/spaces", params: {name: "Once"}, as: :json, headers: idempotent_headers
+        }.not_to change { organizations.is.spaces.count }
+
+        expect(response).to have_http_status(:created)
+        expect(response.headers["Idempotent-Replayed"]).to eq("true")
+        expect(response.parsed_body).to eq(first)
+      end
+
+      it "refuses the same key for a different request" do
+        post "/api/v2/spaces", params: {name: "One"}, as: :json, headers: idempotent_headers
+        post "/api/v2/spaces", params: {name: "Two"}, as: :json, headers: idempotent_headers
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body["type"]).to end_with("/idempotency-key-reused")
+        expect(organizations.is.spaces.find_by(name: "Two")).to be_nil
+      end
+
+      it "frees the key when the first attempt failed, so a corrected request can use it" do
+        post "/api/v2/spaces", params: {name: ""}, as: :json, headers: idempotent_headers
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(ApiIdempotencyKey.count).to eq(0)
+
+        post "/api/v2/spaces", params: {name: "Fixed"}, as: :json, headers: idempotent_headers
+        expect(response).to have_http_status(:created)
+      end
+
+      it "tells a retry that arrives while the first request is still running to wait" do
+        fingerprint = Digest::SHA256.hexdigest("POST /api/v2/spaces\n#{{name: "Slow"}.to_json}")
+        ApiIdempotencyKey.create!(organization: organizations.is, user: users.pawel, key: "create-space-1", request_fingerprint: fingerprint)
+
+        post "/api/v2/spaces", params: {name: "Slow"}, as: :json, headers: idempotent_headers
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body["type"]).to end_with("/idempotency-key-in-use")
+        expect(response.headers["Retry-After"]).to eq("1")
+      end
+
+      it "starts over once the key is past its retention" do
+        post "/api/v2/spaces", params: {name: "Old"}, as: :json, headers: idempotent_headers
+        ApiIdempotencyKey.update_all(created_at: 25.hours.ago)
+
+        post "/api/v2/spaces", params: {name: "Old"}, as: :json, headers: idempotent_headers
+
+        # The request ran again instead of replaying the old 201: the name is taken now.
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.headers).not_to have_key("Idempotent-Replayed")
+      end
+
+      it "keeps one user's key from replaying to another" do
+        post "/api/v2/spaces", params: {name: "Mine"}, as: :json, headers: idempotent_headers
+        stefan_token = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_stefan, title: "v2 spec stefan")
+
+        post "/api/v2/spaces", params: {name: "Mine"}, as: :json, headers: {"Authorization" => "Bearer #{stefan_token.encrypted_token}", "Idempotency-Key" => "create-space-1"}
+
+        expect(response.headers).not_to have_key("Idempotent-Replayed")
+      end
+
+      it "rejects a key that is too long" do
+        post "/api/v2/spaces", params: {name: "Long"}, as: :json, headers: headers.merge("Idempotency-Key" => "k" * 256)
+
+        expect(response).to have_http_status(:unprocessable_entity)
+        expect(response.parsed_body["type"]).to end_with("/invalid-idempotency-key")
+      end
     end
 
     it "answers a failed validation with the field errors" do

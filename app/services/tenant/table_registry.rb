@@ -53,6 +53,10 @@ module Tenant
       # created, which is one more place embedded ids would have to be rewritten.
       "import_sessions" => "the staging area for an import, not its result",
       "import_files" => "the staging area for an import, not its result",
+
+      # Replay records for API retries: they live a day, and a restored copy could only replay an
+      # answer to a request the client stopped retrying long ago.
+      "api_idempotency_keys" => "transient replay records that expire after a day",
     }.freeze
 
     # The tenant itself.
