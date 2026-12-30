@@ -47,6 +47,26 @@ class Attachment < ApplicationRecord
     file.blob.url(disposition: disposition, filename: filename.presence || file.filename)
   end
 
+  def media_type
+    mime_type.presence || file.try(:content_type).presence || "application/octet-stream"
+  end
+
+  # Known without downloading the file when it is in Active Storage.
+  def byte_size
+    file.attached? ? file.blob.byte_size : data.to_s.bytesize
+  end
+
+  # What identifies the bytes, for a cache to validate them by.
+  def checksum
+    file.attached? ? file.blob.checksum : Digest::MD5.base64digest(data.to_s)
+  end
+
+  # How a document points at this attachment: an image, a file, a video or an audio block,
+  # chosen by the extension when the Markdown is read back. A bracket in the name is escaped.
+  def embed_markdown
+    "![#{filename.to_s.gsub(/([\\\[\]])/, '\\\\\1')}](attachment:#{id}#{File.extname(filename.to_s).downcase})"
+  end
+
   # Helper method to check which storage is being used
   def stored_in_active_storage?
     file.attached?

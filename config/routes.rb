@@ -221,6 +221,9 @@ Rails.application.routes.draw do
       resource :me, only: [:show], controller: "me"
       resources :spaces, only: [:index, :create]
       resources :documents, only: [:index, :show, :create, :update]
+      resources :attachments, only: [:show, :create] do
+        get :content, on: :member
+      end
     end
 
     namespace :v1 do

@@ -35,8 +35,8 @@ class ReadAttachmentTool < ApplicationTool
       scope: pundit_user.current_organization.attachments)
     Pundit.authorize(pundit_user, attachment, :show?)
 
-    size = byte_size(attachment)
-    meta = {id: attachment.id, name: attachment.filename, mime_type: mime_type(attachment), size: size}
+    size = attachment.byte_size
+    meta = {id: attachment.id, name: attachment.filename, mime_type: attachment.media_type, size: size}
 
     if size > MAX_SOURCE_BYTES
       return tool_error_response("too_large", "#{meta[:name]} is #{size} bytes; files over #{MAX_SOURCE_BYTES} bytes are not read.")
@@ -64,21 +64,10 @@ class ReadAttachmentTool < ApplicationTool
     tool_error_response("unreadable", "The image could not be decoded.")
   end
 
-  # Known before anything is downloaded, so a huge file is refused without loading it.
-  def self.byte_size(attachment)
-    attachment.file.attached? ? attachment.file.blob.byte_size : attachment.data.to_s.bytesize
-  end
-  private_class_method :byte_size
-
   def self.read_bytes(attachment)
     (attachment.file.attached? ? attachment.file.download : attachment.data).to_s.b
   end
   private_class_method :read_bytes
-
-  def self.mime_type(attachment)
-    attachment.mime_type.presence || attachment.file.try(:content_type) || "application/octet-stream"
-  end
-  private_class_method :mime_type
 
   def self.image?(meta) = IMAGES.include?(meta[:mime_type])
   private_class_method :image?
