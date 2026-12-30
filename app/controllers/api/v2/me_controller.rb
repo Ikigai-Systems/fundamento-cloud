@@ -9,7 +9,8 @@ module Api
           user: UserBlueprint.render_as_hash(current_user, view: :api),
           organization: {id: current_organization.id, name: current_organization.name},
           role: membership&.role,
-          auth: @auth_kind
+          auth: @auth_kind,
+          scopes: ApiToken.expand(token_scopes)
         }
       end
     end

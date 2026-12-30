@@ -89,6 +89,38 @@ RSpec.describe "Api::V2::Spaces", type: :request do
     end
   end
 
+  describe "token scopes" do
+    let(:read_only_token) do
+      ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scopes: %w[read])
+    end
+    let(:read_only) { {"Authorization" => "Bearer #{read_only_token.encrypted_token}"} }
+
+    it "lets a read-only token read" do
+      get "/api/v2/spaces", headers: read_only
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "refuses a write from a read-only token with a problem naming the scope, and writes nothing" do
+      post "/api/v2/spaces", params: {name: "Sneaky"}, as: :json, headers: read_only
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(response.headers["WWW-Authenticate"]).to include('error="insufficient_scope"').and include('scope="write"')
+      expect(response.parsed_body).to include("type" => end_with("/insufficient-scope"), "scope" => "write")
+      expect(organizations.is.spaces.find_by(name: "Sneaky")).to be_nil
+    end
+
+    it "answers an expired token like an unknown one" do
+      token.update!(expires_at: 1.minute.ago)
+
+      get "/api/v2/spaces", headers: headers
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["WWW-Authenticate"]).to include('error="invalid_token"')
+    end
+  end
+
   describe "rate limits" do
     let(:memory_store) { ActiveSupport::Cache::MemoryStore.new }
 

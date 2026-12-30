@@ -9,6 +9,7 @@ module Api
     protect_from_forgery with: :null_session
 
     before_action :authenticate_user_from_headers!
+    before_action :require_token_scope!
     before_action :set_current_attributes
 
     rescue_from Pundit::NotAuthorizedError do |_exception|
@@ -29,10 +30,33 @@ module Api
     def authenticate_user_from_headers!
       return if authenticate_with_doorkeeper_token
 
-      unless request.env["warden"].authenticate(:api_token, scope: :user)
+      if request.env["warden"].authenticate(:api_token, scope: :user)
+        @token_scopes = request.env["api_token.scopes"]
+      else
         response.headers["WWW-Authenticate"] = %(Bearer resource_metadata="#{protected_resource_metadata_url}")
         head :unauthorized
       end
+    end
+
+    # The scopes the credential was granted (see ApiToken::SCOPES). Set by whichever strategy
+    # authenticated; ApiToken.covers? knows what they imply.
+    def token_scopes
+      @token_scopes || []
+    end
+
+    # The scope this request needs. An endpoint that reads over POST (a search with a body,
+    # a formula) overrides it.
+    def required_scope
+      (request.get? || request.head?) ? ApiToken::READ : ApiToken::WRITE
+    end
+
+    def require_token_scope!
+      insufficient_scope!(required_scope) unless ApiToken.covers?(token_scopes, required_scope)
+    end
+
+    def insufficient_scope!(scope)
+      response.headers["WWW-Authenticate"] = %(Bearer error="insufficient_scope", scope="#{scope}", resource_metadata="#{protected_resource_metadata_url}")
+      head :forbidden
     end
 
     # RFC 9728 metadata describing this resource; MCP clients start OAuth discovery from it.
@@ -57,6 +81,8 @@ module Api
       return false if membership.organization.trashed?
 
       oauth_token.update_column(:used_at, Time.current)
+
+      @token_scopes = ApiToken.scopes_from_oauth(oauth_token.scopes.to_a)
 
       Current.organization = membership.organization
 

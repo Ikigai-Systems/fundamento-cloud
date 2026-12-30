@@ -75,6 +75,10 @@ en:
       form_post:
         title: 'Submit this form'
 
+    scopes:
+      mcp: Read and change your documents and tables
+      read: Read your documents and tables
+      write: Change your documents and tables
     authorized_applications:
       confirmations:
         revoke: 'Are you sure?'

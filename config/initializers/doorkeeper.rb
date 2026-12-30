@@ -36,9 +36,10 @@ Doorkeeper.configure do
   # receive the authorization code via a local server.
   force_ssl_in_redirect_uri { |uri| uri.host != "localhost" }
 
-  # Single scope for now. Fine-grained scopes (per space, read-only, etc.) can
-  # be added later without breaking existing tokens.
+  # "mcp" is what connectors ask for and stands for read and write together. A client of the
+  # REST API may ask for just "read".
   default_scopes :mcp
+  optional_scopes :read, :write
 
   # Propagate organization_membership_id from the authorization grant to the
   # access token. The authorization view sends it as a form field when the user

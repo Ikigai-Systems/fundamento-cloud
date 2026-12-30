@@ -6,6 +6,20 @@
     </div>
   </th>
   <td>
+    <div class="text-base font-semibold"><%= api_token.scope_label %></div>
+  </td>
+  <td>
+    <% if api_token.expires_at.blank? %>
+      <div class="text-base font-semibold">Never</div>
+    <% elsif api_token.expired? %>
+      <div class="text-base font-semibold text-red-600">Expired</div>
+      <div class="font-normal text-gray-500"><%= time_ago_in_words api_token.expires_at %> ago</div>
+    <% else %>
+      <div class="text-base font-semibold"><%= api_token.expires_at.to_date %></div>
+      <div class="font-normal text-gray-500">in <%= time_ago_in_words api_token.expires_at %></div>
+    <% end %>
+  </td>
+  <td>
     <div class="text-base font-semibold"><%= api_token.created_at %></div>
     <div class="font-normal text-gray-500"><%= time_ago_in_words api_token.created_at %> ago</div>
   </td>

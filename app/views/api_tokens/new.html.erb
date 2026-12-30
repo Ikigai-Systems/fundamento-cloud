@@ -14,6 +14,16 @@
         <%= f.label :title %>
         <%= f.text_field :title, autofocus: true, class: "form-input" %>
       </div>
+
+      <div class="form-field">
+        <%= f.label :scope, "Access" %>
+        <%= f.select :scope, ApiToken::SCOPE_LABELS.invert, {selected: ApiToken::DEFAULT_SCOPES.first}, class: "form-input" %>
+      </div>
+
+      <div class="form-field">
+        <%= f.label :expires_in, "Expires" %>
+        <%= f.select :expires_in, ApiToken::EXPIRIES.map { |key, expiry| [expiry[:label], key] }, {selected: ApiToken::DEFAULT_EXPIRY}, class: "form-input" %>
+      </div>
     <% end %>
 
     <% content_for :modal_buttons do %>

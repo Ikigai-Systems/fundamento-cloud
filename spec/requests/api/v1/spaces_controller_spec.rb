@@ -293,4 +293,30 @@ RSpec.describe "Api::V1::Spaces", type: :request do
       end
     end
   end
+
+  describe "token scopes and expiry" do
+    before { pawel_ikigai_systems.update!(role: :manager) }
+
+    it "lets a read-only token read but not write, and says which scope is missing" do
+      pawel_is_token.update!(scopes: %w[read])
+      headers = {"Authorization" => "Bearer #{pawel_is_token.encrypted_token}"}
+
+      get api_v1_spaces_path, headers: headers
+      expect(response).to have_http_status(:ok)
+
+      expect {
+        post api_v1_spaces_path, params: {space: {name: "Sneaky"}}, headers: headers
+      }.not_to change(Space, :count)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.headers["WWW-Authenticate"]).to include('error="insufficient_scope"').and include('scope="write"')
+    end
+
+    it "stops accepting a token once it expires" do
+      pawel_is_token.update!(expires_at: 1.minute.ago)
+
+      get api_v1_spaces_path, headers: {"Authorization" => "Bearer #{pawel_is_token.encrypted_token}"}
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
 end
