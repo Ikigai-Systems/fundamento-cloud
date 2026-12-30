@@ -67,7 +67,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_140000) do
     t.string "title", default: "", null: false
     t.datetime "updated_at", null: false
     t.datetime "used_at"
-    t.string "scope", default: "write", null: false
+    t.string "scopes", default: ["write"], null: false, array: true
     t.datetime "expires_at"
     t.index ["encrypted_token"], name: "index_api_tokens_on_encrypted_token", unique: true
     t.index ["organization_id"], name: "index_api_tokens_on_organization_id"

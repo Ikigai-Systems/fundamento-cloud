@@ -6,7 +6,7 @@
     </div>
   </th>
   <td>
-    <div class="text-base font-semibold"><%= ApiToken::SCOPE_LABELS.fetch(api_token.scope) %></div>
+    <div class="text-base font-semibold"><%= api_token.scope_label %></div>
   </td>
   <td>
     <% if api_token.expires_at.blank? %>

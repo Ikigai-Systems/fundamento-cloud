@@ -298,7 +298,7 @@ RSpec.describe "Api::V1::Spaces", type: :request do
     before { pawel_ikigai_systems.update!(role: :manager) }
 
     it "lets a read-only token read but not write, and says which scope is missing" do
-      pawel_is_token.update!(scope: "read")
+      pawel_is_token.update!(scopes: %w[read])
       headers = {"Authorization" => "Bearer #{pawel_is_token.encrypted_token}"}
 
       get api_v1_spaces_path, headers: headers

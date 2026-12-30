@@ -31,17 +31,17 @@ module Api
       return if authenticate_with_doorkeeper_token
 
       if request.env["warden"].authenticate(:api_token, scope: :user)
-        @token_scope = request.env["api_token.scope"]
+        @token_scopes = request.env["api_token.scopes"]
       else
         response.headers["WWW-Authenticate"] = %(Bearer resource_metadata="#{protected_resource_metadata_url}")
         head :unauthorized
       end
     end
 
-    # The most the credential may do (one of ApiToken::SCOPES). Set by whichever strategy
-    # authenticated.
-    def token_scope
-      @token_scope
+    # The scopes the credential was granted (see ApiToken::SCOPES). Set by whichever strategy
+    # authenticated; ApiToken.covers? knows what they imply.
+    def token_scopes
+      @token_scopes || []
     end
 
     # The scope this request needs. An endpoint that reads over POST (a search with a body,
@@ -51,7 +51,7 @@ module Api
     end
 
     def require_token_scope!
-      insufficient_scope!(required_scope) unless ApiToken.covers?(token_scope, required_scope)
+      insufficient_scope!(required_scope) unless ApiToken.covers?(token_scopes, required_scope)
     end
 
     def insufficient_scope!(scope)
@@ -82,7 +82,7 @@ module Api
 
       oauth_token.update_column(:used_at, Time.current)
 
-      @token_scope = ApiToken.scope_from_oauth(oauth_token.scopes.to_a)
+      @token_scopes = ApiToken.scopes_from_oauth(oauth_token.scopes.to_a)
 
       Current.organization = membership.organization
 

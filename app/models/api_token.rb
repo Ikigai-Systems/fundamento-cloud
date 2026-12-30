@@ -8,16 +8,18 @@ class ApiToken < ApplicationRecord
 
   before_validation :ensure_has_encrypted_token, on: :create
 
-  # What a token may do. A scope includes the ones before it: SCOPES is ordered, so "write"
-  # (everything that changes data) can also "read" (every GET). OAuth tokens carry the same
-  # words, and their older single scope "mcp" stands for "write".
+  # What a token may do. A token holds the scopes it was granted, and a scope implies others:
+  # "write" (everything that changes data) can also "read" (every GET). A future scope such as
+  # "admin" is one more entry in SCOPES and IMPLIES. OAuth tokens carry the same words, and
+  # their older single scope "mcp" stands for "write".
   READ = "read".freeze
   WRITE = "write".freeze
   SCOPES = [READ, WRITE].freeze
+  IMPLIES = {WRITE => [READ]}.freeze
   OAUTH_ALIAS = "mcp".freeze
-  DEFAULT_SCOPE = WRITE
+  DEFAULT_SCOPES = [WRITE].freeze
 
-  # What the token page offers for each scope.
+  # What the token page offers, one scope per choice.
   SCOPE_LABELS = {READ => "Read only", WRITE => "Read and write"}.freeze
 
   EXPIRIES = {
@@ -28,33 +30,42 @@ class ApiToken < ApplicationRecord
   }.freeze
   DEFAULT_EXPIRY = "365".freeze
 
-  # Does a token granted +granted+ (a scope, or nil for none) cover +needed+?
-  def self.covers?(granted, needed)
-    (index = SCOPES.index(granted)) && index >= SCOPES.index(needed)
+  # +granted+ and everything it implies.
+  def self.expand(granted)
+    granted = Array(granted)
+    (granted + granted.flat_map { |scope| expand(IMPLIES.fetch(scope, [])) }).uniq
   end
 
-  # The scope the page's choice means; anything it does not offer is the default.
-  def self.scope_from(choice)
-    SCOPES.include?(choice) ? choice : DEFAULT_SCOPE
+  # Do the +granted+ scopes cover +needed+?
+  def self.covers?(granted, needed)
+    expand(granted).include?(needed)
+  end
+
+  # The scopes the page's choice means; anything it does not offer is the default.
+  def self.scopes_from(choice)
+    SCOPES.include?(choice) ? [choice] : DEFAULT_SCOPES
   end
 
   def self.expires_at_for(expiry)
     EXPIRIES.fetch(expiry, EXPIRIES.fetch(DEFAULT_EXPIRY)).fetch(:duration)&.from_now
   end
 
-  # The most an OAuth token's scopes allow, with the alias resolved; nil when it has none of ours.
-  def self.scope_from_oauth(granted)
-    known = granted.map { |scope| (scope == OAUTH_ALIAS) ? WRITE : scope }.select { |scope| SCOPES.include?(scope) }
-    known.max_by { |scope| SCOPES.index(scope) }
+  # The scopes an OAuth token grants, with the alias resolved and unknown ones dropped.
+  def self.scopes_from_oauth(granted)
+    granted.map { |scope| (scope == OAUTH_ALIAS) ? WRITE : scope }.uniq & SCOPES
   end
 
   validates_presence_of :title
-  validates :scope, inclusion: {in: SCOPES}
+  validate :scopes_are_known
 
   scope :unexpired, -> { where(expires_at: nil).or(where(expires_at: Time.current..)) }
 
   def permits?(needed)
-    self.class.covers?(scope, needed)
+    self.class.covers?(scopes, needed)
+  end
+
+  def scope_label
+    scopes.map { |scope| SCOPE_LABELS.fetch(scope) }.to_sentence
   end
 
   def expired?
@@ -67,5 +78,12 @@ class ApiToken < ApplicationRecord
 
   def ensure_has_encrypted_token
     generate_api_token if self.encrypted_token.blank?
+  end
+
+  private
+
+  def scopes_are_known
+    errors.add(:scopes, "can't be empty") if scopes.empty?
+    errors.add(:scopes, "can only be #{SCOPES.join(" or ")}") unless (scopes - SCOPES).empty?
   end
 end

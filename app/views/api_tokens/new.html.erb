@@ -17,7 +17,7 @@
 
       <div class="form-field">
         <%= f.label :scope, "Access" %>
-        <%= f.select :scope, ApiToken::SCOPE_LABELS.invert, {selected: ApiToken::DEFAULT_SCOPE}, class: "form-input" %>
+        <%= f.select :scope, ApiToken::SCOPE_LABELS.invert, {selected: ApiToken::DEFAULT_SCOPES.first}, class: "form-input" %>
       </div>
 
       <div class="form-field">
