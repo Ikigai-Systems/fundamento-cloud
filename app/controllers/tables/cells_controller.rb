@@ -4,14 +4,14 @@ class Tables::CellsController < ApplicationController
   before_action :load_table_row
 
   def index
-    render json: @row.cells
+    render json: @row.cells.as_json(only: %i[id column_id row_id table_id value created_at updated_at])
   end
 
   def update
     @cell = @row.cells.find(params[:id])
 
     if @cell.update(update_params)
-      render json: @cell.as_json(:except => [:organization_id, :table_id, :row_id, :column_id]), status: :ok
+      render json: @cell.as_json(only: %i[id value created_at updated_at]), status: :ok
     else
       render json: @cell.errors, status: :unprocessable_content
     end

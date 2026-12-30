@@ -38,7 +38,7 @@ class AttachmentsController < ApplicationController
     authorize @attachment, :create?
 
     if @attachment.save
-      render json: @attachment.as_json(except: [:data]).merge({location: attachment_url(@attachment)}), status: :created
+      render json: @attachment.as_json(only: [:id, :filename, :mime_type, :parent_id, :parent_type, :created_at, :updated_at]).merge({location: attachment_url(@attachment)}), status: :created
     else
       render json: @attachment.errors, status: :unprocessable_content
     end

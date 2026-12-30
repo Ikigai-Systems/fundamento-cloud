@@ -1,4 +1,7 @@
 class Version < ApplicationRecord
+  include ToReactProps
+  set_react_props :sequential_id, :content_blocks, :document_id, :created_at, :updated_at
+
   belongs_to :document
   belongs_to :created_by, class_name: "User", optional: true
 

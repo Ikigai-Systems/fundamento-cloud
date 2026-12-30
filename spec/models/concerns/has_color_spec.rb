@@ -34,7 +34,7 @@ RSpec.describe HasColor do
     it "serializes the name, never the integer" do
       record = build_record(color: "indigo").tap(&:save!)
 
-      expect(record.as_json["color"]).to eq("indigo")
+      expect(record.as_json(only: [:color])["color"]).to eq("indigo")
       expect(record.attributes["color"]).to eq("indigo")
       expect(record.reload.color).to eq("indigo")
     end
@@ -42,7 +42,7 @@ RSpec.describe HasColor do
     it "serializes nil when there is no color" do
       record = build_record.tap(&:save!)
 
-      expect(record.as_json).to include("color" => nil)
+      expect(record.as_json(only: [:color])).to include("color" => nil)
       expect(record.attributes["color"]).to be_nil
     end
 

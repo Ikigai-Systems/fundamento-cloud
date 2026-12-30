@@ -4,7 +4,7 @@ class Tables::RowsController < ApplicationController
   before_action :load_table
 
   def index
-    render json: @table.rows_in_order
+    render json: @table.rows_in_order.as_json(only: %i[id previous_row_id created_at updated_at])
   end
 
   protected

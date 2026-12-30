@@ -4,7 +4,7 @@ class Tables::ColumnsController < ApplicationController
   before_action :load_table
 
   def index
-    render json: @table.columns_in_order
+    render json: @table.columns_in_order.as_json(only: %i[id name kind formula configuration options previous_column_id created_at updated_at])
   end
 
   protected
