@@ -19,6 +19,12 @@ RSpec.describe "MCP endpoint", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "treats the OAuth scope mcp as read and write together" do
+      get "/api/v2/me", headers: {"Authorization" => "Bearer #{oauth_token}"}
+
+      expect(response.parsed_body).to include("auth" => "oauth", "scopes" => match_array(%w[read write]))
+    end
+
     it "points an unauthenticated client at the shared metadata" do
       call_mcp("/api/mcp")
 

@@ -14,6 +14,16 @@
         <%= f.label :title %>
         <%= f.text_field :title, autofocus: true, class: "form-input" %>
       </div>
+
+      <div class="form-field">
+        <%= f.label :access, "Access" %>
+        <%= f.select :access, [["Read and write", "read_write"], ["Read only", "read"]], {}, class: "form-input" %>
+      </div>
+
+      <div class="form-field">
+        <%= f.label :expires_in, "Expires" %>
+        <%= f.select :expires_in, [["In 30 days", "30"], ["In 90 days", "90"], ["In 1 year", "365"], ["Never", "never"]], {selected: "365"}, class: "form-input" %>
+      </div>
     <% end %>
 
     <% content_for :modal_buttons do %>

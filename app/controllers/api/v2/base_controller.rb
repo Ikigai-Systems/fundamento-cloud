@@ -38,7 +38,11 @@ module Api
 
       def authenticate_user_from_headers!
         return if authenticate_with_doorkeeper_token && (@auth_kind = :oauth)
-        return if request.env["warden"].authenticate(:api_token, scope: :user) && (@auth_kind = :api_token)
+        if request.env["warden"].authenticate(:api_token, scope: :user)
+          @auth_kind = :api_token
+          @token_scopes = request.env["api_token.scopes"]
+          return
+        end
 
         render_problem(
           :invalid_token, 401, "Authentication required", "Send a valid API token or OAuth access token as a Bearer token.",

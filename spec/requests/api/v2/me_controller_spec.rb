@@ -17,6 +17,15 @@ RSpec.describe "Api::V2::Me", type: :request do
       expect(body["organization"]).to eq("id" => organizations.is.id, "name" => organizations.is.name)
       expect(body["role"]).to eq(organization_memberships.om_is_pawel.role)
       expect(body["auth"]).to eq("api_token")
+      expect(body["scopes"]).to match_array(%w[read write])
+    end
+
+    it "lists only the scopes a limited token has" do
+      token.update!(scopes: %w[read])
+
+      get "/api/v2/me", headers: headers
+
+      expect(response.parsed_body["scopes"]).to eq(%w[read])
     end
 
     it "does not reveal the credentials stored on the user" do

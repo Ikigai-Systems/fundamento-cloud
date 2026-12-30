@@ -9,6 +9,7 @@ module Api
     protect_from_forgery with: :null_session
 
     before_action :authenticate_user_from_headers!
+    before_action :require_token_scope!
     before_action :set_current_attributes
 
     rescue_from Pundit::NotAuthorizedError do |_exception|
@@ -29,10 +30,33 @@ module Api
     def authenticate_user_from_headers!
       return if authenticate_with_doorkeeper_token
 
-      unless request.env["warden"].authenticate(:api_token, scope: :user)
+      if request.env["warden"].authenticate(:api_token, scope: :user)
+        @token_scopes = request.env["api_token.scopes"]
+      else
         response.headers["WWW-Authenticate"] = %(Bearer resource_metadata="#{protected_resource_metadata_url}")
         head :unauthorized
       end
+    end
+
+    # What the credential may do: "read" (GET and HEAD) or "write" (anything else). OAuth tokens
+    # of the older single scope "mcp" can do both. Set by whichever strategy authenticated.
+    def token_scopes
+      @token_scopes || []
+    end
+
+    # The scope this request needs. An endpoint that reads over POST (a search with a body,
+    # a formula) overrides it.
+    def required_scope
+      (request.get? || request.head?) ? "read" : "write"
+    end
+
+    def require_token_scope!
+      insufficient_scope!(required_scope) unless token_scopes.include?(required_scope)
+    end
+
+    def insufficient_scope!(scope)
+      response.headers["WWW-Authenticate"] = %(Bearer error="insufficient_scope", scope="#{scope}", resource_metadata="#{protected_resource_metadata_url}")
+      head :forbidden
     end
 
     # RFC 9728 metadata describing this resource; MCP clients start OAuth discovery from it.
@@ -57,6 +81,9 @@ module Api
       return false if membership.organization.trashed?
 
       oauth_token.update_column(:used_at, Time.current)
+
+      granted = oauth_token.scopes.to_a
+      @token_scopes = granted.flat_map { |scope| (scope == "mcp") ? ApiToken::SCOPES : [scope] }.uniq & ApiToken::SCOPES
 
       Current.organization = membership.organization
 
