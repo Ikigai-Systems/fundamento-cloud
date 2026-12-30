@@ -1,6 +1,8 @@
 module Api
   module V2
     class SpacesController < BaseController
+      idempotent :create
+
       def index
         page = paginate(policy_scope(current_organization.spaces.without_archived), order: [:name, :id])
 

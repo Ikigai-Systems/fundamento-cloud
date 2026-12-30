@@ -9,6 +9,8 @@ module Api
       include Problems
       include CursorPagination
       include Etagged
+      include Idempotent
+      include RateLimited
 
       # v2 bodies are flat ({title: ...}), never wrapped in a key named after the controller.
       wrap_parameters false
