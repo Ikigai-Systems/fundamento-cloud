@@ -17,7 +17,7 @@ RSpec.describe "API tokens page", type: :request do
   end
 
   it "shows what each token may do and when it expires" do
-    organization_memberships.om_is_pawel.api_tokens.create!(organization: organization, title: "Reports", scopes: %w[read], expires_at: 2.months.from_now)
+    organization_memberships.om_is_pawel.api_tokens.create!(organization: organization, title: "Reports", scope: "read", expires_at: 2.months.from_now)
 
     get api_tokens_path
 
@@ -50,23 +50,23 @@ RSpec.describe "API tokens page", type: :request do
       create_token(title: "CLI")
 
       token = ApiToken.order(:created_at).last
-      expect(token.scopes).to match_array(%w[read write])
+      expect(token.scope).to eq("write")
       expect(token.expires_at).to be_within(1.minute).of(1.year.from_now)
     end
 
     it "creates a read-only token that never expires when asked" do
-      create_token(title: "Reporting", access: "read", expires_in: "never")
+      create_token(title: "Reporting", scope: "read", expires_in: "never")
 
       token = ApiToken.order(:created_at).last
-      expect(token.scopes).to eq(%w[read])
+      expect(token.scope).to eq("read")
       expect(token.expires_at).to be_nil
     end
 
     it "falls back to the defaults for values it does not offer" do
-      create_token(title: "CLI", access: "admin", expires_in: "forever")
+      create_token(title: "CLI", scope: "admin", expires_in: "forever")
 
       token = ApiToken.order(:created_at).last
-      expect(token.scopes).to match_array(%w[read write])
+      expect(token.scope).to eq("write")
       expect(token.expires_at).to be_present
     end
 

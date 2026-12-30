@@ -17,7 +17,7 @@ class ApiTokensController < ApplicationController
   def create
     @api_token = pundit_user.organization_membership.api_tokens.new(api_token_params)
     @api_token.organization = current_organization
-    @api_token.scopes = ApiToken.scopes_for(params.dig(:api_token, :access))
+    @api_token.scope = ApiToken.scope_from(params.dig(:api_token, :scope))
     @api_token.expires_at = ApiToken.expires_at_for(params.dig(:api_token, :expires_in))
 
     authorize @api_token, :create?

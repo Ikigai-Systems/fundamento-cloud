@@ -91,7 +91,7 @@ RSpec.describe "Api::V2::Spaces", type: :request do
 
   describe "token scopes" do
     let(:read_only_token) do
-      ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scopes: %w[read])
+      ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scope: "read")
     end
     let(:read_only) { {"Authorization" => "Bearer #{read_only_token.encrypted_token}"} }
 

@@ -16,8 +16,8 @@
       </div>
 
       <div class="form-field">
-        <%= f.label :access, "Access" %>
-        <%= f.select :access, ApiToken::ACCESS_LEVELS.map { |key, level| [level[:label], key] }, {selected: ApiToken::DEFAULT_ACCESS}, class: "form-input" %>
+        <%= f.label :scope, "Access" %>
+        <%= f.select :scope, ApiToken::SCOPE_LABELS.invert, {selected: ApiToken::DEFAULT_SCOPE}, class: "form-input" %>
       </div>
 
       <div class="form-field">

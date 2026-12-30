@@ -18,7 +18,7 @@ class ApiTokenAuthenticatableStrategy < Devise::Strategies::Base
     # A trashed organization keeps its tokens, so untrashing it needs no new ones.
     if (token = ApiToken.find_by_encrypted_token(api_token)) && !token.expired? && token.organization.kept?
       token.update!(used_at: Time.now)
-      env["api_token.scopes"] = token.scopes
+      env["api_token.scope"] = token.scope
 
       Current.organization = token.organization
 

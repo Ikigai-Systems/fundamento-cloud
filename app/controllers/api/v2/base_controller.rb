@@ -40,7 +40,7 @@ module Api
         return if authenticate_with_doorkeeper_token && (@auth_kind = :oauth)
         if request.env["warden"].authenticate(:api_token, scope: :user)
           @auth_kind = :api_token
-          @token_scopes = request.env["api_token.scopes"]
+          @token_scope = request.env["api_token.scope"]
           return
         end
 

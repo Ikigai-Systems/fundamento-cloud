@@ -10,7 +10,7 @@ module Api
           organization: {id: current_organization.id, name: current_organization.name},
           role: membership&.role,
           auth: @auth_kind,
-          scopes: token_scopes
+          scope: token_scope
         }
       end
     end
