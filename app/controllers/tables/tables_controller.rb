@@ -25,7 +25,7 @@ class Tables::TablesController < ApplicationController
         if params[:mention].to_b
           render json: @tables, only: [:id, :name, *HasIcon::COLUMNS, *HasColor::COLUMNS]
         else
-          render json: @tables.map(&:to_react_props)
+          render json: TableBlueprint.render(@tables, view: :react)
         end
       end
       format.all { head :unprocessable_content }
@@ -103,19 +103,19 @@ class Tables::TablesController < ApplicationController
       end
 
       respond_to do |format|
-        format.json { render json: @table.to_react_props }
+        format.json { render json: TableBlueprint.render(@table, view: :react) }
         format.html { redirect_to edit_table_path(@table), notice: "Table created" }
       end
     else
       respond_to do |format|
-        format.json { render json: @table.to_react_props, status: :unprocessable_content }
+        format.json { render json: TableBlueprint.render(@table, view: :react), status: :unprocessable_content }
         format.html { render "tables/new" }
       end
     end
   rescue ActiveRecord::RecordNotUnique => e
     @table.errors.add(:name, "must be unique within Space")
     respond_to do |format|
-      format.json { render json: @table.to_react_props, status: :unprocessable_content }
+      format.json { render json: TableBlueprint.render(@table, view: :react), status: :unprocessable_content }
       format.html { render "tables/new" }
     end
   rescue Table::TooLarge => e
@@ -123,7 +123,7 @@ class Tables::TablesController < ApplicationController
     @table.destroy if @table.persisted?
     @table.errors.add(:base, e.message)
     respond_to do |format|
-      format.json { render json: @table.to_react_props, status: :unprocessable_content }
+      format.json { render json: TableBlueprint.render(@table, view: :react), status: :unprocessable_content }
       format.html { render "tables/new" }
     end
   end
@@ -135,7 +135,7 @@ class Tables::TablesController < ApplicationController
       # ad json format: as an exception, frontend won't use camelCase -> snake_case deserialization of response payload from this endpoint
       format.json do
         render json: {
-          table: @table.to_react_props,
+          table: TableBlueprint.render_as_hash(@table, view: :react),
           data: TableDataBlueprint.render(@table.data_to_json(evaluate_formulas: true, evaluate_as: current_organization_membership))
         }
       end
@@ -177,7 +177,7 @@ class Tables::TablesController < ApplicationController
     end
 
     respond_to do |format|
-      format.json { render json: @table.to_react_props }
+      format.json { render json: TableBlueprint.render(@table, view: :react) }
       format.html { render action: 'edit' }
     end
   rescue ActiveRecord::RecordNotUnique => e

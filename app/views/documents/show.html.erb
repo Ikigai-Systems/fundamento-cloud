@@ -5,7 +5,7 @@
 <% content_for :content_title do %>
   <%= react_component "EditableContentTitle", {
     content_type: "document",
-    document: @document.to_react_props,
+    document: DocumentBlueprint.render_as_hash(@document, view: :react),
     editable: policy(@document).update?,
   } %>
 <% end %>
@@ -88,10 +88,10 @@
     src: hierarchy_document_path(@document) %>
 
   <%= react_component "ShowDocumentVersionPanel", {
-    version: @version.to_react_props,
-    document: @document.to_react_props,
-    space: @space.to_react_props,
-    current_user: current_user.to_react_props,
+    version: VersionBlueprint.render_as_hash(@version),
+    document: DocumentBlueprint.render_as_hash(@document, view: :react),
+    space: SpaceBlueprint.render_as_hash(@space, view: :react),
+    current_user: UserBlueprint.render_as_hash(current_user, view: :react),
     features: enabled_feature_names,
     block_comments: block_comments_props(@document),
   } %>

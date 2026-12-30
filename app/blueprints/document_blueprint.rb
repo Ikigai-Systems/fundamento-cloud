@@ -6,6 +6,12 @@ class DocumentBlueprint < Blueprinter::Base
   field(:icon) { |document| document.icon&.as_json }
   field :color
 
+  # What the React pages and the editor get: the title and its icon, plus the title as it is
+  # typed into the editor (see HasIcon).
+  view :react do
+    field :title_for_editing
+  end
+
   view :tagged do
     field :tags do |document|
       document.tags.map do |tag|

@@ -3,6 +3,12 @@ class SpaceBlueprint < Blueprinter::Base
 
   fields :name, :archived, :access_mode, :created_at, :updated_at
 
+  # What the React pages and the editor get. Keep app/javascript/types.ts in sync.
+  view :react do
+    field(:icon) { |space| space.icon&.as_json }
+    field :hierarchy
+  end
+
   view :with_documents do
     field :documents do |space|
       SpaceBlueprint.serialize_hierarchy(space)

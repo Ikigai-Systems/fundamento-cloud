@@ -3,10 +3,6 @@ class Space < ApplicationRecord
 
   belongs_to :organization
 
-  include ToReactProps
-  # Keep it in sync with app/javascript/types.ts
-  set_react_props :id, :name, :icon, :hierarchy
-
   include HasIcon
   has_icon derived_from: :name
 

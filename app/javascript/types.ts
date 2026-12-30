@@ -13,7 +13,7 @@ export type Document = {
   titleForEditing?: string,
 }
 
-// Make sure you keep it in sync with Space#to_react_props
+// Make sure you keep it in sync with SpaceBlueprint's :react view
 export type Space = {
   id: string,
   name: string,

@@ -57,12 +57,6 @@ RSpec.describe HasColor do
       expect(build_record).to be_valid
     end
 
-    it "includes color in the React props" do
-      record = build_record(color: "teal").tap(&:save!)
-
-      expect(record.to_react_props[:color]).to eq("teal")
-    end
-
     describe "#assign_color" do
       let(:record) { build_record(color: "blue").tap(&:save!) }
 

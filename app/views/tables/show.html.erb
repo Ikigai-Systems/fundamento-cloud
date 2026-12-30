@@ -5,7 +5,7 @@
 <% content_for :content_title do %>
   <%= react_component "EditableContentTitle", {
     content_type: "table",
-    table: @table.to_react_props,
+    table: TableBlueprint.render_as_hash(@table, view: :react),
     editable: policy(@table).update?,
   } %>
 <% end %>
@@ -63,8 +63,8 @@
 
 <article class="flex flex-col">
   <%= react_component "ViewTablePanel", {
-    table: @table.to_react_props,
-    space: @space.to_react_props
+    table: TableBlueprint.render_as_hash(@table, view: :react),
+    space: SpaceBlueprint.render_as_hash(@space, view: :react)
   }, {
     data: TableDataBlueprint.render(@table.data_to_json(
       evaluate_formulas: true,
