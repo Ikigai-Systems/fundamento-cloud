@@ -107,6 +107,17 @@ class Space < ApplicationRecord
     nil
   end
 
+  # Who each document hangs under: {document_id => parent_document_id}, nil for a document at the
+  # top. One walk of the hierarchy, so a caller that needs many parents asks once.
+  def parent_ids(starting_node = hierarchy, parent_id = nil)
+    starting_node.each_with_object({}) do |item, parents|
+      next if item.is_a?(Numeric)
+
+      parents[item["id"]] = parent_id
+      parents.merge!(parent_ids(item["children"], item["id"]))
+    end
+  end
+
   def get_all_descendant_ids(document_id, starting_node = hierarchy)
     # Get all descendant IDs recursively (children, grandchildren, etc.)
     descendant_ids = []

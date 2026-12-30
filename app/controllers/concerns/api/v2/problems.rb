@@ -26,6 +26,16 @@ module Api
       # Raised by #paginate when limit is not a whole number.
       class InvalidLimit < StandardError; end
 
+      # Raised for a query parameter that has a value the endpoint cannot use.
+      class InvalidParameter < StandardError
+        attr_reader :parameter
+
+        def initialize(parameter, message)
+          @parameter = parameter
+          super(message)
+        end
+      end
+
       included do
         rescue_from Pundit::NotAuthorizedError do
           render_problem(:forbidden, 403, "Forbidden", "You can see this, but you are not allowed to do that.")
@@ -41,6 +51,12 @@ module Api
         end
         rescue_from InvalidCursor do
           render_problem(:invalid_cursor, 400, "Invalid cursor", "The cursor is malformed or has expired. Start again without it.")
+        end
+        rescue_from InvalidParameter do |error|
+          render_problem(:invalid_parameter, 400, "Invalid parameter", error.message, parameter: error.parameter.to_s)
+        end
+        rescue_from ActionController::UnknownFormat do
+          render_problem(:not_acceptable, 406, "Not acceptable", "This endpoint answers in the formats it lists; ask for one of them.")
         end
         rescue_from InvalidLimit do
           render_problem(:invalid_limit, 400, "Invalid limit", "limit must be a whole number from 1 to #{CursorPagination::MAX_LIMIT}.")

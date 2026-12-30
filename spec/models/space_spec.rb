@@ -245,6 +245,18 @@ RSpec.describe Space, type: :model do
     end
   end
 
+  describe "#parent_ids" do
+    it "names the parent of every document in the hierarchy, nil for those at the top" do
+      expect(Space.new.parent_ids(hierarchy)).to include(
+        "doc_16" => nil, "doc_23" => nil, "doc_24" => "doc_23", "doc_26" => "doc_24", "doc_20" => "doc_19"
+      )
+    end
+
+    it "is empty for a space without documents" do
+      expect(Space.new.parent_ids([])).to eq({})
+    end
+  end
+
   describe "#get_children_ids_from_hierarchy" do
     it do
       expect(Space.new.get_children_ids_from_hierarchy("doc_16", hierarchy)).to eq []

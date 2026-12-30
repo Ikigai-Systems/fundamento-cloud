@@ -43,7 +43,7 @@ class ObjectSearch
       scope = scope.where(space_id: @organization.spaces.without_archived.select(:id))
       scope = scope.where(space_id: space.id) if space
       scope = scope.matching_title(query) if query
-      scope = scope.where(id: tagged_ids(type, tags)) if tags.any?
+      scope = scope.where(id: ObjectTag.object_ids_tagged(type, tags)) if tags.any?
       scope = scope.where(updated_at: after..) if after
       scope = scope.where(updated_at: ..before) if before
       scope
@@ -71,14 +71,6 @@ class ObjectSearch
     return 1 if title.start_with?(needle)
 
     2
-  end
-
-  def tagged_ids(type, names)
-    ObjectTag.joins(:tag)
-      .where(object_type: type, tags: { name: names })
-      .group(:object_id)
-      .having("COUNT(DISTINCT tags.name) = ?", names.size)
-      .select(:object_id)
   end
 
   def parse_time(value, field)
