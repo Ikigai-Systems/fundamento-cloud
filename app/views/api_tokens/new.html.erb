@@ -17,12 +17,12 @@
 
       <div class="form-field">
         <%= f.label :access, "Access" %>
-        <%= f.select :access, [["Read and write", "read_write"], ["Read only", "read"]], {}, class: "form-input" %>
+        <%= f.select :access, ApiToken::ACCESS_LEVELS.map { |key, level| [level[:label], key] }, {selected: ApiToken::DEFAULT_ACCESS}, class: "form-input" %>
       </div>
 
       <div class="form-field">
         <%= f.label :expires_in, "Expires" %>
-        <%= f.select :expires_in, [["In 30 days", "30"], ["In 90 days", "90"], ["In 1 year", "365"], ["Never", "never"]], {selected: "365"}, class: "form-input" %>
+        <%= f.select :expires_in, ApiToken::EXPIRIES.map { |key, expiry| [expiry[:label], key] }, {selected: ApiToken::DEFAULT_EXPIRY}, class: "form-input" %>
       </div>
     <% end %>
 

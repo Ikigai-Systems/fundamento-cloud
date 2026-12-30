@@ -54,7 +54,7 @@ module Api
 
       def insufficient_scope!(scope)
         render_problem(
-          :insufficient_scope, 403, "Insufficient scope", "This token cannot #{(scope == "read") ? "read" : "change data"}. It needs the '#{scope}' scope.",
+          :insufficient_scope, 403, "Insufficient scope", "This token cannot #{(scope == ApiToken::READ) ? "read" : "change data"}. It needs the '#{scope}' scope.",
           headers: {"WWW-Authenticate" => %(Bearer error="insufficient_scope", scope="#{scope}", resource_metadata="#{protected_resource_metadata_url}")},
           scope: scope
         )

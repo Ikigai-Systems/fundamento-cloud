@@ -38,8 +38,7 @@ module Api
       end
     end
 
-    # What the credential may do: "read" (GET and HEAD) or "write" (anything else). OAuth tokens
-    # of the older single scope "mcp" can do both. Set by whichever strategy authenticated.
+    # What the credential may do (ApiToken::SCOPES). Set by whichever strategy authenticated.
     def token_scopes
       @token_scopes || []
     end
@@ -47,7 +46,7 @@ module Api
     # The scope this request needs. An endpoint that reads over POST (a search with a body,
     # a formula) overrides it.
     def required_scope
-      (request.get? || request.head?) ? "read" : "write"
+      (request.get? || request.head?) ? ApiToken::READ : ApiToken::WRITE
     end
 
     def require_token_scope!
@@ -82,8 +81,7 @@ module Api
 
       oauth_token.update_column(:used_at, Time.current)
 
-      granted = oauth_token.scopes.to_a
-      @token_scopes = granted.flat_map { |scope| (scope == "mcp") ? ApiToken::SCOPES : [scope] }.uniq & ApiToken::SCOPES
+      @token_scopes = ApiToken.scopes_from_oauth(oauth_token.scopes.to_a)
 
       Current.organization = membership.organization
 

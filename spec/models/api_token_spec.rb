@@ -34,4 +34,32 @@ RSpec.describe ApiToken do
     expect(described_class.unexpired).to include(forever, later)
     expect(described_class.unexpired).not_to include(gone)
   end
+
+  it "maps the page's choices to scopes and expiries, and falls back to the defaults for anything else" do
+    expect(described_class.scopes_for("read")).to eq(%w[read])
+    expect(described_class.scopes_for("read_write")).to eq(%w[read write])
+    expect(described_class.scopes_for("admin")).to eq(%w[read write])
+    expect(described_class.scopes_for(nil)).to eq(%w[read write])
+
+    expect(described_class.expires_at_for("30")).to be_within(1.minute).of(30.days.from_now)
+    expect(described_class.expires_at_for("never")).to be_nil
+    expect(described_class.expires_at_for("forever")).to be_within(1.minute).of(1.year.from_now)
+  end
+
+  it "spells out the OAuth alias and drops scopes it does not know" do
+    expect(described_class.scopes_from_oauth(%w[mcp])).to match_array(%w[read write])
+    expect(described_class.scopes_from_oauth(%w[read])).to eq(%w[read])
+    expect(described_class.scopes_from_oauth(%w[read other])).to eq(%w[read])
+  end
+
+  it "names the access level of its scopes" do
+    expect(build(scopes: %w[read]).access_level).to eq("read")
+    expect(build.access_level).to eq("read_write")
+  end
+
+  # The initializer cannot name ApiToken (models are not loaded yet), so the two lists are
+  # pinned together here.
+  it "has the scopes Doorkeeper lets an OAuth client ask for" do
+    expect(Doorkeeper.configuration.optional_scopes.to_a).to match_array(described_class::SCOPES)
+  end
 end
