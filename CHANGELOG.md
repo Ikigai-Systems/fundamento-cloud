@@ -10,6 +10,13 @@
 > automation was introduced. The project was not versioned during this period, so these
 > sections are dated rather than numbered, and only user-visible changes are listed.
 
+## [3.0.1](https://github.com/Ikigai-Systems/fundamento-cloud/compare/v3.0.0...v3.0.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **api:** stop counting every API token request as a sign-in ([#665](https://github.com/Ikigai-Systems/fundamento-cloud/issues/665)) ([b1001e8](https://github.com/Ikigai-Systems/fundamento-cloud/commit/b1001e8ffeaa8b5611889927f8c8d96d997988f5))
+
 ## [3.0.0](https://github.com/Ikigai-Systems/fundamento-cloud/compare/v2.0.0...v3.0.0) (2026-12-31)
 
 
