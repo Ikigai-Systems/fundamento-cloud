@@ -13,10 +13,16 @@ module Api
       include Idempotent
       include RateLimited
 
+      # Where the machine-readable description and the guide of the API are (RFC 8631), so a
+      # client that made one call can find the OpenAPI file from it.
+      DOCUMENTATION_URL = "https://docs.fundamento.it/guide/api".freeze
+
       # v2 bodies are flat ({title: ...}), never wrapped in a key named after the controller.
       wrap_parameters false
 
       before_action :set_request_id_header
+      # Before everything else, so a 401, 403 or 429 carries it as well.
+      prepend_before_action :advertise_description
 
       protected
 
@@ -57,6 +63,11 @@ module Api
 
       def set_request_id_header
         response.headers["X-Request-Id"] = request.request_id
+      end
+
+      def advertise_description
+        links = [response.headers["Link"].presence, %(</api/v2/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"), %(<#{DOCUMENTATION_URL}>; rel="service-doc"; type="text/html")]
+        response.headers["Link"] = links.compact.join(", ")
       end
     end
   end

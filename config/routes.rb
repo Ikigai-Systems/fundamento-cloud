@@ -8,10 +8,12 @@ Rails.application.routes.draw do
   # MCP OAuth 2.1 discovery endpoints
   # /.well-known/oauth-protected-resource — tells MCP clients where to find the auth server
   # /.well-known/oauth-authorization-server — RFC 8414 auth server metadata (standard OAuth discovery)
+  # /.well-known/api-catalog — RFC 9727 catalog that points to the OpenAPI description of the REST API
   namespace "well_known", path: ".well-known" do
     get "oauth-protected-resource", to: "oauth_protected_resource#show"
     get "oauth-protected-resource/api/mcp/organizations/:organization_id", to: "oauth_protected_resource#show"
     get "oauth-authorization-server", to: "oauth_authorization_server#show"
+    get "api-catalog", to: "api_catalog#show"
   end
 
   # Dynamic Client Registration (RFC 7591) — allows Claude Desktop / Claude Code to

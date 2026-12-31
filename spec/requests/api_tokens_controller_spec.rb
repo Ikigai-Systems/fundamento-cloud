@@ -16,6 +16,13 @@ RSpec.describe "API tokens page", type: :request do
     expect(response.body).to include("Bearer", "funcli", ai_assistants_path)
   end
 
+  it "points to the REST API v2 and the file that describes it" do
+    get api_tokens_path
+
+    expect(response.body).to include("/api/v2", "/api/v2/openapi.json")
+    expect(response.body).not_to include("/api/v1")
+  end
+
   it "shows what each token may do and when it expires" do
     organization_memberships.om_is_pawel.api_tokens.create!(organization: organization, title: "Reports", scopes: %w[read], expires_at: 2.months.from_now)
 
