@@ -132,6 +132,8 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ]
 
   gem "rspec", "~> 3.13"
+  # Checks every v2 response against config/openapi/v2.yml (spec/support/openapi_conformance.rb).
+  gem "json_schemer"
   gem "rspec-rails"
   gem "rspec_junit_formatter"
   gem "rails-controller-testing"

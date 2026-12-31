@@ -1,0 +1,1191 @@
+openapi: 3.1.0
+info:
+  title: Fundamento REST API
+  version: "2.0"
+  summary: The same contract as the MCP tools, over REST.
+  description: |
+    Every endpoint takes a Bearer token: an API token (made on the API tokens page) or an OAuth
+    access token, for one organization. Errors are `application/problem+json` (RFC 9457); lists are
+    `{data, next_cursor}` with an opaque cursor; request bodies are flat JSON and an unknown field
+    is a 422. A write may carry an `Idempotency-Key` header where noted, so a retry runs once.
+
+    A token holds scopes: `read` allows GET and HEAD, `write` allows everything and implies `read`.
+    Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`, and
+    `X-Request-Id`.
+
+    This file is served at `/api/v2/openapi.json`. The request specs validate every v2 response
+    against it, so it cannot drift from what the API does.
+servers:
+  - url: /api/v2
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Identity
+  - name: Spaces
+  - name: Documents
+  - name: Attachments
+  - name: Search
+  - name: Tables
+  - name: Formulas
+  - name: Users
+  - name: Imports
+  - name: Automations
+
+paths:
+  /openapi.json:
+    get:
+      tags: [Identity]
+      summary: This document
+      description: The only endpoint that needs no token.
+      operationId: getOpenapi
+      security: []
+      responses:
+        "200":
+          description: The OpenAPI document.
+          content:
+            application/json:
+              schema: {type: object}
+        "304": {$ref: "#/components/responses/NotModified"}
+
+  /me:
+    get:
+      tags: [Identity]
+      summary: Who the token acts as
+      operationId: getMe
+      x-required-scope: read
+      responses:
+        "200":
+          description: The user, organization, role and scopes of the token.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Me"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /spaces:
+    get:
+      tags: [Spaces]
+      summary: List spaces
+      operationId: listSpaces
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - name: archived
+          in: query
+          description: "`true` lists the archived spaces (managers only see any) instead of the active ones."
+          schema: {type: boolean}
+      responses:
+        "200":
+          description: A page of spaces, by name.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SpaceList"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    post:
+      tags: [Spaces]
+      summary: Create a space
+      description: Needs the manager role. Accepts an `Idempotency-Key`.
+      operationId: createSpace
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [name]
+              properties:
+                name: {type: string}
+                access_mode: {$ref: "#/components/schemas/AccessMode"}
+      responses:
+        "201":
+          description: The space.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Space"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /spaces/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Spaces]
+      summary: Read a space
+      operationId: getSpace
+      x-required-scope: read
+      parameters:
+        - name: include
+          in: query
+          description: "`documents` adds the document tree."
+          schema: {type: string, enum: [documents]}
+      responses:
+        "200":
+          description: The space, with its document tree when asked for.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {$ref: "#/components/schemas/Space"}
+                  - {$ref: "#/components/schemas/SpaceWithDocuments"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    patch:
+      tags: [Spaces]
+      summary: Rename, change the access mode, archive or unarchive a space
+      description: |
+        `archived: true` or `false` replaces v1's archive and unarchive routes; only a manager can
+        do that. The icon is derived from a leading emoji in the name.
+      operationId: updateSpace
+      x-required-scope: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: {type: string}
+                access_mode: {$ref: "#/components/schemas/AccessMode"}
+                archived: {type: boolean}
+      responses:
+        "200":
+          description: The space.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Space"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /search:
+    get:
+      tags: [Search]
+      summary: Find documents and tables
+      description: |
+        By title, tags, space and time. At least one filter is required. Results are ranked (best
+        title match first), so the cursor is a signed offset and a page can shift if objects change
+        between requests.
+      operationId: search
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: query, in: query, description: At least 2 characters., schema: {type: string}}
+        - {name: space_id, in: query, schema: {type: string}}
+        - {name: object_types, in: query, description: "Comma-separated: `Document`, `Table`.", schema: {type: string}}
+        - {name: tags, in: query, description: Comma-separated; an object must have all of them., schema: {type: string}}
+        - {name: updated_after, in: query, schema: {type: string, format: date-time}}
+        - {name: updated_before, in: query, schema: {type: string, format: date-time}}
+      responses:
+        "200":
+          description: A page of matches.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/SearchResultList"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /documents:
+    get:
+      tags: [Documents]
+      summary: List documents
+      description: Without content. Ordered by title.
+      operationId: listDocuments
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: space_id, in: query, schema: {type: string}}
+        - {name: parent_id, in: query, description: Only the direct children of this document., schema: {type: string}}
+        - {name: tags, in: query, description: Comma-separated; a document must have all of them., schema: {type: string}}
+        - {name: updated_since, in: query, schema: {type: string, format: date-time}}
+      responses:
+        "200":
+          description: A page of documents.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/DocumentList"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    post:
+      tags: [Documents]
+      summary: Create a document
+      description: |
+        From Markdown, or from an uploaded file (`multipart/form-data` with `file`). Accepts an
+        `Idempotency-Key`.
+      operationId: createDocument
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [space_id, markdown]
+              properties:
+                space_id: {type: string}
+                parent_id: {type: string}
+                title: {type: string}
+                icon: {type: string, description: A single emoji.}
+                color: {$ref: "#/components/schemas/Color"}
+                markdown: {type: string}
+          multipart/form-data:
+            schema:
+              type: object
+              required: [space_id, file]
+              properties:
+                space_id: {type: string}
+                parent_id: {type: string}
+                title: {type: string}
+                icon: {type: string}
+                color: {$ref: "#/components/schemas/Color"}
+                file: {type: string, format: binary}
+      responses:
+        "201":
+          description: The document, read live.
+          headers:
+            Location: {$ref: "#/components/headers/Location"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Document"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /documents/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Documents]
+      summary: Read a document
+      description: |
+        The live content for someone who can edit the document, the saved version for anyone else
+        (`source` says which). Only live content carries a `sync_version`. As `.md` or with
+        `Accept: text/markdown` the answer is the Markdown alone, with a `Sync-Version` header
+        when live.
+      operationId: getDocument
+      x-required-scope: read
+      parameters:
+        - {name: source, in: query, description: Force one; a read-only user who asks for `live` gets `saved_version`., schema: {type: string, enum: [live, saved_version]}}
+        - {name: content_format, in: query, schema: {type: string, enum: [markdown, blocks], default: markdown}}
+        - {name: block_ids, in: query, description: "`false` leaves the ` ^id` markers off.", schema: {type: boolean, default: true}}
+        - {name: frontmatter, in: query, description: "`true` prefixes YAML front matter.", schema: {type: boolean, default: false}}
+      responses:
+        "200":
+          description: The document.
+          headers:
+            Sync-Version:
+              description: On the Markdown form, when the content is live.
+              schema: {type: integer}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Document"}
+            text/markdown:
+              schema: {type: string}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    patch:
+      tags: [Documents]
+      summary: Update a document
+      description: |
+        A rename, icon or color change needs no token. Replacing the content with `markdown` needs
+        the `sync_version` it was read at: stale is a 409 with `current_sync_version`, missing is a
+        422.
+      operationId: updateDocument
+      x-required-scope: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                title: {type: string}
+                icon: {type: string, description: "A single emoji; blank removes it."}
+                color: {$ref: "#/components/schemas/Color"}
+                markdown: {type: string}
+                sync_version: {type: integer}
+      responses:
+        "200":
+          description: The document, read live.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Document"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /documents/{document_id}/object_references:
+    parameters:
+      - {name: document_id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Documents]
+      summary: What a document links to
+      description: Mentions of documents, tables and people, as of its current content.
+      operationId: listObjectReferences
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+      responses:
+        "200":
+          description: A page of references.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ObjectReferenceList"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /attachments:
+    post:
+      tags: [Attachments]
+      summary: Upload an attachment to a document
+      description: |
+        The answer's `embed` is the Markdown to paste into the document to show it. Accepts an
+        `Idempotency-Key`.
+      operationId: createAttachment
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document_id, file]
+              properties:
+                document_id: {type: string}
+                file: {type: string, format: binary}
+      responses:
+        "201":
+          description: The attachment.
+          headers:
+            Location: {$ref: "#/components/headers/Location"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Attachment"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /attachments/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Attachments]
+      summary: Read an attachment's metadata
+      operationId: getAttachment
+      x-required-scope: read
+      responses:
+        "200":
+          description: The attachment.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/Attachment"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /attachments/{id}/content:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Attachments]
+      summary: Download an attachment
+      description: |
+        Always a download. A file in object storage is a redirect to a short-lived signed URL that
+        is never cached; one stored in the database is served from here with a strong ETag from its
+        checksum.
+      operationId: getAttachmentContent
+      x-required-scope: read
+      responses:
+        "200":
+          description: The bytes.
+          content:
+            "*/*":
+              schema: {type: string, format: binary}
+        "302":
+          description: Redirect to the signed URL.
+          headers:
+            Location: {$ref: "#/components/headers/Location"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /tables:
+    get:
+      tags: [Tables]
+      summary: List tables
+      operationId: listTables
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: space_id, in: query, schema: {type: string}}
+        - {name: name, in: query, description: Exact name., schema: {type: string}}
+      responses:
+        "200":
+          description: A page of tables, by name.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/TableList"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /tables/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Tables]
+      summary: Read a table's schema
+      description: Found by id only. The rows are `/tables/{id}/rows`.
+      operationId: getTable
+      x-required-scope: read
+      responses:
+        "200":
+          description: The table and its columns.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/TableWithColumns"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    patch:
+      tags: [Tables]
+      summary: Rename a table or change its icon or color
+      description: A blank icon or color removes it. Something must be given.
+      operationId: updateTable
+      x-required-scope: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                name: {type: string}
+                icon: {type: string}
+                color: {type: string, description: "A color name, or blank to remove it."}
+      responses:
+        "200":
+          description: The table and its columns.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/TableWithColumns"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /tables/{id}/rows:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Tables]
+      summary: Read a table's rows
+      description: Keyed by column id; each row also has its own `id`. The cursor is a signed offset.
+      operationId: listTableRows
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: evaluate, in: query, description: "`false` returns stored values instead of evaluating formula columns.", schema: {type: boolean, default: true}}
+      responses:
+        "200":
+          description: A page of rows.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/RowList"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /formulas/eval:
+    post:
+      tags: [Formulas]
+      summary: Evaluate a formula
+      description: |
+        A formula can run actions, so this needs the write scope and has a budget of 60 requests a
+        minute. A formula error is a 422 `formula-error`.
+      operationId: evalFormula
+      x-required-scope: write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [formula]
+              properties:
+                formula: {type: string}
+                space_id: {type: string, description: The space the formula runs in.}
+      responses:
+        "200":
+          description: The value and the commands the formula issued.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/FormulaResult"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /users:
+    get:
+      tags: [Users]
+      summary: Look up the people of the organization
+      operationId: listUsers
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+        - {name: q, in: query, description: "Part of a first name, last name, full name or email.", schema: {type: string}}
+      responses:
+        "200":
+          description: A page of users.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/UserList"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /users/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Users]
+      summary: Read a person
+      operationId: getUser
+      x-required-scope: read
+      responses:
+        "200":
+          description: The user.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/User"}
+        "304": {$ref: "#/components/responses/NotModified"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions:
+    post:
+      tags: [Imports]
+      summary: Start an import session
+      description: |
+        Then register files, upload each to the target the answer gives, confirm each, and start.
+        Accepts an `Idempotency-Key`.
+      operationId: createImportSession
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [space_id]
+              properties:
+                space_id: {type: string}
+                source_format: {type: string, default: generic}
+                settings: {type: object}
+      responses:
+        "201":
+          description: The session.
+          headers:
+            Location: {$ref: "#/components/headers/Location"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportSession"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions/{id}:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Imports]
+      summary: Read an import session and its progress
+      description: Visible to the member who started it and to managers. The files are `/import_sessions/{id}/files`.
+      operationId: getImportSession
+      x-required-scope: read
+      responses:
+        "200":
+          description: The session.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportSession"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    delete:
+      tags: [Imports]
+      summary: Cancel an import session
+      operationId: deleteImportSession
+      x-required-scope: write
+      responses:
+        "204":
+          description: Deleted.
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions/{id}/start:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    post:
+      tags: [Imports]
+      summary: Start processing
+      description: Runs in the background; poll the session. 409 while files are still to be uploaded or when it is already processing. Accepts an `Idempotency-Key`.
+      operationId: startImportSession
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      responses:
+        "202":
+          description: Accepted.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportSession"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions/{id}/retry:
+    parameters:
+      - {$ref: "#/components/parameters/Id"}
+    post:
+      tags: [Imports]
+      summary: Process the failed files again
+      operationId: retryImportSession
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      responses:
+        "202":
+          description: Accepted.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportSession"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions/{import_session_id}/files:
+    parameters:
+      - {name: import_session_id, in: path, required: true, schema: {type: string}}
+    get:
+      tags: [Imports]
+      summary: List the files of a session
+      description: Ordered by path.
+      operationId: listImportFiles
+      x-required-scope: read
+      parameters:
+        - {$ref: "#/components/parameters/Limit"}
+        - {$ref: "#/components/parameters/Cursor"}
+      responses:
+        "200":
+          description: A page of files.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportFileList"}
+        4XX: {$ref: "#/components/responses/Problem"}
+    post:
+      tags: [Imports]
+      summary: Register files and get where to upload them
+      description: |
+        The server decides what each file is from its path. A file already uploaded with the same
+        checksum, or imported earlier into the same space, gets no upload target. 409 when the
+        session is not accepting files. Accepts an `Idempotency-Key`.
+      operationId: registerImportFiles
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [files]
+              properties:
+                files:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [relative_path, checksum, file_size]
+                    properties:
+                      relative_path: {type: string}
+                      checksum: {type: string, description: "Base64 MD5, as Active Storage direct uploads expect."}
+                      file_size: {type: integer}
+      responses:
+        "201":
+          description: One entry per file, in the order sent.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items: {$ref: "#/components/schemas/UploadTarget"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /import_sessions/{import_session_id}/files/{id}/complete:
+    parameters:
+      - {name: import_session_id, in: path, required: true, schema: {type: string}}
+      - {$ref: "#/components/parameters/Id"}
+    post:
+      tags: [Imports]
+      summary: Confirm a file was uploaded
+      operationId: completeImportFile
+      x-required-scope: write
+      responses:
+        "200":
+          description: The file.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ImportFile"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /automations/{automation_id}/invocations:
+    parameters:
+      - {name: automation_id, in: path, required: true, schema: {type: string}}
+    post:
+      tags: [Automations]
+      summary: Invoke a webhook automation
+      description: |
+        The request body is the webhook payload, forwarded as it is (any content type). The formula
+        runs in the background as the caller, who must be able to edit the automation. A sender that
+        retries should send an `Idempotency-Key`.
+      operationId: createAutomationInvocation
+      x-required-scope: write
+      parameters:
+        - {$ref: "#/components/parameters/IdempotencyKey"}
+      requestBody:
+        content:
+          "*/*":
+            schema: {}
+      responses:
+        "202":
+          description: Accepted; follow it at `Location`.
+          headers:
+            Location: {$ref: "#/components/headers/Location"}
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AutomationInvocation"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+  /automations/{automation_id}/invocations/{id}:
+    parameters:
+      - {name: automation_id, in: path, required: true, schema: {type: string}}
+      - {$ref: "#/components/parameters/Id"}
+    get:
+      tags: [Automations]
+      summary: Read an invocation
+      description: "`queued` until it has run, then `completed` or `failed` with the `result`."
+      operationId: getAutomationInvocation
+      x-required-scope: read
+      responses:
+        "200":
+          description: The invocation.
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/AutomationInvocation"}
+        4XX: {$ref: "#/components/responses/Problem"}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: An API token or an OAuth access token.
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: string}
+    Limit:
+      name: limit
+      in: query
+      description: Page size, 1 to 100.
+      schema: {type: integer, minimum: 1, maximum: 100, default: 50}
+    Cursor:
+      name: cursor
+      in: query
+      description: The `next_cursor` of the previous page. Opaque and signed; it expires after a day.
+      schema: {type: string}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      description: |
+        A unique string (at most 255 characters). The first successful answer is kept for 24 hours
+        and replayed to a retry with the same key and request (`Idempotent-Replayed: true`). The
+        same key with a different request is a 422; a retry while the first is running is a 409.
+      schema: {type: string, maxLength: 255}
+
+  headers:
+    Location:
+      schema: {type: string}
+
+  responses:
+    NotModified:
+      description: The ETag the caller sent still matches (`If-None-Match`).
+    Problem:
+      description: |
+        An error. `type` is one of `https://fundamento.cloud/problems/<slug>`, for example
+        `invalid-token` (401), `insufficient-scope` (403), `forbidden` (403), `not-found` (404),
+        `invalid-cursor`, `invalid-limit`, `invalid-parameter` (400), `unknown-fields`,
+        `parameter-missing`, `validation-failed`, `invalid-request`, `sync-version-required`,
+        `idempotency-key-reused` (422), `stale-content`, `import-session-state`,
+        `idempotency-key-in-use` (409), `not-acceptable` (406) and `rate-limited` (429, with
+        `Retry-After`).
+      content:
+        application/problem+json:
+          schema: {$ref: "#/components/schemas/Problem"}
+
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, detail, request_id]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer}
+        detail: {type: string}
+        request_id: {type: string}
+        current_sync_version: {type: integer, description: On `stale-content` and `sync-version-required`.}
+        fields: {type: array, items: {type: string}, description: On `unknown-fields`.}
+        parameter: {type: string, description: On `invalid-parameter` and `parameter-missing`.}
+        errors: {type: object, description: On `validation-failed`, by field.}
+        scope: {type: string, description: On `insufficient-scope`.}
+        retry_after: {type: integer, description: On `rate-limited`.}
+
+    Timestamp: {type: string, format: date-time}
+    NullableTimestamp: {type: [string, "null"], format: date-time}
+    Id: {type: [string, integer]}
+    Color:
+      type: string
+      enum: [crimson, orange, lime, teal, blue, indigo, magenta, slate]
+    AccessMode:
+      type: string
+      enum: [public, restricted, private]
+    Icon:
+      type: [object, "null"]
+      required: [type, value]
+      properties:
+        type: {type: string}
+        value: {type: string}
+
+    Page:
+      type: object
+      required: [data, next_cursor]
+      properties:
+        next_cursor: {type: [string, "null"]}
+
+    Me:
+      type: object
+      additionalProperties: false
+      required: [user, organization, role, auth, scopes]
+      properties:
+        user: {$ref: "#/components/schemas/User"}
+        organization:
+          type: object
+          additionalProperties: false
+          required: [id, name]
+          properties:
+            id: {$ref: "#/components/schemas/Id"}
+            name: {type: string}
+        role: {type: [string, "null"]}
+        auth: {type: string, enum: [oauth, api_token]}
+        scopes: {type: array, items: {type: string, enum: [read, write]}}
+
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, first_name, last_name, email, created_at, updated_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        first_name: {type: [string, "null"]}
+        last_name: {type: [string, "null"]}
+        email: {type: string}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+    UserList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/User"}}
+      unevaluatedProperties: false
+
+    SpaceBase:
+      type: object
+      required: [id, name, archived, access_mode, created_at, updated_at]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        archived: {type: boolean}
+        access_mode: {$ref: "#/components/schemas/AccessMode"}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+    Space:
+      allOf:
+        - {$ref: "#/components/schemas/SpaceBase"}
+      unevaluatedProperties: false
+    SpaceWithDocuments:
+      allOf:
+        - {$ref: "#/components/schemas/SpaceBase"}
+        - type: object
+          required: [documents]
+          properties:
+            documents: {type: array, items: {$ref: "#/components/schemas/DocumentNode"}}
+      unevaluatedProperties: false
+    DocumentNode:
+      type: object
+      additionalProperties: false
+      required: [id, title, icon, color, children]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        icon: {$ref: "#/components/schemas/Icon"}
+        color: {type: [string, "null"]}
+        children: {type: array, items: {$ref: "#/components/schemas/DocumentNode"}}
+    SpaceList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/Space"}}
+      unevaluatedProperties: false
+
+    DocumentSummary:
+      type: object
+      additionalProperties: false
+      required: [id, title, icon, color, tags, space_id, parent_id, created_at, updated_at]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        icon: {$ref: "#/components/schemas/Icon"}
+        color: {type: [string, "null"]}
+        tags: {type: array, items: {type: string}, description: "With the leading #."}
+        space_id: {type: string}
+        parent_id: {type: [string, "null"]}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+    DocumentList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/DocumentSummary"}}
+      unevaluatedProperties: false
+    DocumentAttachment:
+      type: object
+      additionalProperties: false
+      required: [id, name, mime_type, size, block_id]
+      properties:
+        id: {type: string}
+        name: {type: [string, "null"]}
+        mime_type: {type: [string, "null"]}
+        size: {type: [integer, "null"]}
+        block_id: {type: [string, "null"], description: The block that points at it.}
+    Document:
+      type: object
+      additionalProperties: false
+      required: [id, title, icon, color, tags, space_id, parent_id, created_at, updated_at, source, attachments, content]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        icon: {$ref: "#/components/schemas/Icon"}
+        color: {type: [string, "null"]}
+        tags: {type: array, items: {type: string}}
+        space_id: {type: string}
+        parent_id: {type: [string, "null"]}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+        source: {type: string, enum: [live, saved_version]}
+        sync_version: {type: integer, description: Only with live content. Send it back to replace the content.}
+        attachments: {type: array, items: {$ref: "#/components/schemas/DocumentAttachment"}}
+        content:
+          type: object
+          additionalProperties: false
+          required: [format, body]
+          properties:
+            format: {type: string, enum: [markdown, blocks]}
+            body:
+              description: A string for `markdown`, BlockNote blocks for `blocks`.
+              type: [string, array]
+
+    Attachment:
+      type: object
+      additionalProperties: false
+      required: [id, name, mime_type, size, parent, embed, created_at]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        mime_type: {type: [string, "null"]}
+        size: {type: [integer, "null"]}
+        parent:
+          type: object
+          additionalProperties: false
+          required: [type, id]
+          properties:
+            type: {type: string}
+            id: {type: string}
+        embed:
+          type: string
+          description: "`![name](attachment:id.ext)`, to paste into a document."
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+
+    SearchResult:
+      type: object
+      additionalProperties: false
+      required: [id, object_type, title, icon, color, tags, space_id, updated_at, mention]
+      properties:
+        id: {type: string}
+        object_type: {type: string, enum: [Document, Table]}
+        title: {type: string}
+        icon: {$ref: "#/components/schemas/Icon"}
+        color: {type: [string, "null"]}
+        tags: {type: array, items: {type: string}}
+        space_id: {type: string}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+        mention: {type: string, description: The HTML to link to it in Markdown.}
+    SearchResultList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/SearchResult"}}
+      unevaluatedProperties: false
+
+    ObjectReference:
+      type: object
+      additionalProperties: false
+      required: [node_id, target_type, target_id, title]
+      properties:
+        node_id: {type: string}
+        target_type: {type: string, enum: [Document, Table, User]}
+        target_id: {$ref: "#/components/schemas/Id"}
+        title: {type: string}
+    ObjectReferenceList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/ObjectReference"}}
+      unevaluatedProperties: false
+
+    TableBase:
+      type: object
+      required: [id, name, icon, color, space_id, archived, created_at, updated_at]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        icon: {$ref: "#/components/schemas/Icon"}
+        color: {type: [string, "null"]}
+        space_id: {type: string}
+        archived: {type: boolean}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+        updated_at: {$ref: "#/components/schemas/Timestamp"}
+    Table:
+      allOf:
+        - {$ref: "#/components/schemas/TableBase"}
+      unevaluatedProperties: false
+    Column:
+      type: object
+      additionalProperties: false
+      required: [id, name, kind, formula, configuration, options]
+      properties:
+        id: {type: string}
+        name: {type: string}
+        kind: {type: [string, integer]}
+        formula: {type: [string, "null"]}
+        configuration: {type: [object, "null"]}
+        options: {type: [array, "null"]}
+    TableWithColumns:
+      allOf:
+        - {$ref: "#/components/schemas/TableBase"}
+        - type: object
+          required: [columns]
+          properties:
+            columns: {type: array, items: {$ref: "#/components/schemas/Column"}}
+      unevaluatedProperties: false
+    TableList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/Table"}}
+      unevaluatedProperties: false
+    Row:
+      type: object
+      required: [id]
+      description: Cell values by column id, and the row's own `id`.
+      properties:
+        id: {type: string}
+    RowList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/Row"}}
+      unevaluatedProperties: false
+
+    FormulaResult:
+      type: object
+      additionalProperties: false
+      required: [result, commands]
+      properties:
+        result: {description: Any JSON value.}
+        commands: {type: array, items: {}}
+
+    ImportSession:
+      type: object
+      additionalProperties: false
+      required: [id, status, source_format, total_files, uploaded_files, processed_files, failed_files, skipped_files, expires_at, started_processing_at, completed_processing_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        status: {type: string}
+        source_format: {type: string}
+        total_files: {type: integer}
+        uploaded_files: {type: integer}
+        processed_files: {type: integer}
+        failed_files: {type: integer}
+        skipped_files: {type: integer}
+        expires_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        started_processing_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        completed_processing_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        created_at: {$ref: "#/components/schemas/Timestamp"}
+    ImportFileBase:
+      type: object
+      required: [id, relative_path, file_type, format, status, checksum, file_size, error_message, uploaded_at, processed_at, document_id]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        relative_path: {type: string}
+        file_type: {type: [string, "null"]}
+        format: {type: [string, "null"]}
+        status: {type: string}
+        checksum: {type: [string, "null"]}
+        file_size: {type: [integer, "null"]}
+        error_message: {type: [string, "null"]}
+        uploaded_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        processed_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        document_id: {type: [string, "null"]}
+    ImportFile:
+      allOf:
+        - {$ref: "#/components/schemas/ImportFileBase"}
+      unevaluatedProperties: false
+    UploadTarget:
+      allOf:
+        - {$ref: "#/components/schemas/ImportFileBase"}
+        - type: object
+          description: Where to upload it (null when nothing needs uploading).
+          properties:
+            direct_upload_url: {type: [string, "null"]}
+            direct_upload_headers: {type: object}
+            content_type: {type: string}
+            signed_blob_id: {type: [string, "null"]}
+            skipped_reason: {type: string, enum: [already_imported]}
+      unevaluatedProperties: false
+    ImportFileList:
+      allOf:
+        - {$ref: "#/components/schemas/Page"}
+        - properties:
+            data: {type: array, items: {$ref: "#/components/schemas/ImportFile"}}
+      unevaluatedProperties: false
+
+    AutomationInvocation:
+      type: object
+      additionalProperties: false
+      required: [id, state, result, invoked_at, created_at]
+      properties:
+        id: {$ref: "#/components/schemas/Id"}
+        state: {type: string, enum: [queued, completed, failed]}
+        result: {type: [object, "null"], description: "What the formula returned (`result`, `commands`), or `{error}` when it failed."}
+        invoked_at: {$ref: "#/components/schemas/NullableTimestamp"}
+        created_at: {$ref: "#/components/schemas/Timestamp"}

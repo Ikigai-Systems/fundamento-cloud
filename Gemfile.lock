@@ -613,6 +613,7 @@ DEPENDENCIES
   importmap-rails
   initials
   js_from_routes
+  json_schemer
   jwt
   letter_opener
   lograge (~> 0.16.0)
