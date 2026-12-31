@@ -10,6 +10,57 @@
 > automation was introduced. The project was not versioned during this period, so these
 > sections are dated rather than numbered, and only user-visible changes are listed.
 
+## [3.0.0](https://github.com/Ikigai-Systems/fundamento-cloud/compare/v2.0.0...v3.0.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** use id; npi is no longer in the MCP space document tree
+* **mcp:** Update Document now requires sync_version from Read Document to write markdown
+* **mcp:** Read Document defaults to live content with ^id markers; pass source or block_ids to opt out
+
+### Features
+
+* **api:** a client can find the OpenAPI description of the v2 API ([#658](https://github.com/Ikigai-Systems/fundamento-cloud/issues/658)) ([9215ca5](https://github.com/Ikigai-Systems/fundamento-cloud/commit/9215ca5b176ec40ed20163a2b3ab468e90fdaeb1))
+* **api:** announce the v1 deprecation and sunset in every v1 response ([#655](https://github.com/Ikigai-Systems/fundamento-cloud/issues/655)) ([4851421](https://github.com/Ikigai-Systems/fundamento-cloud/commit/4851421204df4223c2668ad2f137a22ec5910366))
+* **api:** automation invocations in the v2 API ([#653](https://github.com/Ikigai-Systems/fundamento-cloud/issues/653)) ([d30d914](https://github.com/Ikigai-Systems/fundamento-cloud/commit/d30d9149816bc3b935b4376703680c415e6396ba))
+* **api:** import sessions in the v2 API ([#652](https://github.com/Ikigai-Systems/fundamento-cloud/issues/652)) ([6b5f4c0](https://github.com/Ikigai-Systems/fundamento-cloud/commit/6b5f4c0466acdb440a3dd04f16b1b9ac33e5e7f0))
+* **api:** limit API tokens to read access and let them expire ([#647](https://github.com/Ikigai-Systems/fundamento-cloud/issues/647)) ([b8c4d19](https://github.com/Ikigai-Systems/fundamento-cloud/commit/b8c4d191026563c91ef85a990d4fc679b80febde))
+* **api:** look at, download and upload attachments in the v2 API ([#649](https://github.com/Ikigai-Systems/fundamento-cloud/issues/649)) ([4b29314](https://github.com/Ikigai-Systems/fundamento-cloud/commit/4b293147aa9ba6bd7124a5b0dcc05a96819bd7c9))
+* **api:** optional sync_version guard on document updates ([9ea4b74](https://github.com/Ikigai-Systems/fundamento-cloud/commit/9ea4b74880d3c6a7f3642727d4a5aa2842777816))
+* **api:** read, list, create and update documents in the v2 API ([#648](https://github.com/Ikigai-Systems/fundamento-cloud/issues/648)) ([b7b2c7f](https://github.com/Ikigai-Systems/fundamento-cloud/commit/b7b2c7f38813d2ea3116251acb9fa3644d380b08))
+* **api:** retry creates safely and rate limit the v2 API ([#646](https://github.com/Ikigai-Systems/fundamento-cloud/issues/646)) ([fac9e18](https://github.com/Ikigai-Systems/fundamento-cloud/commit/fac9e188f6d2a658b3dde79fc65e8e718e612751))
+* **api:** serve an OpenAPI description of the v2 API ([#654](https://github.com/Ikigai-Systems/fundamento-cloud/issues/654)) ([1cbb8cd](https://github.com/Ikigai-Systems/fundamento-cloud/commit/1cbb8cd49ec13cc8dc8dcea6ee6b9d4cde2d1f89))
+* **api:** show, update and archive spaces and search in the v2 API ([#650](https://github.com/Ikigai-Systems/fundamento-cloud/issues/650)) ([ee7dfa0](https://github.com/Ikigai-Systems/fundamento-cloud/commit/ee7dfa0c50dfe0d3774d07429d22b976126a107c))
+* **api:** start the v2 REST API with /me and a spaces list ([#642](https://github.com/Ikigai-Systems/fundamento-cloud/issues/642)) ([8e09c39](https://github.com/Ikigai-Systems/fundamento-cloud/commit/8e09c39bc40efc3886bbf07c1528d0f6af6092ca))
+* **api:** tables, formulas, users and object references in the v2 API ([#651](https://github.com/Ikigai-Systems/fundamento-cloud/issues/651)) ([d0baee1](https://github.com/Ikigai-Systems/fundamento-cloud/commit/d0baee10cae8058a4e30b021af521c6977e0e734))
+* **api:** the automation page tells senders to call the v2 URL ([9215ca5](https://github.com/Ikigai-Systems/fundamento-cloud/commit/9215ca5b176ec40ed20163a2b3ab468e90fdaeb1))
+* **api:** v2 search says how many objects match ([42ec52d](https://github.com/Ikigai-Systems/fundamento-cloud/commit/42ec52d6d39a4cc735a29beb4c8b11fa92ff9259))
+* cap attachment uploads at 50 MB ([#659](https://github.com/Ikigai-Systems/fundamento-cloud/issues/659)) ([518c335](https://github.com/Ikigai-Systems/fundamento-cloud/commit/518c3353a9949acaea827eff3b9388cffa62667a))
+* **mcp:** assistants can open the files attached to a document ([#530](https://github.com/Ikigai-Systems/fundamento-cloud/issues/530)) ([8441d21](https://github.com/Ikigai-Systems/fundamento-cloud/commit/8441d21c80354775dfcbd5b186349eb940f1c683))
+* **mcp:** read documents live with block ids by default ([9ea4b74](https://github.com/Ikigai-Systems/fundamento-cloud/commit/9ea4b74880d3c6a7f3642727d4a5aa2842777816))
+* **mcp:** require sync_version to write document content ([#529](https://github.com/Ikigai-Systems/fundamento-cloud/issues/529)) ([9ea4b74](https://github.com/Ikigai-Systems/fundamento-cloud/commit/9ea4b74880d3c6a7f3642727d4a5aa2842777816))
+
+
+### Bug Fixes
+
+* **api:** a browser session alone is refused with 401, not 403 ([42ec52d](https://github.com/Ikigai-Systems/fundamento-cloud/commit/42ec52d6d39a4cc735a29beb4c8b11fa92ff9259))
+* **api:** a document nothing was written to reads as empty ([42ec52d](https://github.com/Ikigai-Systems/fundamento-cloud/commit/42ec52d6d39a4cc735a29beb4c8b11fa92ff9259))
+* **api:** archiving a space checks rights even when nothing changes ([42ec52d](https://github.com/Ikigai-Systems/fundamento-cloud/commit/42ec52d6d39a4cc735a29beb4c8b11fa92ff9259))
+* **api:** drop npi from the MCP space document tree ([ee7dfa0](https://github.com/Ikigai-Systems/fundamento-cloud/commit/ee7dfa0c50dfe0d3774d07429d22b976126a107c))
+* **api:** list the fields of GET /api/v1/tables/:id ([#640](https://github.com/Ikigai-Systems/fundamento-cloud/issues/640)) ([175a776](https://github.com/Ikigai-Systems/fundamento-cloud/commit/175a77614b2f7097fb10841d8bd0d8edc3af0011))
+* **api:** select columns keep their options in the v2 table read ([42ec52d](https://github.com/Ikigai-Systems/fundamento-cloud/commit/42ec52d6d39a4cc735a29beb4c8b11fa92ff9259))
+* **converter:** keep captions, names and block ids of media blocks in markdown ([#626](https://github.com/Ikigai-Systems/fundamento-cloud/issues/626)) ([f1744bb](https://github.com/Ikigai-Systems/fundamento-cloud/commit/f1744bb99b27ee18e5050e7847a5747f3eb4cbdf))
+
+
+### Security
+
+* **api:** stop leaking session tokens from GET /api/v1/users/:id ([#639](https://github.com/Ikigai-Systems/fundamento-cloud/issues/639)) ([278e11b](https://github.com/Ikigai-Systems/fundamento-cloud/commit/278e11bd499f312b603a91305502440c08e29814))
+* drop unsafe script URLs from document links and files ([#660](https://github.com/Ikigai-Systems/fundamento-cloud/issues/660)) ([5e3a418](https://github.com/Ikigai-Systems/fundamento-cloud/commit/5e3a418b60e1a0b3c3ec84de7afe13b72a5887c0))
+* importing into a space now requires edit rights ([5e3a418](https://github.com/Ikigai-Systems/fundamento-cloud/commit/5e3a418b60e1a0b3c3ec84de7afe13b72a5887c0))
+* mentions resolve only within your own organization ([5e3a418](https://github.com/Ikigai-Systems/fundamento-cloud/commit/5e3a418b60e1a0b3c3ec84de7afe13b72a5887c0))
+* stop leaking the session token in page and API responses ([#641](https://github.com/Ikigai-Systems/fundamento-cloud/issues/641)) ([6f15ee8](https://github.com/Ikigai-Systems/fundamento-cloud/commit/6f15ee8589c2d94e03a075cee460b9e48c5072b0))
+
 ## [2.0.0](https://github.com/Ikigai-Systems/fundamento-cloud/compare/v1.5.0...v2.0.0) (2026-12-20)
 
 
