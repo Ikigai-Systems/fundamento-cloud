@@ -54,13 +54,7 @@ module Api
       def retry_failed
         authorize @session, :update?
 
-        # Include :processing files — they may be stuck from interrupted jobs
-        retryable = @session.import_files.where(status: [:failed, :processing])
-        retryable.update_all(status: ImportFile.statuses[:uploaded], error_message: nil, processed_at: nil)
-
-        @session.update!(status: :processing, completed_processing_at: nil)
-
-        ImportSessionOrchestratorJob.perform_later(@session)
+        retry_failed_files!(@session)
 
         render json: session_json(@session)
       end

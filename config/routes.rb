@@ -229,6 +229,15 @@ Rails.application.routes.draw do
       end
       resources :users, only: [:index, :show]
       post "formulas/eval", to: "formulas#eval", as: :formulas_eval
+      resources :import_sessions, only: [:create, :show, :destroy] do
+        member do
+          post :start
+          post :retry
+        end
+        resources :files, only: [:index, :create], controller: "import_session_files" do
+          post :complete, on: :member
+        end
+      end
       resources :attachments, only: [:show, :create] do
         get :content, on: :member
       end
