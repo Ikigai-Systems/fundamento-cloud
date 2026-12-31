@@ -428,7 +428,7 @@ RSpec.describe "Api::V2::Documents", type: :request do
       patch "/api/v2/documents/#{target.id}", params: body, as: :json, headers: headers
     end
 
-    def docx(name = "Volume-2-Terms-of-Reference.docx", type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+    def upload(name = "Volume-2-Terms-of-Reference.docx", type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
       Rack::Test::UploadedFile.new(file_fixture("pandoc/#{name}"), type)
     end
 
@@ -640,7 +640,7 @@ RSpec.describe "Api::V2::Documents", type: :request do
 
       describe "from a file" do
         it "converts a DOCX file, titled by its name" do
-          expect { post "/api/v2/documents", params: {space_id: space.id, file: docx}, headers: headers }
+          expect { post "/api/v2/documents", params: {space_id: space.id, file: upload}, headers: headers }
             .to change(Document, :count).by(1).and change(Version, :count).by(1)
 
           expect(response).to have_http_status(:created)
@@ -648,13 +648,13 @@ RSpec.describe "Api::V2::Documents", type: :request do
         end
 
         it "takes the title and color it is given" do
-          post "/api/v2/documents", params: {space_id: space.id, file: docx, title: "Imported DOCX Document", color: "Teal"}, headers: headers
+          post "/api/v2/documents", params: {space_id: space.id, file: upload, title: "Imported DOCX Document", color: "Teal"}, headers: headers
 
           expect(response.parsed_body).to include("title" => "Imported DOCX Document", "color" => "teal")
         end
 
         it "converts an ODT file" do
-          odt = docx("Volume-2-Terms-of-Reference.odt", "application/vnd.oasis.opendocument.text")
+          odt = upload("Volume-2-Terms-of-Reference.odt", "application/vnd.oasis.opendocument.text")
 
           expect { post "/api/v2/documents", params: {space_id: space.id, file: odt}, headers: headers }.to change(Document, :count).by(1)
 
@@ -662,7 +662,7 @@ RSpec.describe "Api::V2::Documents", type: :request do
         end
 
         it "refuses a PDF and a file of a type it does not know, naming the file" do
-          [docx("Volume-2-Terms-of-Reference.pdf", "application/pdf"), docx("malware.exe", "application/octet-stream")].each do |file|
+          [upload("Volume-2-Terms-of-Reference.pdf", "application/pdf"), upload("malware.exe", "application/octet-stream")].each do |file|
             expect { post "/api/v2/documents", params: {space_id: space.id, file: file}, headers: headers }.not_to change(Document, :count)
 
             expect(response).to have_http_status(:unprocessable_content)
