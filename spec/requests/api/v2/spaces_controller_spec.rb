@@ -401,4 +401,88 @@ RSpec.describe "Api::V2::Spaces", type: :request do
       expect(response.parsed_body["errors"]).to have_key("name")
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    def post_space(**body)
+      post "/api/v2/spaces", params: body, as: :json, headers: headers
+    end
+
+    it "creates a public space with a home document from a name alone" do
+      expect { post_space(name: "New Test Space") }.to change(Space, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+      expect(response.parsed_body).to include("name" => "New Test Space", "access_mode" => "public", "created_at" => be_present, "updated_at" => be_present)
+      expect(Space.find(response.parsed_body["id"]).home_document).to be_present
+    end
+
+    it "takes an access mode, restricted included" do
+      %w[private restricted].each do |mode|
+        post_space(name: "#{mode} space", access_mode: mode)
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["access_mode"]).to eq(mode)
+      end
+    end
+
+    it "refuses a missing name and a name that is taken in the organization" do
+      post_space(access_mode: "public")
+      expect(response).to have_http_status(:unprocessable_content)
+
+      post_space(name: spaces.is_default.name)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["type"]).to end_with("/validation-failed")
+    end
+
+    it "answers 403 to a member who is not a manager, and creates nothing" do
+      organization_memberships.om_is_pawel.update!(role: :member)
+
+      expect { post_space(name: "Unauthorized Space") }.not_to change(Space, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "answers 401 without a token" do
+      post "/api/v2/spaces", params: {name: "No token"}, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "does not archive a space for a member who is not a manager" do
+      organization_memberships.om_is_pawel.update!(role: :member)
+
+      patch "/api/v2/spaces/#{spaces.is_default.id}", params: {archived: true}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:forbidden)
+      expect(spaces.is_default.reload).not_to be_archived
+    end
+
+    it "does not let a member who is not a manager unarchive a space, nor ask for a state it already has" do
+      organization_memberships.om_is_pawel.update!(role: :member)
+
+      patch "/api/v2/spaces/#{spaces.is_archived.id}", params: {archived: false}, as: :json, headers: headers
+      expect(response).to have_http_status(:forbidden)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(spaces.is_archived.reload).to be_archived
+
+      patch "/api/v2/spaces/#{spaces.is_archived.id}", params: {archived: true}, as: :json, headers: headers
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "gives the timestamps on the list and on the space, with or without its documents" do
+      get "/api/v2/spaces", headers: headers
+      expect(response.parsed_body["data"].first).to include("created_at" => be_present, "updated_at" => be_present)
+
+      ["", "?include=documents"].each do |query|
+        get "/api/v2/spaces/#{spaces.is_default.id}#{query}", headers: headers
+        expect(response.parsed_body).to include("created_at" => be_present, "updated_at" => be_present)
+      end
+    end
+
+    it "says why a taken name is refused" do
+      post_space(name: spaces.is_default.name)
+
+      expect(response.parsed_body["errors"]["name"].join).to match(/has already been taken/i)
+    end
+  end
 end

@@ -39,60 +39,93 @@ RSpec.describe "API authentication with a browser session", type: :request do
 
   def expect_token_challenge
     expect(response).to have_http_status(:unauthorized)
-    expect(response.headers["WWW-Authenticate"]).to start_with("Bearer resource_metadata=")
+    expect(response.headers["WWW-Authenticate"]).to start_with("Bearer").and include("resource_metadata=")
   end
 
-  describe "a session without a token" do
-    before { sign_in_with_browser_session(pawel) }
+  # The REST API, in both versions while v1 lasts: dropping v1 means dropping "v1" here.
+  {"v1" => :wrapped, "v2" => :flat}.each do |version, body_shape|
+    def space_body(shape, name)
+      (shape == :wrapped) ? {space: {name: name}}.to_json : {name: name}.to_json
+    end
 
-    it "does not create a space" do
+    def archive_space(version, space, headers)
+      if version == "v1"
+        put "/api/v1/spaces/#{space.id}/archive", headers: headers
+      else
+        patch "/api/v2/spaces/#{space.id}", params: {archived: true}.to_json, headers: headers
+      end
+    end
+
+    describe "#{version}: a session without a token" do
+      before { sign_in_with_browser_session(pawel) }
+
+      it "does not create a space" do
+        expect {
+          post "/api/#{version}/spaces", params: space_body(body_shape, "From a session"), headers: json
+        }.not_to change(Space, :count)
+
+        expect_token_challenge
+      end
+
+      it "does not accept a form-encoded write" do
+        form = (body_shape == :wrapped) ? "space[name]=From+a+form" : "name=From+a+form"
+
+        expect {
+          post "/api/#{version}/spaces", params: form, headers: {"Content-Type" => "application/x-www-form-urlencoded"}
+        }.not_to change(Space, :count)
+
+        expect_token_challenge
+      end
+
+      it "does not archive a space" do
+        archive_space(version, spaces.is_default, json)
+
+        expect_token_challenge
+        expect(spaces.is_default.reload).not_to be_archived
+      end
+
+      it "does not read either" do
+        get "/api/#{version}/spaces", headers: json
+
+        expect_token_challenge
+      end
+
+      it "does not reach the MCP server" do
+        post "/api/mcp", params: mcp_request, headers: json
+
+        expect_token_challenge
+      end
+    end
+
+    it "#{version}: acts as the token's user when a session for someone else is present" do
+      sign_in_with_browser_session(stefan)
+
       expect {
-        post "/api/v1/spaces", params: { space: { name: "From a session" } }.to_json, headers: json
-      }.not_to change(Space, :count)
+        post "/api/#{version}/spaces", params: space_body(body_shape, "From a token"),
+          headers: json.merge("Authorization" => "Bearer #{pawel_api_token.encrypted_token}")
+      }.to change(Space, :count).by(1)
 
-      expect_token_challenge
+      expect(response).to have_http_status(:created)
     end
 
-    it "does not accept a form-encoded write" do
-      expect {
-        post "/api/v1/spaces", params: "space[name]=From+a+form",
-          headers: { "Content-Type" => "application/x-www-form-urlencoded" }
-      }.not_to change(Space, :count)
-
-      expect_token_challenge
-    end
-
-    it "does not archive a space" do
-      put "/api/v1/spaces/#{spaces.is_default.id}/archive", headers: json
-
-      expect_token_challenge
-      expect(spaces.is_default.reload).not_to be_archived
-    end
-
-    it "does not reach the MCP server" do
-      post "/api/mcp", params: mcp_request, headers: json
-
-      expect_token_challenge
-    end
-  end
-
-  it "acts as the token's user when a session for someone else is present" do
-    sign_in_with_browser_session(stefan)
-
-    expect {
-      post "/api/v1/spaces", params: { space: { name: "From a token" } }.to_json,
+    it "#{version}: does not start a session for an API token" do
+      post "/api/#{version}/spaces", params: space_body(body_shape, "From a token"),
         headers: json.merge("Authorization" => "Bearer #{pawel_api_token.encrypted_token}")
-    }.to change(Space, :count).by(1)
 
-    expect(response).to have_http_status(:created)
+      expect(response).to have_http_status(:created)
+      expect(response.headers["Set-Cookie"].to_s).not_to include("_fundamento_session")
+    end
   end
 
-  it "does not start a session for an API token" do
-    post "/api/v1/spaces", params: { space: { name: "From a token" } }.to_json,
-      headers: json.merge("Authorization" => "Bearer #{pawel_api_token.encrypted_token}")
+  describe "v2: the challenge" do
+    it "is a problem document that names the invalid token" do
+      sign_in_with_browser_session(pawel)
 
-    expect(response).to have_http_status(:created)
-    expect(response.headers["Set-Cookie"].to_s).not_to include("_fundamento_session")
+      get "/api/v2/spaces", headers: json
+
+      expect(response.media_type).to eq("application/problem+json")
+      expect(response.headers["WWW-Authenticate"]).to include('error="invalid_token"').and include("resource_metadata=")
+    end
   end
 
   describe "an OAuth token" do

@@ -21,7 +21,10 @@ module Api
 
       def show
         table = find_table
-        render json: TableBlueprint.render_as_hash(table, view: :v2) if stale_for?(table.id, table.updated_at, table.columns.maximum(:updated_at))
+        # The options a select column gets from its rows change with the rows, so they belong to the ETag.
+        return unless stale_for?(table.id, table.updated_at, table.columns.maximum(:updated_at), (table.cells.maximum(:updated_at) if derives_options?(table)))
+
+        render json: table_json(table)
       end
 
       # Name, icon and color; a blank icon or color removes it.
@@ -35,7 +38,7 @@ module Api
         table.assign_color(attrs[:color])
         table.save!
 
-        render json: TableBlueprint.render_as_hash(table, view: :v2)
+        render json: table_json(table)
       end
 
       # The rows, keyed by column id (each also carries its own "id"). Formula columns are
@@ -50,6 +53,16 @@ module Api
       end
 
       private
+
+      # A select column without options of its own offers the values its rows use.
+      def derives_options?(table)
+        table.columns.any? { |column| column.kind.in?(%w[select multi_select]) && column.options.nil? }
+      end
+
+      def table_json(table)
+        rows = derives_options?(table) ? table.data_to_json(evaluate_formulas: false)[:rows] : []
+        TableBlueprint.render_as_hash(table, view: :v2, rows: rows)
+      end
 
       def find_table
         table = current_organization.tables.find(params[:id] || params[:table_id])

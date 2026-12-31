@@ -42,4 +42,35 @@ RSpec.describe "Api::V2::ObjectReferences", type: :request do
       expect(response.media_type).to eq("application/problem+json")
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    it "includes a broken mention, which has no target" do
+      ObjectReference.create!(source_node_id: SecureRandom.uuid, source: source, target_type: "Document", target_id: nil, title: "Missing Doc", current: true, organization: organizations.is)
+
+      get "/api/v2/documents/#{source.id}/object_references", headers: headers
+
+      expect(response.parsed_body["data"].first).to include("target_id" => nil, "title" => "Missing Doc")
+    end
+
+    it "is empty for a document without mentions" do
+      get "/api/v2/documents/#{source.id}/object_references", headers: headers
+
+      expect(response.parsed_body).to eq("data" => [], "next_cursor" => nil)
+    end
+
+    it "answers 401 without a token" do
+      get "/api/v2/documents/#{source.id}/object_references"
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "answers 404 for a document of another organization" do
+      hc_token = ApiToken.create!(organization: organizations.hc, organization_membership: organization_memberships.om_hc_pawel, title: "HC")
+
+      get "/api/v2/documents/#{source.id}/object_references", headers: {"Authorization" => "Bearer #{hc_token.encrypted_token}"}
+
+      expect(response).to have_http_status(:not_found)
+    end
+  end
 end

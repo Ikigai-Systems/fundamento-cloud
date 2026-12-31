@@ -46,7 +46,9 @@ module Api
 
         archived = archived_from(attrs)
         authorize space, :update? if attrs.key?(:name) || attrs.key?(:access_mode)
-        authorize space, (archived ? :archive? : :unarchive?) if !archived.nil? && archived != space.archived?
+        # Asking for the state the space already has changes nothing, but still takes the right to
+        # change it: so what is authorized is the move away from the current state.
+        authorize space, (space.archived? ? :unarchive? : :archive?) unless archived.nil?
 
         space.assign_attributes(attrs.slice(:name, :access_mode))
         space.archived = archived unless archived.nil?

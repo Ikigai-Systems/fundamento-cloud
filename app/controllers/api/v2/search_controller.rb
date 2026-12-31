@@ -1,7 +1,7 @@
 module Api
   module V2
     # Search in the v2 contract: the same filters and ranking as the MCP search and v1, with the
-    # shared list envelope.
+    # shared list envelope, plus the `total` the search counts anyway (v1 had it too).
     #
     # Results are ranked (best title match first), so they can't be paged by a key the way the
     # other lists are; the cursor is a signed offset instead. A page can therefore shift when
@@ -19,7 +19,7 @@ module Api
         offset = offset_from_cursor
         result = ObjectSearch.call(pundit_user:, limit:, offset:, **filters)
 
-        render json: {data: result[:objects], next_cursor: next_offset_cursor(offset + limit, result[:total])}
+        render json: {data: result[:objects], next_cursor: next_offset_cursor(offset + limit, result[:total]), total: result[:total]}
       end
 
       private

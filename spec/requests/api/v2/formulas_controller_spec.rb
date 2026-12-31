@@ -54,4 +54,59 @@ RSpec.describe "Api::V2::Formulas", type: :request do
       expect(Api::V2::FormulasController.rate_limits[:write]).to be < Api::V2::BaseController.rate_limits[:write]
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    before { seed "cases/tables/with_data" }
+
+    it "evaluates a string formula" do
+      post "/api/v2/formulas/eval", params: {formula: '"hello"'}, as: :json, headers: headers
+
+      expect(response.parsed_body["result"]).to eq("hello")
+    end
+
+    it "looks up a table by name when a space is given" do
+      post "/api/v2/formulas/eval", params: {formula: 'Table("Projects")', space_id: spaces.is_default.id}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["result"]).to be_an(Array)
+    end
+
+    it "looks up a table by id" do
+      post "/api/v2/formulas/eval", params: {formula: %(Table("#{tables.projects.id}"))}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["result"]).to be_an(Array)
+    end
+
+    it "says so when a table name is ambiguous across spaces and no space is given" do
+      Table.create!(id: "duplicate_projects", name: tables.projects.name, organization: organizations.is, space: spaces.is_stefans)
+
+      post "/api/v2/formulas/eval", params: {formula: %(Table("#{tables.projects.name}"))}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body["detail"]).to match(/Multiple tables/i)
+    end
+
+    it "answers 401 with a token it does not know, and without one" do
+      post "/api/v2/formulas/eval", params: {formula: "1 + 1"}, as: :json, headers: {"Authorization" => "Bearer invalid"}
+      expect(response).to have_http_status(:unauthorized)
+
+      post "/api/v2/formulas/eval", params: {formula: "1 + 1"}, as: :json
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it "calls a function with several arguments" do
+      post "/api/v2/formulas/eval", params: {formula: 'Concatenate("hello", " ", "world")'}, as: :json, headers: headers
+
+      expect(response.parsed_body["result"]).to eq("hello world")
+    end
+
+    it "answers a formula that does not parse as a 422 problem with the reason" do
+      post "/api/v2/formulas/eval", params: {formula: "InvalidFunction(((("}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to include("type" => end_with("/formula-error"), "detail" => be_present)
+    end
+  end
 end

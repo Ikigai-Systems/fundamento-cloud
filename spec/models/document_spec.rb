@@ -205,4 +205,14 @@ RSpec.describe Document, type: :model do
       end
     end
   end
+
+  describe "#to_blocks" do
+    it "is empty for a document nothing was written to, without asking the converter" do
+      document = Document.create!(organization: organizations.is, space: spaces.is_default, title: "Empty")
+      allow(BlocknoteConverterService).to receive(:yjs_to_blocks)
+
+      expect(document.to_blocks).to eq([])
+      expect(BlocknoteConverterService).not_to have_received(:yjs_to_blocks)
+    end
+  end
 end

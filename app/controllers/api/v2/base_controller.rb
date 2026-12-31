@@ -39,7 +39,9 @@ module Api
 
       def authenticate_user_from_headers!
         return if authenticate_with_doorkeeper_token && (@auth_kind = :oauth)
-        if request.env["warden"].authenticate(:api_token, scope: :user)
+        # Warden hands back a user it finds in the session without running the strategy, so a
+        # browser session alone must not count: only the strategy sets the token's scopes.
+        if request.env["warden"].authenticate(:api_token, scope: :user) && request.env["api_token.scopes"]
           @auth_kind = :api_token
           @token_scopes = request.env["api_token.scopes"]
           return

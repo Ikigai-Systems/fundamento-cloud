@@ -18,10 +18,18 @@ RSpec.describe "Api::V2::Search", type: :request do
 
       expect(response).to have_http_status(:ok)
       body = response.parsed_body
-      expect(body.keys).to match_array(%w[data next_cursor])
+      expect(body.keys).to match_array(%w[data next_cursor total])
+      expect(body["total"]).to eq(2)
       expect(body["next_cursor"]).to be_nil
       expect(body["data"].map { |object| object["id"] }).to contain_exactly(roadmap.id, table.id)
       expect(body["data"].first).to include("object_type", "title", "mention", "space_id", "updated_at")
+    end
+
+    it "counts every match, not only the ones on the page" do
+      get "/api/v2/search", params: {query: "roadmap", limit: 1}, headers: headers
+
+      expect(response.parsed_body["data"].size).to eq(1)
+      expect(response.parsed_body).to include("total" => 2, "next_cursor" => be_present)
     end
 
     it "takes lists as comma-separated values, like the documents list" do
