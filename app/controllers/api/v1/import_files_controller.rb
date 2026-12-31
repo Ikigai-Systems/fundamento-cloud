@@ -1,6 +1,7 @@
 module Api
   module V1
     class ImportFilesController < Api::ApiController
+      include Api::V1::Deprecated
       include ImportFileActions
 
       def update

@@ -1,4 +1,5 @@
 class Api::V1::TablesController < Api::ApiController
+  include Api::V1::Deprecated
 
   def show
     @table = self.class.find_relevant_table(

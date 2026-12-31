@@ -1,4 +1,5 @@
 class Api::V1::UsersController < Api::ApiController
+  include Api::V1::Deprecated
   def show
     @user = User.find(params[:id])
 

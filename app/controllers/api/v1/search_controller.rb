@@ -1,6 +1,7 @@
 module Api
   module V1
     class SearchController < Api::ApiController
+      include Api::V1::Deprecated
       rescue_from ArgumentError do |error|
         render json: { error: error.message }, status: :unprocessable_entity
       end
