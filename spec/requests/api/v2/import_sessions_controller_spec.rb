@@ -174,6 +174,25 @@ RSpec.describe "Api::V2::ImportSessions", type: :request do
     end
   end
 
+  describe "a session in another organization" do
+    let(:foreign) { import_sessions.hc_session_completed }
+
+    it "answers 404 to deleting, retrying, listing files and confirming an upload, as a problem" do
+      delete "/api/v2/import_sessions/#{foreign.id}", headers: headers
+      expect(response).to have_http_status(:not_found)
+
+      post "/api/v2/import_sessions/#{foreign.id}/retry", headers: headers
+      expect(response).to have_http_status(:not_found)
+
+      get "/api/v2/import_sessions/#{foreign.id}/files", headers: headers
+      expect(response).to have_http_status(:not_found)
+
+      post "/api/v2/import_sessions/#{foreign.id}/files/0/complete", headers: headers
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq("application/problem+json")
+    end
+  end
+
   it "needs the write scope to change a session" do
     read_only = ApiToken.create!(organization: org, organization_membership: membership, title: "read only", scopes: %w[read])
     read_headers = {"Authorization" => "Bearer #{read_only.encrypted_token}"}

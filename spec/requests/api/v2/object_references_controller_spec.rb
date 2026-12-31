@@ -44,6 +44,16 @@ RSpec.describe "Api::V2::ObjectReferences", type: :request do
   end
 
   # What the v1 specs pinned that a v2 client relies on as well.
+  describe "a repeat read" do
+    it "answers 304 when the ETag still matches" do
+      reference(title: "One")
+      get "/api/v2/documents/#{source.id}/object_references", headers: headers
+      get "/api/v2/documents/#{source.id}/object_references", headers: headers.merge("If-None-Match" => response.headers["ETag"])
+
+      expect(response).to have_http_status(:not_modified)
+    end
+  end
+
   describe "what v1 already did" do
     it "includes a broken mention, which has no target" do
       ObjectReference.create!(source_node_id: SecureRandom.uuid, source: source, target_type: "Document", target_id: nil, title: "Missing Doc", current: true, organization: organizations.is)

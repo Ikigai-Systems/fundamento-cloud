@@ -19,6 +19,10 @@ class ApiTokenAuthenticatableStrategy < Devise::Strategies::Base
     if (token = ApiToken.find_by_encrypted_token(api_token)) && !token.expired? && token.organization.kept?
       token.update!(used_at: Time.now)
       env["api_token.scopes"] = token.scopes
+      # Using a token is not signing in. Trackable would otherwise write the caller's row on every
+      # request (sign_in_count, last_sign_in_at and the rest), which costs a write per call and moves
+      # the caller's updated_at, so no list that includes the caller could ever answer 304.
+      env["devise.skip_trackable"] = true
 
       Current.organization = token.organization
 

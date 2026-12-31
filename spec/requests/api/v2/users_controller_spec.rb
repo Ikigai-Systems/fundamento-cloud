@@ -36,6 +36,21 @@ RSpec.describe "Api::V2::Users", type: :request do
       expect(response.parsed_body["data"]).to eq([])
     end
 
+    it "does not write the caller's own row, which is what lets the list validate at all" do
+      expect { get "/api/v2/users", headers: headers }
+        .not_to change { users.pawel.reload.attributes.slice("updated_at", "sign_in_count", "current_sign_in_at") }
+    end
+
+    it "answers 304 to a repeat read with the ETag, and refuses a cursor it did not issue" do
+      get "/api/v2/users", headers: headers
+      get "/api/v2/users", headers: headers.merge("If-None-Match" => response.headers["ETag"])
+      expect(response).to have_http_status(:not_modified)
+
+      get "/api/v2/users", params: {cursor: "not-a-cursor"}, headers: headers
+      expect(response).to have_http_status(:bad_request)
+      expect(response.media_type).to eq("application/problem+json")
+    end
+
     it "pages with a cursor" do
       get "/api/v2/users", params: {limit: 1}, headers: headers
       first = response.parsed_body
@@ -53,6 +68,13 @@ RSpec.describe "Api::V2::Users", type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body).to include("id" => users.stefan.id, "email" => users.stefan.email)
       expect(response.parsed_body.keys).not_to include("session_token", "organization_role")
+    end
+
+    it "answers 304 to a repeat read with the ETag" do
+      get "/api/v2/users/#{users.stefan.id}", headers: headers
+      get "/api/v2/users/#{users.stefan.id}", headers: headers.merge("If-None-Match" => response.headers["ETag"])
+
+      expect(response).to have_http_status(:not_modified)
     end
 
     it "answers a problem 404, not a bare string, for someone who is not in the organization" do
