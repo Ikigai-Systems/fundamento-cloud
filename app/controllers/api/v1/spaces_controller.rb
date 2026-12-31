@@ -1,6 +1,7 @@
 module Api
   module V1
     class SpacesController < Api::ApiController
+      include Api::V1::Deprecated
       include LoadSpace.from_param(:id)
 
       before_action :load_space, only: [:show, :archive, :unarchive]

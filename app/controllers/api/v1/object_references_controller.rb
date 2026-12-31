@@ -1,6 +1,7 @@
 module Api
   module V1
     class ObjectReferencesController < Api::ApiController
+      include Api::V1::Deprecated
       def index
         document = current_organization.documents.find(params[:document_id])
 

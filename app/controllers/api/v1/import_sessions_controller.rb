@@ -1,6 +1,7 @@
 module Api
   module V1
     class ImportSessionsController < Api::ApiController
+      include Api::V1::Deprecated
       include ImportSessionActions
 
       before_action :load_session, except: [:create]

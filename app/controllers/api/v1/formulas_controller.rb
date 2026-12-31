@@ -3,6 +3,7 @@
 module Api
   module V1
     class FormulasController < Api::ApiController
+      include Api::V1::Deprecated
       def current_change_source = "formula"
 
       def eval

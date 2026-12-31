@@ -67,6 +67,9 @@ RSpec.describe "Api::V1::AutomationInvocations", type: :request do
 
         expect(response).to have_http_status(:created)
 
+        # Webhook URLs are saved in other systems and never go away, so v1 does not announce a sunset here.
+        expect(response.headers).not_to include("Deprecation", "Sunset")
+
         json_response = JSON.parse(response.body)
         expect(json_response["id"]).to be_present
 

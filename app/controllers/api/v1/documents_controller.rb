@@ -1,6 +1,7 @@
 module Api
   module V1
     class DocumentsController < Api::ApiController
+      include Api::V1::Deprecated
       def index
         space = current_organization.spaces.find_by_param!(params[:space_id])
         authorize space
