@@ -165,6 +165,134 @@ RSpec.describe "Api::V2::Spaces", type: :request do
     end
   end
 
+  describe "GET /api/v2/spaces/:id" do
+    let(:space) { spaces.is_default }
+
+    it "answers the space without its documents" do
+      get "/api/v2/spaces/#{space.id}", headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("id" => space.id, "name" => space.name, "access_mode" => space.access_mode)
+      expect(response.parsed_body).not_to have_key("documents")
+    end
+
+    it "adds the document tree, without the npi duplicate of the id, with include=documents" do
+      document = Document.create!(organization: organizations.is, space: space, title: "In the tree")
+      space.update!(hierarchy: [{"id" => document.id, "children" => []}])
+
+      get "/api/v2/spaces/#{space.id}", params: {include: "documents"}, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      node = response.parsed_body["documents"].find { |n| n["id"] == document.id }
+      expect(node).to include("title" => "In the tree", "children" => [])
+      expect(node).not_to have_key("npi")
+    end
+
+    it "refuses an include it does not know, naming the parameter" do
+      get "/api/v2/spaces/#{space.id}", params: {include: "everything"}, headers: headers
+
+      expect(response).to have_http_status(:bad_request)
+      expect(response.parsed_body).to include("type" => end_with("/invalid-parameter"), "parameter" => "include")
+    end
+
+    it "answers 404 for a space that does not exist" do
+      get "/api/v2/spaces/nope", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq("application/problem+json")
+    end
+
+    it "changes the ETag when a document joins the tree, but only for the tree" do
+      get "/api/v2/spaces/#{space.id}", params: {include: "documents"}, headers: headers
+      etag = response.headers["ETag"]
+      document = Document.create!(organization: organizations.is, space: space, title: "Added later")
+
+      get "/api/v2/spaces/#{space.id}", params: {include: "documents"}, headers: headers.merge("If-None-Match" => etag)
+      expect(response).to have_http_status(:not_modified)
+
+      space.update!(hierarchy: space.hierarchy + [{"id" => document.id, "children" => []}])
+      get "/api/v2/spaces/#{space.id}", params: {include: "documents"}, headers: headers.merge("If-None-Match" => etag)
+      expect(response).to have_http_status(:ok)
+    end
+  end
+
+  describe "GET /api/v2/spaces?archived=true" do
+    it "lists the archived spaces for a manager, and only those" do
+      get "/api/v2/spaces", params: {archived: "true"}, headers: headers
+
+      ids = response.parsed_body["data"].map { |space| space["id"] }
+      expect(ids).to include(spaces.is_archived.id)
+      expect(ids).not_to include(spaces.is_default.id)
+    end
+  end
+
+  describe "PATCH /api/v2/spaces/:id" do
+    let(:space) { Space.create!(organization: organizations.is, name: "To change", access_mode: :public) }
+
+    it "renames the space and changes its access mode" do
+      patch "/api/v2/spaces/#{space.id}", params: {name: "Changed", access_mode: "restricted"}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body).to include("name" => "Changed", "access_mode" => "restricted")
+      expect(space.reload).to have_attributes(name: "Changed", access_mode: "restricted")
+    end
+
+    it "archives and unarchives with archived: true and false" do
+      patch "/api/v2/spaces/#{space.id}", params: {archived: true}, as: :json, headers: headers
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["archived"]).to be(true)
+      expect(space.reload).to be_archived
+
+      patch "/api/v2/spaces/#{space.id}", params: {archived: false}, as: :json, headers: headers
+      expect(response.parsed_body["archived"]).to be(false)
+      expect(space.reload).not_to be_archived
+    end
+
+    it "treats archived: true on an archived space as nothing to do" do
+      space.update!(archived: true)
+
+      patch "/api/v2/spaces/#{space.id}", params: {archived: true}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:ok)
+    end
+
+    it "takes only a real boolean for archived" do
+      patch "/api/v2/spaces/#{space.id}", params: {archived: "false"}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body["detail"]).to eq("archived must be true or false.")
+      expect(space.reload).not_to be_archived
+    end
+
+    it "rejects a field it doesn't know, and a blank name" do
+      patch "/api/v2/spaces/#{space.id}", params: {nmae: "Typo"}, as: :json, headers: headers
+      expect(response.parsed_body).to include("type" => end_with("/unknown-fields"), "fields" => ["nmae"])
+
+      patch "/api/v2/spaces/#{space.id}", params: {name: ""}, as: :json, headers: headers
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.parsed_body["type"]).to end_with("/validation-failed")
+      expect(space.reload.name).to eq("To change")
+    end
+
+    it "does not let a member who isn't a manager archive a space" do
+      stefan_token = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_stefan, title: "v2 spec stefan")
+
+      patch "/api/v2/spaces/#{space.id}", params: {archived: true}, as: :json, headers: {"Authorization" => "Bearer #{stefan_token.encrypted_token}"}
+
+      expect(response).to have_http_status(:forbidden)
+      expect(space.reload).not_to be_archived
+    end
+
+    it "needs the write scope" do
+      read_only = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scopes: %w[read])
+
+      patch "/api/v2/spaces/#{space.id}", params: {name: "No"}, as: :json, headers: {"Authorization" => "Bearer #{read_only.encrypted_token}"}
+
+      expect(response).to have_http_status(:forbidden)
+      expect(space.reload.name).to eq("To change")
+    end
+  end
+
   describe "POST /api/v2/spaces" do
     it "takes a flat body and answers 201 with the space" do
       post "/api/v2/spaces", params: {name: "From v2"}, as: :json, headers: headers

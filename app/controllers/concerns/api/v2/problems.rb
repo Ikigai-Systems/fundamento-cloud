@@ -76,6 +76,14 @@ module Api
         )
       end
 
+      # Around filter for actions whose service refuses what it cannot make sense of with an
+      # ArgumentError that says what is wrong: that is a 422 with the message.
+      def report_argument_errors
+        yield
+      rescue ArgumentError => error
+        render_problem(:invalid_request, 422, "Invalid request", error.message)
+      end
+
       def render_problem(slug, status, title, detail, headers: {}, **extra)
         headers.each { |name, value| response.headers[name] = value }
         body = {type: "#{TYPE_BASE}/#{slug.to_s.tr("_", "-")}", title: title, status: status, detail: detail, request_id: request.request_id}.merge(extra)
