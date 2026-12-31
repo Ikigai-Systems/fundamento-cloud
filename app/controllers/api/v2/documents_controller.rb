@@ -139,12 +139,6 @@ module Api
         raise Problems::InvalidParameter.new(:updated_since, "updated_since must be an ISO 8601 time.")
       end
 
-      def report_argument_errors
-        yield
-      rescue ArgumentError => error
-        render_problem(:invalid_request, 422, "Invalid request", error.message)
-      end
-
       def filter(documents)
         if params[:space_id].present?
           space = current_organization.spaces.find(params[:space_id])

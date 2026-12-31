@@ -15,22 +15,29 @@ class SpaceBlueprint < Blueprinter::Base
     end
   end
 
+  # The v2 API: the tree is opt-in (see Api::V2::SpacesController) and has no npi.
+  view :v2_with_documents do
+    field :documents do |space|
+      SpaceBlueprint.serialize_hierarchy(space, npi: false)
+    end
+  end
+
   view :mcp do
     field :documents do |space|
       SpaceBlueprint.serialize_hierarchy(space)
     end
   end
 
-  def self.serialize_hierarchy(space)
+  def self.serialize_hierarchy(space, npi: true)
     # Only id, title, icon and color are serialised below; skip the sync blob and the
     # has_versions subquery entirely.
     documents_by_id = space
       .documents_from_hierarchy(scope: space.documents.select(:id, :title, *HasIcon::COLUMNS, *HasColor::COLUMNS))
       .index_by(&:id)
-    serialize_hierarchy_nodes(space.hierarchy, documents_by_id)
+    serialize_hierarchy_nodes(space.hierarchy, documents_by_id, npi:)
   end
 
-  def self.serialize_hierarchy_nodes(nodes, documents_by_id)
+  def self.serialize_hierarchy_nodes(nodes, documents_by_id, npi: true)
     Array(nodes).flat_map do |node|
       document = documents_by_id[node["id"]]
       children = node["children"] || []
@@ -38,16 +45,18 @@ class SpaceBlueprint < Blueprinter::Base
       # Orphaned hierarchy entry: promote its children, matching SpaceSidebarTree#build.
       # Previously documents_from_hierarchy spliced these out in memory before we got
       # here, so an unhandled nil raised NoMethodError.
-      next serialize_hierarchy_nodes(children, documents_by_id) if document.nil?
+      next serialize_hierarchy_nodes(children, documents_by_id, npi:) if document.nil?
 
-      [{
+      node = {
         id: document.id,
-        npi: document.id, # FIXME: something still depends on this but we should refactor it
         title: document.title,
         icon: document.icon&.as_json,
         color: document.color,
-        children: serialize_hierarchy_nodes(children, documents_by_id),
-      }]
+        children: serialize_hierarchy_nodes(children, documents_by_id, npi:),
+      }
+      node[:npi] = document.id if npi # FIXME: something still depends on this in v1 and the editor, but we should refactor it
+
+      [node]
     end
   end
 end
