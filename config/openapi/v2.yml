@@ -1053,7 +1053,11 @@ components:
       properties:
         node_id: {type: string}
         target_type: {type: string, enum: [Document, Table, User]}
-        target_id: {$ref: "#/components/schemas/Id"}
+        target_id:
+          description: The id of what is linked to; null for a mention whose target is gone.
+          oneOf:
+            - {$ref: "#/components/schemas/Id"}
+            - {type: "null"}
         title: {type: string}
     ObjectReferenceList:
       allOf:

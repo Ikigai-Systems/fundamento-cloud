@@ -65,4 +65,28 @@ RSpec.describe "Api::V2::Users", type: :request do
       expect(response.media_type).to eq("application/problem+json")
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    it "stamps when the token was last used" do
+      expect { get "/api/v2/users/#{users.pawel.id}", headers: headers }.to change { token.reload.used_at }
+    end
+
+    it "answers 401 to a token it does not know, a header of another scheme, an empty one and none" do
+      [{"Authorization" => "Bearer invalid_token_123"}, {"Authorization" => "InvalidFormat #{token.encrypted_token}"}, {"Authorization" => ""}, {}].each do |bad|
+        get "/api/v2/users/#{users.pawel.id}", headers: bad
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+
+    it "answers 404 for someone of another organization and for an id that does not exist" do
+      get "/api/v2/users/#{users.john.id}", headers: headers
+      expect(response).to have_http_status(:not_found)
+
+      get "/api/v2/users/999999", headers: headers
+      expect(response).to have_http_status(:not_found)
+      expect(response.media_type).to eq("application/problem+json")
+    end
+  end
 end

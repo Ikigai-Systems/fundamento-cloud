@@ -417,4 +417,399 @@ RSpec.describe "Api::V2::Documents", type: :request do
       expect(document.reload.title).not_to eq("Nope")
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well: the same behaviour, in v2 shapes.
+  describe "what v1 already did" do
+    def post_document(**body)
+      post "/api/v2/documents", params: {space_id: space.id}.merge(body), as: :json, headers: headers
+    end
+
+    def patch_document(target = document, **body)
+      patch "/api/v2/documents/#{target.id}", params: body, as: :json, headers: headers
+    end
+
+    def docx(name = "Volume-2-Terms-of-Reference.docx", type = "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+      Rack::Test::UploadedFile.new(file_fixture("pandoc/#{name}"), type)
+    end
+
+    describe "reading" do
+      it "gives the icon apart from the title, and the color and tags" do
+        document.update!(title: "🔥 Hot Topic", color: "blue")
+        TagsService.new(object: document, organization: organizations.is).update_tags(["blog"])
+
+        get "/api/v2/documents/#{document.id}", headers: headers
+
+        expect(response.parsed_body).to include("title" => "Hot Topic", "icon" => {"type" => "emoji", "value" => "🔥"}, "color" => "blue", "tags" => ["#blog"])
+      end
+
+      it "always has a color, empty when there is none" do
+        get "/api/v2/documents/#{document.id}", headers: headers
+
+        expect(response.parsed_body).to have_key("color")
+      end
+
+      it "gives the Markdown as written, without HTML escaping" do
+        sample = "Tom & \"Jerry\" <b>bold</b> it's `a < b`\n\n> quote"
+        allow(BlocknoteConverterService).to receive(:blocks_to_markdown).and_return(sample)
+
+        get "/api/v2/documents/#{document.id}.md?block_ids=false", headers: headers
+
+        expect(response.body).to eq(sample)
+      end
+
+      describe "frontmatter" do
+        let(:markdown) { "# Hello World\n\nThis is markdown content." }
+
+        before { allow(BlocknoteConverterService).to receive(:blocks_to_markdown).and_return(markdown) }
+
+        def style_document!
+          document.assign_title_and_icon(title: "Plan: Q4 \"launch\" #1", icon: "🔥")
+          document.assign_color("indigo")
+          document.save!
+          TagsService.new(object: document, organization: organizations.is).update_tags(["blog", "ikigai/blog"])
+        end
+
+        it "is left out by default" do
+          style_document!
+
+          get "/api/v2/documents/#{document.id}.md?block_ids=false", headers: headers
+
+          expect(response.body).to eq(markdown)
+        end
+
+        it "carries the title, tags, icon and color when asked" do
+          style_document!
+
+          get "/api/v2/documents/#{document.id}.md?frontmatter=true&block_ids=false", headers: headers
+
+          body, data = Class.new { include MarkdownFrontmatter }.new.extract_frontmatter(response.body)
+          expect(data).to eq("title" => "Plan: Q4 \"launch\" #1", "tags" => ["blog", "ikigai/blog"], "fundamento/icon" => "🔥", "fundamento/color" => "indigo")
+          expect(body).to eq(markdown)
+          expect(response.body).to end_with("---\n\n#{markdown}")
+        end
+
+        it "keeps < and & raw in the title" do
+          document.update!(title: "Fish & <Chips>")
+
+          get "/api/v2/documents/#{document.id}.md?frontmatter=true&block_ids=false", headers: headers
+
+          _body, data = Class.new { include MarkdownFrontmatter }.new.extract_frontmatter(response.body)
+          expect(data["title"]).to eq("Fish & <Chips>")
+        end
+
+        %w[1 yes false TRUE].each do |value|
+          it "is off for frontmatter=#{value}" do
+            style_document!
+
+            get "/api/v2/documents/#{document.id}.md?frontmatter=#{value}&block_ids=false", headers: headers
+
+            expect(response.body).to eq(markdown)
+          end
+        end
+
+        it "is ignored when the content is asked for as blocks" do
+          style_document!
+
+          get "/api/v2/documents/#{document.id}?content_format=blocks", headers: headers
+          plain = response.parsed_body["content"]
+          get "/api/v2/documents/#{document.id}?content_format=blocks&frontmatter=true", headers: headers
+
+          expect(response.parsed_body["content"]).to eq(plain)
+        end
+      end
+
+      it "gives the latest version of a document that has versions, as Markdown too, when it is the saved one asked for" do
+        with_saved_version
+
+        get "/api/v2/documents/#{document.id}?source=saved_version&content_format=blocks", headers: headers
+        expect(response.parsed_body["content"]["body"]).to eq(saved)
+
+        get "/api/v2/documents/#{document.id}.md?source=saved_version&block_ids=false", headers: headers
+        expect(response.body).to include("Saved text")
+      end
+
+      it "answers 404 for an id that does not exist" do
+        get "/api/v2/documents/invalid-id", headers: headers
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.parsed_body["type"]).to end_with("/not-found")
+      end
+
+      it "answers 401 without a token" do
+        get "/api/v2/documents/#{document.id}"
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      it "lists the documents of a space" do
+        get "/api/v2/documents", params: {space_id: space.id}, headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body["data"].map { |d| d["id"] }).to include(document.id)
+      end
+    end
+
+    describe "creating" do
+      it "takes an icon" do
+        post_document(title: "Roadmap", icon: "🗺️", markdown: "Plans")
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body).to include("title" => "Roadmap", "icon" => {"type" => "emoji", "value" => "🗺️"})
+      end
+
+      it "defaults the title to Untitled" do
+        post_document(markdown: "Test Content")
+
+        expect(response.parsed_body["title"]).to eq("Untitled")
+      end
+
+      it "takes a color, and refuses an unknown one without creating a document" do
+        post_document(markdown: "text", color: "Teal")
+        expect(response.parsed_body["color"]).to eq("teal")
+
+        expect { post_document(markdown: "text", color: "chartreuse") }.not_to change(Document, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "makes tags of the frontmatter, in the space, and leaves the frontmatter out of the content" do
+        allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_call_original
+
+        expect { post_document(title: "Tagged", markdown: file_fixture("documents/with_tags_frontmatter.md").read) }
+          .to change(Document, :count).by(1).and change(Tag, :count).by(3).and change(ObjectTag, :count).by(3)
+
+        created = Document.find(response.parsed_body["id"])
+        expect(created.tags.pluck(:name)).to contain_exactly("rok/2024/05", "osobiste/refleksje", "osobiste/rozwój")
+        expect(created.tags.map(&:space).uniq).to eq([space])
+        expect(BlocknoteConverterService).to have_received(:markdown_to_blocks) do |markdown|
+          expect(markdown).not_to include("tags:")
+          expect(markdown).to include("# Hello World")
+        end
+      end
+
+      it "makes no tags of a frontmatter without any" do
+        expect { post_document(title: "Plain", markdown: file_fixture("documents/no_tags_frontmatter.md").read) }.not_to change(Tag, :count)
+
+        expect(response).to have_http_status(:created)
+      end
+
+      it "reuses the tags that exist" do
+        post_document(title: "First", markdown: file_fixture("documents/reuse_tags.md").read)
+
+        expect { post_document(title: "Second", markdown: file_fixture("documents/reuse_tags.md").read) }.not_to change(Tag, :count)
+      end
+
+      it "keeps a list between two --- lines as content instead of failing" do
+        markdown = "---\n- just\n- a list\n---\n# Hello\n"
+        allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_call_original
+
+        expect { post_document(title: "Rules", markdown: markdown) }.to change(Document, :count).by(1).and change(Tag, :count).by(0)
+
+        expect(response).to have_http_status(:created)
+        expect(BlocknoteConverterService).to have_received(:markdown_to_blocks).with(markdown)
+      end
+
+      it "puts the document at the root of the space when it has no parent" do
+        post_document(title: "Root Document", markdown: "Test Content")
+
+        expect(space.reload.hierarchy).to include(hash_including("id" => response.parsed_body["id"]))
+      end
+
+      it "writes the author on the version" do
+        post_document(title: "With Author", markdown: "Content")
+
+        expect(Document.find(response.parsed_body["id"]).versions.last.created_by).to eq(users.pawel)
+      end
+
+      it "answers 404 for a parent that does not exist" do
+        post_document(title: "Orphan", markdown: "text", parent_id: "invalid-id")
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "answers 404 for a space that does not exist" do
+        post "/api/v2/documents", params: {space_id: "invalid-id", markdown: "text"}, as: :json, headers: headers
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "answers 401 without a token" do
+        post "/api/v2/documents", params: {space_id: space.id, markdown: "text"}, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+
+      describe "from a file" do
+        it "converts a DOCX file, titled by its name" do
+          expect { post "/api/v2/documents", params: {space_id: space.id, file: docx}, headers: headers }
+            .to change(Document, :count).by(1).and change(Version, :count).by(1)
+
+          expect(response).to have_http_status(:created)
+          expect(response.parsed_body["title"]).to eq("Volume-2-Terms-of-Reference")
+        end
+
+        it "takes the title and color it is given" do
+          post "/api/v2/documents", params: {space_id: space.id, file: docx, title: "Imported DOCX Document", color: "Teal"}, headers: headers
+
+          expect(response.parsed_body).to include("title" => "Imported DOCX Document", "color" => "teal")
+        end
+
+        it "converts an ODT file" do
+          odt = docx("Volume-2-Terms-of-Reference.odt", "application/vnd.oasis.opendocument.text")
+
+          expect { post "/api/v2/documents", params: {space_id: space.id, file: odt}, headers: headers }.to change(Document, :count).by(1)
+
+          expect(response).to have_http_status(:created)
+        end
+
+        it "refuses a PDF and a file of a type it does not know, naming the file" do
+          [docx("Volume-2-Terms-of-Reference.pdf", "application/pdf"), docx("malware.exe", "application/octet-stream")].each do |file|
+            expect { post "/api/v2/documents", params: {space_id: space.id, file: file}, headers: headers }.not_to change(Document, :count)
+
+            expect(response).to have_http_status(:unprocessable_content)
+            expect(response.body).to include("Unsupported file type")
+          end
+        end
+      end
+    end
+
+    describe "updating" do
+      it "writes the author on the new version" do
+        patch_document(markdown: "Updated Content", sync_version: document.sync_version)
+
+        expect(document.reload.versions.last.created_by).to eq(users.pawel)
+      end
+
+      it "replaces the content, which is then what a live read gives" do
+        patch_document(markdown: "# Updated Content", sync_version: document.sync_version)
+
+        expect(response).to have_http_status(:ok)
+        expect(document.reload.content.sync).to be_present
+        expect(response.parsed_body["content"]["body"]).to include("Updated Content")
+      end
+
+      it "replaces the tags with those of the frontmatter" do
+        initial = space.tags.create!(name: "initial/tag", organization: organizations.is)
+        document.object_tags.create!(tag: initial, organization: organizations.is)
+
+        patch_document(markdown: file_fixture("documents/replace_tags.md").read, sync_version: document.sync_version)
+
+        expect(response).to have_http_status(:ok)
+        expect(document.reload.tags.pluck(:name)).to contain_exactly("new/tag1", "new/tag2")
+      end
+
+      it "makes tags of the frontmatter, and leaves it out of the content" do
+        allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_call_original
+
+        expect { patch_document(markdown: file_fixture("documents/updated_with_tags.md").read, sync_version: document.sync_version) }
+          .to change(Tag, :count).by(2).and change(ObjectTag, :count).by(2)
+
+        expect(document.reload.tags.pluck(:name)).to contain_exactly("updated/tag1", "updated/tag2")
+        expect(BlocknoteConverterService).to have_received(:markdown_to_blocks) do |markdown|
+          expect(markdown).not_to include("tags:")
+          expect(markdown).to include("# Updated Content")
+        end
+      end
+
+      it "renames without making a version" do
+        expect { patch_document(title: "Renamed") }.not_to change(Version, :count)
+
+        expect(response.parsed_body["title"]).to eq("Renamed")
+        expect(document.reload.title).to eq("Renamed")
+      end
+
+      it "refuses a blank title" do
+        patch_document(title: "")
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "sets the icon, and refuses one that is not a single emoji" do
+        patch_document(icon: "🔥")
+        expect(response.parsed_body["icon"]).to eq("type" => "emoji", "value" => "🔥")
+        expect(document.reload.icon).to eq(Icon.emoji("🔥"))
+
+        patch_document(icon: "fire")
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      describe "color" do
+        let(:all_names) { HasColor::NAMES.join(", ") }
+
+        it "sets it by name, ignoring the case, and leaves the title alone" do
+          patch_document(color: "Indigo")
+
+          expect(response.parsed_body["color"]).to eq("indigo")
+          expect(document.reload.color).to eq("indigo")
+          expect(document.title).to eq(documents.draft.title)
+        end
+
+        it "clears it with an empty string" do
+          document.update!(color: "blue")
+
+          patch_document(color: "")
+
+          expect(response.parsed_body["color"]).to be_nil
+          expect(document.reload.color).to be_nil
+        end
+
+        it "leaves it as it was when it is not sent" do
+          document.update!(color: "blue")
+
+          patch_document(title: "Renamed")
+
+          expect(response.parsed_body["color"]).to eq("blue")
+        end
+
+        it "refuses an unknown one, naming the eight colors, and keeps the old one" do
+          document.update!(color: "blue")
+
+          patch_document(color: "chartreuse")
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.body).to include(all_names)
+          expect(document.reload.color).to eq("blue")
+        end
+
+        it "refuses one that is not a string" do
+          [5, true].each do |value|
+            patch_document(color: value)
+
+            expect(response).to have_http_status(:unprocessable_content)
+          end
+          expect(document.reload.color).to be_nil
+        end
+
+        it "refuses someone who cannot edit the document, and keeps the color" do
+          private_space = organizations.is.spaces.create!(name: "Locked Room", access_mode: :private)
+          secret = private_space.documents.create!(title: "Secret", organization: organizations.is, color: "blue")
+
+          patch "/api/v2/documents/#{secret.id}", params: {color: "crimson"}, as: :json, headers: stefan_headers
+
+          expect(response).to have_http_status(:not_found)
+          expect(secret.reload.color).to eq("blue")
+        end
+      end
+
+      it "answers 422 when the Markdown cannot be converted" do
+        allow(BlocknoteConverterService).to receive(:markdown_to_blocks).and_raise(BlocknoteConverterService::ConversionError.new("Conversion failed"))
+
+        patch_document(markdown: "Updated Content", sync_version: document.sync_version)
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["type"]).to end_with("/conversion-failed")
+      end
+
+      it "answers 404 for an id that does not exist" do
+        patch "/api/v2/documents/invalid-id", params: {title: "x"}, as: :json, headers: headers
+
+        expect(response).to have_http_status(:not_found)
+      end
+
+      it "answers 401 without a token" do
+        patch "/api/v2/documents/#{document.id}", params: {title: "x"}, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
+    end
+  end
 end

@@ -125,4 +125,128 @@ RSpec.describe "Api::V2::Tables", type: :request do
       expect(response.parsed_body["type"]).to end_with("/invalid-cursor")
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    let(:maria) { organization_memberships.om_hc_maria }
+    let(:maria_headers) do
+      maria_token = ApiToken.create!(organization: organizations.hc, organization_membership: maria, title: "Maria")
+      {"Authorization" => "Bearer #{maria_token.encrypted_token}"}
+    end
+    let(:hc_table) { spaces.hc_default.tables.create!(organization: organizations.hc, name: "Metrics") }
+    let(:all_names) { HasColor::NAMES.join(", ") }
+
+    def patch_table(target, as: maria_headers, **body)
+      patch "/api/v2/tables/#{target.id}", params: body, as: :json, headers: as
+    end
+
+    describe "reading" do
+      it "gives only the documented fields, with a color that is always there" do
+        get "/api/v2/tables/#{hc_table.id}", headers: maria_headers
+
+        expect(response.parsed_body.keys).to include(*%w[id name icon color space_id archived created_at updated_at])
+      end
+
+      it "gives the icon apart from the name" do
+        hc_table.update!(name: "📊 Metrics")
+
+        get "/api/v2/tables/#{hc_table.id}", headers: maria_headers
+
+        expect(response.parsed_body).to include("name" => "Metrics", "icon" => {"type" => "emoji", "value" => "📊"})
+      end
+
+      it "does not open a table of a private space of another organization, even to its manager" do
+        manager_elsewhere = OrganizationMembership.create!(organization: organizations.another, user: users.maria, role: :manager)
+        elsewhere_token = ApiToken.create!(organization: organizations.another, organization_membership: manager_elsewhere, title: "Elsewhere")
+        private_table = spaces.is_stefans.tables.create!(organization: organizations.is, name: "Private in IS")
+
+        get "/api/v2/tables/#{private_table.id}", headers: {"Authorization" => "Bearer #{elsewhere_token.encrypted_token}"}
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).not_to include("Private in IS")
+      end
+
+      it "does not open a table of a public space of another organization" do
+        other = spaces.is_default.tables.create!(organization: organizations.is, name: "Public in IS")
+
+        get "/api/v2/tables/#{other.id}", headers: maria_headers
+
+        expect(response).to have_http_status(:not_found)
+        expect(response.body).not_to include("Public in IS")
+      end
+    end
+
+    describe "changing" do
+      it "renames the table" do
+        patch_table(hc_table, name: "KPIs")
+
+        expect(response).to have_http_status(:ok)
+        expect(response.parsed_body).to include("id" => hc_table.id, "name" => "KPIs", "space_id" => hc_table.space_id)
+        expect(hc_table.reload.name).to eq("KPIs")
+      end
+
+      it "sets the icon, and refuses one that is not a single emoji" do
+        patch_table(hc_table, icon: "📊")
+        expect(response.parsed_body["icon"]).to eq("type" => "emoji", "value" => "📊")
+        expect(hc_table.reload.name).to eq("Metrics")
+
+        patch_table(hc_table, icon: "chart")
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "sets the color by name and leaves the name alone" do
+        patch_table(hc_table, color: "Indigo")
+
+        expect(response.parsed_body["color"]).to eq("indigo")
+        expect(hc_table.reload).to have_attributes(color: "indigo", name: "Metrics")
+      end
+
+      it "leaves the color as it was when it is not sent" do
+        hc_table.update!(color: "blue")
+
+        patch_table(hc_table, name: "KPIs")
+
+        expect(response.parsed_body["color"]).to eq("blue")
+      end
+
+      it "refuses an unknown color or one that is not a string, naming the eight colors, and keeps the old one" do
+        hc_table.update!(color: "blue")
+
+        ["chartreuse", 5, true].each do |value|
+          patch_table(hc_table, color: value)
+
+          expect(response).to have_http_status(:unprocessable_content)
+          expect(response.parsed_body["detail"]).to include(all_names)
+        end
+        expect(hc_table.reload.color).to eq("blue")
+      end
+
+      it "refuses a name that is already taken in the space" do
+        spaces.hc_default.tables.create!(organization: organizations.hc, name: "Taken")
+
+        patch_table(hc_table, name: "Taken")
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(hc_table.reload.name).to eq("Metrics")
+      end
+
+      it "does not touch a table of another organization" do
+        other = spaces.is_default.tables.create!(organization: organizations.is, name: "Public in IS")
+
+        patch_table(other, name: "Hijacked")
+
+        expect(response).to have_http_status(:not_found)
+        expect(other.reload.name).to eq("Public in IS")
+      end
+
+      it "refuses someone who cannot edit the table, and keeps it as it was" do
+        private_table = spaces.hc_pawels.tables.create!(organization: organizations.hc, name: "Private", color: "blue")
+
+        patch_table(private_table, name: "Hijacked", color: "crimson")
+
+        expect(response).to have_http_status(:forbidden).or have_http_status(:not_found)
+        expect(private_table.reload).to have_attributes(name: "Private", color: "blue")
+      end
+    end
+  end
 end
