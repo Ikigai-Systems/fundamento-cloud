@@ -16,12 +16,9 @@ RSpec.describe "Api::V2::Users", type: :request do
     end
 
     it "keeps out people who are only in another organization" do
-      outsider = organizations.hc.users.where.not(id: organizations.is.users.select(:id)).first
-      skip "no user exists only in the other organization" unless outsider
-
       get "/api/v2/users", headers: headers
 
-      expect(response.parsed_body["data"].map { |user| user["id"] }).not_to include(outsider.id)
+      expect(response.parsed_body["data"].map { |user| user["id"] }).not_to include(users.john.id)
     end
 
     it "finds a person by part of the name or email, which is how a mention or assignment looks one up" do
@@ -87,6 +84,16 @@ RSpec.describe "Api::V2::Users", type: :request do
       get "/api/v2/users/999999", headers: headers
       expect(response).to have_http_status(:not_found)
       expect(response.media_type).to eq("application/problem+json")
+    end
+
+    it "shows a colleague by the public fields alone, whatever is stored on the user" do
+      users.stefan.update_columns(session_token: "a-secret-session-token")
+
+      get "/api/v2/users/#{users.stefan.id}", headers: headers
+
+      expect(response.parsed_body.keys).to match_array(%w[id first_name last_name email created_at updated_at])
+      expect(response.parsed_body).to include("first_name" => "Stefan")
+      expect(response.body).not_to include("a-secret-session-token")
     end
   end
 end

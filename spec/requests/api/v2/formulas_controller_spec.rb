@@ -95,5 +95,18 @@ RSpec.describe "Api::V2::Formulas", type: :request do
       post "/api/v2/formulas/eval", params: {formula: "1 + 1"}, as: :json
       expect(response).to have_http_status(:unauthorized)
     end
+
+    it "calls a function with several arguments" do
+      post "/api/v2/formulas/eval", params: {formula: 'Concatenate("hello", " ", "world")'}, as: :json, headers: headers
+
+      expect(response.parsed_body["result"]).to eq("hello world")
+    end
+
+    it "answers a formula that does not parse as a 422 problem with the reason" do
+      post "/api/v2/formulas/eval", params: {formula: "InvalidFunction(((("}, as: :json, headers: headers
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.parsed_body).to include("type" => end_with("/formula-error"), "detail" => be_present)
+    end
   end
 end

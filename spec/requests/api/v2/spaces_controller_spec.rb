@@ -456,5 +456,33 @@ RSpec.describe "Api::V2::Spaces", type: :request do
       expect(response).to have_http_status(:forbidden)
       expect(spaces.is_default.reload).not_to be_archived
     end
+
+    it "does not let a member who is not a manager unarchive a space, nor ask for a state it already has" do
+      organization_memberships.om_is_pawel.update!(role: :member)
+
+      patch "/api/v2/spaces/#{spaces.is_archived.id}", params: {archived: false}, as: :json, headers: headers
+      expect(response).to have_http_status(:forbidden)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(spaces.is_archived.reload).to be_archived
+
+      patch "/api/v2/spaces/#{spaces.is_archived.id}", params: {archived: true}, as: :json, headers: headers
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "gives the timestamps on the list and on the space, with or without its documents" do
+      get "/api/v2/spaces", headers: headers
+      expect(response.parsed_body["data"].first).to include("created_at" => be_present, "updated_at" => be_present)
+
+      ["", "?include=documents"].each do |query|
+        get "/api/v2/spaces/#{spaces.is_default.id}#{query}", headers: headers
+        expect(response.parsed_body).to include("created_at" => be_present, "updated_at" => be_present)
+      end
+    end
+
+    it "says why a taken name is refused" do
+      post_space(name: spaces.is_default.name)
+
+      expect(response.parsed_body["errors"]["name"].join).to match(/has already been taken/i)
+    end
   end
 end

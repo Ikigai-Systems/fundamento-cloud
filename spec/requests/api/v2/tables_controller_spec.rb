@@ -39,6 +39,23 @@ RSpec.describe "Api::V2::Tables", type: :request do
       expect(body).not_to have_key("rows")
     end
 
+    it "gives a select column the options its rows use, like v1 did, and the ETag follows the rows" do
+      status = table.columns.create!(name: "Status", kind: :select, previous_column: table.columns_in_order.last, organization_id: table.organization_id)
+      table.add_row(nil, "Status" => "open")
+      table.add_row(nil, "Status" => "closed")
+
+      get "/api/v2/tables/#{table.id}", headers: headers
+      etag = response.headers["ETag"]
+
+      column = response.parsed_body["columns"].find { |c| c["id"] == status.id }
+      expect(column["options"]).to eq([{"value" => "open", "name" => "open"}, {"value" => "closed", "name" => "closed"}])
+
+      table.add_row(nil, "Status" => "blocked")
+      get "/api/v2/tables/#{table.id}", headers: headers.merge("If-None-Match" => etag)
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["columns"].find { |c| c["id"] == status.id }["options"].map { |o| o["value"] }).to include("blocked")
+    end
+
     it "finds a table by id only, never by name" do
       get "/api/v2/tables/#{CGI.escape(table.name)}", headers: headers
 
@@ -244,8 +261,34 @@ RSpec.describe "Api::V2::Tables", type: :request do
 
         patch_table(private_table, name: "Hijacked", color: "crimson")
 
-        expect(response).to have_http_status(:forbidden).or have_http_status(:not_found)
+        expect(response).to have_http_status(:not_found)
         expect(private_table.reload).to have_attributes(name: "Private", color: "blue")
+      end
+
+      it "answers 403, and changes nothing, to someone who can see the table but not change it" do
+        restricted = organizations.hc.spaces.create!(name: "Read only room", access_mode: :restricted)
+        locked = restricted.tables.create!(organization: organizations.hc, name: "Locked", color: "blue")
+
+        patch_table(locked, name: "Hijacked", color: "crimson")
+
+        expect(response).to have_http_status(:forbidden)
+        expect(locked.reload).to have_attributes(name: "Locked", color: "blue")
+      end
+
+      it "always has a color in the answer to a change, nil when there is none" do
+        patch_table(hc_table, name: "KPIs")
+
+        expect(response.parsed_body).to have_key("color")
+        expect(response.parsed_body["color"]).to be_nil
+      end
+
+      it "removes the color with an empty string, in the record too" do
+        hc_table.update!(color: "blue")
+
+        patch_table(hc_table, color: "")
+
+        expect(response.parsed_body).to have_key("color")
+        expect(hc_table.reload.color).to be_nil
       end
     end
   end

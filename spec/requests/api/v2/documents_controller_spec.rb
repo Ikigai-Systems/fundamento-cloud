@@ -811,5 +811,131 @@ RSpec.describe "Api::V2::Documents", type: :request do
         expect(response).to have_http_status(:unauthorized)
       end
     end
+
+    describe "what v1 pinned and a v2 client still needs" do
+      let(:hc_headers) do
+        hc_token = ApiToken.create!(organization: organizations.hc, organization_membership: organization_memberships.om_hc_pawel, title: "HC")
+        {"Authorization" => "Bearer #{hc_token.encrypted_token}"}
+      end
+
+      it "lists exactly the documents of the space, in title order, each with the same keys" do
+        get "/api/v2/documents", params: {space_id: space.id}, headers: headers
+
+        data = response.parsed_body["data"]
+        expect(data.map { |d| d["id"] }).to eq(space.documents.kept.order(:title, :id).pluck(:id))
+        expect(data).to all(include("id", "title", "created_at", "updated_at", "icon", "color", "space_id", "parent_id", "tags"))
+        expect(data).to all(have_key("color"))
+      end
+
+      it "answers 401 to a list without a token, and 403 to a read-only token that creates" do
+        get "/api/v2/documents"
+        expect(response).to have_http_status(:unauthorized)
+
+        read_only = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scopes: %w[read])
+        expect { post "/api/v2/documents", params: {space_id: space.id, markdown: "x"}, as: :json, headers: {"Authorization" => "Bearer #{read_only.encrypted_token}"} }
+          .not_to change(Document, :count)
+        expect(response).to have_http_status(:forbidden)
+        expect(response.parsed_body["type"]).to end_with("/insufficient-scope")
+      end
+
+      it "gives the timestamps on a read, on a create and on a change" do
+        get "/api/v2/documents/#{document.id}", headers: headers
+        expect(response.parsed_body).to include("created_at" => be_present, "updated_at" => be_present)
+
+        patch_document(title: "Renamed")
+        expect(response.parsed_body).to include("created_at" => be_present, "updated_at" => be_present)
+
+        post_document(title: "New", markdown: "text")
+        expect(response.parsed_body).to include("created_at" => be_present, "updated_at" => be_present)
+      end
+
+      it "makes a version when a document is made with content, and when its content is replaced" do
+        expect { post_document(title: "With content", markdown: "# Hello") }.to change(Document, :count).by(1).and change(Version, :count).by(1)
+        expect(Document.find(response.parsed_body["id"]).versions.count).to eq(1)
+
+        expect { patch_document(markdown: "# Replaced", sync_version: document.sync_version) }.to change(Version, :count).by(1)
+        expect(response.parsed_body["title"]).to eq(document.title)
+        expect(response.parsed_body["updated_at"]).to be_present
+      end
+
+      it "makes a document of empty Markdown, with nothing to sync yet" do
+        post_document(title: "Empty", markdown: "")
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body).to include("source" => "live", "sync_version" => 0)
+      end
+
+      it "does not write in a space of another organization, and says it is not found" do
+        expect { post "/api/v2/documents", params: {space_id: space.id, markdown: "x"}, as: :json, headers: hc_headers }.not_to change(Document, :count)
+        expect(response).to have_http_status(:not_found)
+        expect(response.parsed_body["type"]).to end_with("/not-found")
+
+        patch "/api/v2/documents/#{document.id}", params: {markdown: "x", sync_version: document.sync_version}, as: :json, headers: hc_headers
+        expect(response).to have_http_status(:not_found)
+        patch "/api/v2/documents/#{document.id}", params: {title: "Hijacked"}, as: :json, headers: hc_headers
+        expect(response).to have_http_status(:not_found)
+        expect(document.reload.title).to eq(documents.draft.title)
+      end
+
+      it "answers 403, and creates nothing, to someone who can see a space but not change it" do
+        restricted = organizations.is.spaces.create!(name: "Read only room", access_mode: :restricted)
+
+        expect { post "/api/v2/documents", params: {space_id: restricted.id, markdown: "x"}, as: :json, headers: stefan_headers }.not_to change(Document, :count)
+
+        expect(response).to have_http_status(:forbidden)
+      end
+
+      it "reads a tag set as it is written, and reuses the tags that exist" do
+        existing = space.tags.create!(name: "existing/tag", organization: organizations.is)
+        post_document(title: "Tagged", markdown: file_fixture("documents/reuse_tags.md").read)
+        reused = Document.find(response.parsed_body["id"])
+        expect(reused.tags.count).to eq(2)
+
+        expect { post_document(title: "Tagged again", markdown: file_fixture("documents/reuse_tags.md").read) }.not_to change(Tag, :count)
+        expect(Document.find(response.parsed_body["id"]).tags).to include(existing)
+
+        TagsService.new(object: document, organization: organizations.is).update_tags(%w[business important])
+        get "/api/v2/documents/#{document.id}", headers: headers
+        expect(response.parsed_body["tags"]).to contain_exactly("#business", "#important")
+      end
+
+      it "says what is wrong with a request that asks for nothing" do
+        patch_document
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.parsed_body["detail"]).to eq("Provide a title, icon, color, or markdown")
+
+        post_document(title: "No content")
+        expect(response.parsed_body["detail"]).to eq("Either markdown or file must be present")
+      end
+
+      it "says that the content changed since it was read" do
+        stale = document.sync_version
+        patch_document(markdown: "# First", sync_version: stale)
+        patch_document(markdown: "# Second", sync_version: stale)
+
+        expect(response).to have_http_status(:conflict)
+        expect(response.parsed_body["detail"]).to include("changed since you read it")
+      end
+
+      it "puts a document made from a file under a parent" do
+        parent = documents.published
+        space.update!(hierarchy: [{"id" => parent.id, "children" => []}])
+
+        post "/api/v2/documents", params: {space_id: space.id, parent_id: parent.id, file: upload}, headers: headers
+
+        expect(response).to have_http_status(:created)
+        expect(response.parsed_body["parent_id"]).to eq(parent.id)
+        node = space.reload.hierarchy.find { |n| n["id"] == parent.id }
+        expect(node["children"].map { |c| c["id"] }).to include(response.parsed_body["id"])
+      end
+
+      it "gives a Markdown read for the .markdown extension too" do
+        get "/api/v2/documents/#{document.id}.markdown?block_ids=false", headers: headers
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq("text/markdown")
+      end
+    end
   end
 end

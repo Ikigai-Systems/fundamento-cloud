@@ -6,9 +6,11 @@ class TableBlueprint < Blueprinter::Base
   field(:icon) { |table| table.icon&.as_json }
 
   # The v2 API: the table and its column schema (not its rows; those are paged separately).
+  # A select column without options of its own offers the values its rows use, so pass those
+  # rows as `rows`.
   view :v2 do
-    field :columns do |table, _options|
-      table.columns_in_order.map { |column| TableDataBlueprint.serialize_column(column, []) }
+    field :columns do |table, options|
+      table.columns_in_order.map { |column| TableDataBlueprint.serialize_column(column, options[:rows] || []) }
     end
   end
 

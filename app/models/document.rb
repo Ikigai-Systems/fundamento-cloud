@@ -81,8 +81,11 @@ class Document < ApplicationRecord
     end
   end
 
+  # A document nothing was written to yet has no content to convert.
   def to_blocks
-    BlocknoteConverterService.yjs_to_blocks(content&.sync)
+    return [] if content&.sync.nil?
+
+    BlocknoteConverterService.yjs_to_blocks(content.sync)
   end
 
   # The blocks readers see: the live content of a draft, otherwise the latest saved version.
