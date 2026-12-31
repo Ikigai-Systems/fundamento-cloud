@@ -92,6 +92,17 @@ module ImportSessionActions
     nil
   end
 
+  # Files that failed, or are stuck in processing from an interrupted job, go back to uploaded and
+  # the session is processed again.
+  def retry_failed_files!(session)
+    session.import_files.where(status: [:failed, :processing])
+      .update_all(status: ImportFile.statuses[:uploaded], error_message: nil, processed_at: nil)
+
+    session.update!(status: :processing, completed_processing_at: nil)
+
+    ImportSessionOrchestratorJob.perform_later(session)
+  end
+
   def process_manifest_entry(session, entry, existing_files: {}, previously_imported: Set.new)
     import_file = existing_files[entry[:relative_path]] ||
       session.import_files.build(relative_path: entry[:relative_path])
