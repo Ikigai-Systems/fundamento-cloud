@@ -1042,8 +1042,10 @@ components:
     SearchResultList:
       allOf:
         - {$ref: "#/components/schemas/Page"}
-        - properties:
+        - required: [total]
+          properties:
             data: {type: array, items: {$ref: "#/components/schemas/SearchResult"}}
+            total: {type: integer, description: "How many objects match in all, not only on this page."}
       unevaluatedProperties: false
 
     ObjectReference:
