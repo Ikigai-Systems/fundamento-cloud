@@ -11,8 +11,6 @@ module Api
     module CursorPagination
       extend ActiveSupport::Concern
 
-      DEFAULT_LIMIT = 50
-      MAX_LIMIT = 100
       CURSOR_TTL = 1.day
 
       Page = Struct.new(:records, :next_cursor)
@@ -39,9 +37,9 @@ module Api
 
       def page_limit
         requested = params[:limit].presence
-        return DEFAULT_LIMIT unless requested
+        return Limits::API_PAGE_SIZE unless requested
 
-        Integer(requested, exception: false)&.clamp(1, MAX_LIMIT) || raise(Problems::InvalidLimit)
+        Integer(requested, exception: false)&.clamp(1, Limits::API_PAGE_SIZE_MAX) || raise(Problems::InvalidLimit)
       end
 
       def encode_cursor(record, columns)

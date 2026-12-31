@@ -26,6 +26,16 @@ module Api
       # Raised by #paginate when limit is not a whole number.
       class InvalidLimit < StandardError; end
 
+      # Raised for an upload over its limit (see Limits); carries the limit so the answer can name it.
+      class PayloadTooLarge < StandardError
+        attr_reader :max_bytes
+
+        def initialize(max_bytes)
+          @max_bytes = max_bytes
+          super("The upload is larger than #{max_bytes} bytes")
+        end
+      end
+
       # Raised for a query parameter that has a value the endpoint cannot use.
       class InvalidParameter < StandardError
         attr_reader :parameter
@@ -58,8 +68,11 @@ module Api
         rescue_from ActionController::UnknownFormat do
           render_problem(:not_acceptable, 406, "Not acceptable", "This endpoint answers in the formats it lists; ask for one of them.")
         end
+        rescue_from PayloadTooLarge do |error|
+          render_problem(:payload_too_large, 413, "Payload too large", "The file may be at most #{error.max_bytes / 1.megabyte} MB.", max_bytes: error.max_bytes)
+        end
         rescue_from InvalidLimit do
-          render_problem(:invalid_limit, 400, "Invalid limit", "limit must be a whole number from 1 to #{CursorPagination::MAX_LIMIT}.")
+          render_problem(:invalid_limit, 400, "Invalid limit", "limit must be a whole number from 1 to #{Limits::API_PAGE_SIZE_MAX}.")
         end
         rescue_from ActiveRecord::RecordInvalid do |error|
           render_problem(:validation_failed, 422, "Validation failed", error.record.errors.full_messages.to_sentence, errors: error.record.errors.to_hash)

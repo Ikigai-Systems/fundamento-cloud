@@ -86,9 +86,9 @@ class Tables::Column < ApplicationRecord
   def within_table_column_limit
     return if table.blank?
     return if Tables::ChangeRecorder.suppressed?(table)
-    return if table.columns.count < Table::MAX_COLUMNS
+    return if table.columns.count < Limits::TABLE_COLUMNS
 
-    errors.add(:base, "table cannot have more than #{Table::MAX_COLUMNS} columns")
+    errors.add(:base, "table cannot have more than #{Limits::TABLE_COLUMNS} columns")
   end
 
   def table_change_events_for(action)

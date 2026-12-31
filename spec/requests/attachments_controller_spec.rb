@@ -156,6 +156,34 @@ RSpec.describe AttachmentsController, type: :request do
       expect(attachment.parent).to eq(document)
     end
 
+    it "refuses a file over the upload limit with a 413 that names the limit, and stores nothing" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", file.size - 1)
+
+      expect {
+        post attachments_path, params: {attachment: {parent_id: document.id, parent_type: "Document"}, file: file}
+      }.not_to change(Attachment, :count)
+
+      expect(response).to have_http_status(:content_too_large)
+      expect(response.parsed_body).to include("max_bytes" => file.size - 1)
+    end
+
+    it "accepts a file of exactly the limit" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", file.size)
+
+      post attachments_path, params: {attachment: {parent_id: document.id, parent_type: "Document"}, file: file}
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it "refuses an upload whose headers already say it is too large, before reading it" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", 1)
+      stub_const("AttachmentUploadLimit::MULTIPART_OVERHEAD", 0)
+
+      post attachments_path, params: {attachment: {parent_id: document.id, parent_type: "Document"}, file: file}
+
+      expect(response).to have_http_status(:content_too_large)
+    end
+
     it "returns attachment location" do
       post attachments_path, params: {
         attachment: {

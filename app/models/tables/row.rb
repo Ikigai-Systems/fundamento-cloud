@@ -34,9 +34,9 @@ class Tables::Row < ApplicationRecord
     # Bulk paths (import, restore) check the total up front; the cached counter is stale
     # inside their loops, so skip the per-record check there.
     return if Tables::ChangeRecorder.suppressed?(table)
-    return if table.rows.count < Table::MAX_ROWS
+    return if table.rows.count < Limits::TABLE_ROWS
 
-    errors.add(:base, "table cannot have more than #{Table::MAX_ROWS} rows")
+    errors.add(:base, "table cannot have more than #{Limits::TABLE_ROWS} rows")
   end
 
   def table_change_events_for(action)

@@ -18,9 +18,9 @@ class Tables::Cell < ApplicationRecord
   private
 
   def value_within_length_limit
-    return if value.nil? || value.length <= Table::MAX_CELL_VALUE_LENGTH
+    return if value.nil? || value.length <= Limits::TABLE_CELL_CHARS
 
-    errors.add(:value, "is longer than #{Table::MAX_CELL_VALUE_LENGTH} characters")
+    errors.add(:value, "is longer than #{Limits::TABLE_CELL_CHARS} characters")
   end
 
   def table_change_events_for(action)

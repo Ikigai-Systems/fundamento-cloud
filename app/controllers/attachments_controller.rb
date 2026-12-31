@@ -1,6 +1,8 @@
 class AttachmentsController < ApplicationController
   include EnsureOrganization
 
+  include AttachmentUploadLimit
+
   after_action :verify_authorized
 
   def show
@@ -53,6 +55,11 @@ class AttachmentsController < ApplicationController
   end
 
   protected
+
+  # The editor shows a failed upload; the JSON says why.
+  def upload_too_large!(max_bytes)
+    render json: {error: "The file may be at most #{max_bytes / 1.megabyte} MB.", max_bytes: max_bytes}, status: :content_too_large
+  end
 
   def attachment_params
     params.require(:attachment).permit(

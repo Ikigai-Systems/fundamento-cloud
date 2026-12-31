@@ -6,15 +6,13 @@ class ReadTableTool < ApplicationTool
               "Each row is keyed by column id; the column schema maps ids to names. " \
               "For large tables call repeatedly with offset to page through results."
 
-  MAX_LIMIT = 1000
-  DEFAULT_LIMIT = 100
 
   input_schema(
     properties: {
       table_id: { type: :string, description: "Table id or name." },
       space_id: { type: :string, description: "Optional space id to disambiguate by-name lookups." },
       evaluate_formulas: { type: :boolean, description: "When true (default), formula columns are evaluated; otherwise raw values are returned." },
-      limit: { type: :integer, description: "Maximum rows to return. Defaults to 100, capped at 1000." },
+      limit: { type: :integer, description: "Maximum rows to return. Defaults to #{Limits::MCP_TABLE_ROWS}, capped at #{Limits::MCP_TABLE_ROWS_MAX}." },
       offset: { type: :integer, description: "Number of rows to skip. Defaults to 0." }
     },
     required: [:table_id]
@@ -37,8 +35,8 @@ class ReadTableTool < ApplicationTool
 
     table = Formula::TableLookup.new(space: space, pundit_user: pundit_user).find!(table_id)
 
-    effective_limit = [(limit || DEFAULT_LIMIT).to_i, MAX_LIMIT].min
-    effective_limit = DEFAULT_LIMIT if effective_limit <= 0
+    effective_limit = [(limit || Limits::MCP_TABLE_ROWS).to_i, Limits::MCP_TABLE_ROWS_MAX].min
+    effective_limit = Limits::MCP_TABLE_ROWS if effective_limit <= 0
     effective_offset = [(offset || 0).to_i, 0].max
 
     data = table.data_to_json(

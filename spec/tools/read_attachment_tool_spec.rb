@@ -65,7 +65,7 @@ RSpec.describe ReadAttachmentTool, type: :model do
 
     it "is refused above the size limit, saying why, without being downloaded" do
       attachment = attach("x", filename: "huge.png", mime_type: "image/png")
-      stub_const("ReadAttachmentTool::MAX_SOURCE_BYTES", 0)
+      stub_const("Limits::ATTACHMENT_READ_BYTES", 0)
       expect_any_instance_of(ActiveStorage::Blob).not_to receive(:download)
 
       response = call(attachment)
@@ -95,7 +95,7 @@ RSpec.describe ReadAttachmentTool, type: :model do
 
     it "is not read when a file over the limit is not an image either" do
       attachment = attach("text", filename: "big.txt", mime_type: "text/plain")
-      stub_const("ReadAttachmentTool::MAX_SOURCE_BYTES", 1)
+      stub_const("Limits::ATTACHMENT_READ_BYTES", 1)
 
       expect(call(attachment).structured_content[:error]).to eq("too_large")
     end

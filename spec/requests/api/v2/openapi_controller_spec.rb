@@ -68,6 +68,17 @@ RSpec.describe "Api::V2::Openapi", type: :request do
       expect(ids).to eq(ids.uniq)
     end
 
+    it "states the limits the app enforces, as Limits has them" do
+      page_size = document.dig("components", "parameters", "Limit", "schema")
+      expect(page_size).to include("default" => Limits::API_PAGE_SIZE, "maximum" => Limits::API_PAGE_SIZE_MAX)
+
+      upload = document.dig("paths", "/attachments", "post")
+      expect(upload["description"]).to include("#{Limits::ATTACHMENT_UPLOAD_BYTES / 1.megabyte} MB")
+      expect(upload.dig("responses", "413", "description")).to include("#{Limits::ATTACHMENT_UPLOAD_BYTES / 1.megabyte} MB")
+
+      expect(document.dig("paths", "/formulas/eval", "post", "description")).to include("#{Limits::API_FORMULA_EVALS_PER_WINDOW} requests")
+    end
+
     it "refuses a response that does not match, so the check below it means something" do
       stub = Struct.new(:status, :body, :media_type)
       request = Struct.new(:request_method, :path).new("GET", "/api/v2/me")
