@@ -14,7 +14,7 @@ RSpec.describe SpaceBlueprint do
   end
 
   describe ".render_as_hash" do
-    it "returns a nested id/npi/title/icon/children shape for a two-level hierarchy" do
+    it "returns a nested id/title/icon/children shape for a two-level hierarchy" do
       documents.draft.update_columns(icon_type: Icon::EMOJI, icon_value: "🔥")
       space = spaces.is_default
       space.update!(hierarchy: [
@@ -28,14 +28,12 @@ RSpec.describe SpaceBlueprint do
       expect(result[:documents]).to eq([
         {
           id: documents.draft.id,
-          npi: documents.draft.id,
           title: documents.draft.title,
           icon: { type: "emoji", value: "🔥" },
           color: nil,
           children: [
             {
               id: documents.published.id,
-              npi: documents.published.id,
               title: documents.published.title,
               icon: nil,
               color: nil,
@@ -78,7 +76,6 @@ RSpec.describe SpaceBlueprint do
       expect(result[:documents]).to eq([
         {
           id: documents.draft.id,
-          npi: documents.draft.id,
           title: documents.draft.title,
           icon: nil,
           color: nil,

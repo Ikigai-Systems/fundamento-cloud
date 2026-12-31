@@ -176,7 +176,7 @@ RSpec.describe "Api::V2::Spaces", type: :request do
       expect(response.parsed_body).not_to have_key("documents")
     end
 
-    it "adds the document tree, without the npi duplicate of the id, with include=documents" do
+    it "adds the document tree with include=documents" do
       document = Document.create!(organization: organizations.is, space: space, title: "In the tree")
       space.update!(hierarchy: [{"id" => document.id, "children" => []}])
 
