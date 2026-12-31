@@ -218,6 +218,7 @@ Rails.application.routes.draw do
     end
 
     namespace :v2 do
+      get "openapi.json", to: "openapi#show", format: false, as: :openapi
       resource :me, only: [:show], controller: "me"
       resources :spaces, only: [:index, :show, :create, :update]
       resource :search, only: [:show], controller: "search"
