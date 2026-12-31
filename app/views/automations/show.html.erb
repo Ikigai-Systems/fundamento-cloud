@@ -35,11 +35,16 @@
     </p>
 
     <div class="example-code-container">
-      <pre><code>FUNDAMENTO_API_TOKEN="TOKEN"; curl -X POST <%= api_v1_automation_invocations_url(@automation) %> \
+      <pre><code>FUNDAMENTO_API_TOKEN="TOKEN"; curl -X POST <%= api_v2_automation_invocations_url(@automation) %> \
     -H "Content-Type: application/json" \
     -H "Authorization: Bearer $FUNDAMENTO_API_TOKEN" \
     -d '{"test": 1}'</code></pre>
     </div>
+
+    <p>
+      The call answers <code>202</code> with a <code>Location</code> header: <code>GET</code> it to see whether the automation has run and what it returned.
+      Add an <code>Idempotency-Key</code> header to make a retried delivery run once.
+    </p>
 
     <p>
       Visit <%= link_to "API Tokens", api_tokens_path, class: "default-link" %> to create API credentials.
