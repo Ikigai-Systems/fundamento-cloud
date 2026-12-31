@@ -2,10 +2,10 @@ module Api
   module V2
     # Spaces in the v2 contract (see the "REST API v2" plan in Fundamento).
     #
-    # The document tree is opt-in (`include=documents`) because it can be large, and it has no
-    # `npi` duplicate of the id. A space is renamed or has its access mode changed with PATCH, and
-    # `archived: true|false` replaces v1's archive and unarchive routes. The icon is derived from
-    # a leading emoji in the name, so there is nothing separate to set.
+    # The document tree is opt-in (`include=documents`) because it can be large. A space is
+    # renamed or has its access mode changed with PATCH, and `archived: true|false` replaces v1's
+    # archive and unarchive routes. The icon is derived from a leading emoji in the name, so there
+    # is nothing separate to set.
     class SpacesController < BaseController
       idempotent :create
 
@@ -62,7 +62,7 @@ module Api
       end
 
       def view_for(include)
-        (include == "documents") ? :v2_with_documents : :default
+        (include == "documents") ? :with_documents : :default
       end
 
       def require_known_include
