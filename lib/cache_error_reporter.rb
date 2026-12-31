@@ -9,6 +9,11 @@
 # This reports it to Sentry as one issue (a fixed fingerprint, whatever the exception message
 # says) and at most once a minute per process, so an outage of the cache is one alert and
 # never thousands of events. It never raises: it runs inside a cache call.
+#
+# Why not leave the volume to Sentry: the SDK has no per-error throttle (its rate limiting only
+# reacts once the server has said no), and the server-side limits (the client key rate limit,
+# spike protection) are project-wide, so an outage that reports on every request would use up
+# the budget the real errors need.
 module CacheErrorReporter
   REPORT_EVERY = 60 # seconds
 
@@ -16,9 +21,9 @@ module CacheErrorReporter
   @mutex = Mutex.new
 
   class << self
-    # The signature Rails calls an error_handler with.
-    def call(method:, returning:, exception:)
-      Rails.logger.warn("Cache #{method} failed (#{exception.class}: #{exception.message}); answering #{returning.inspect}")
+    # Rails calls an error_handler with method:, returning: and exception:; the answer it will
+    # give instead (returning:) is not needed here.
+    def call(method:, exception:, **)
       report(exception, method) if due?
     rescue StandardError
       nil
