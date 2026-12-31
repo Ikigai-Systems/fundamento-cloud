@@ -47,6 +47,36 @@ RSpec.describe ObjectReferenceReconciler do
       expect(om.organization_id).to eq(organization.id)
     end
 
+    describe "a mention of something in another organization" do
+      let(:other_organization) { organizations.hc }
+      let(:other_space) { other_organization.spaces.first || other_organization.spaces.create!(name: "Theirs", access_mode: :public) }
+      let(:foreign_document) { Document.create!(organization: other_organization, space: other_space, title: "Their secret plan") }
+      let(:foreign_table) { Table.create!(organization: other_organization, space: other_space, name: "Their salaries") }
+      let(:foreign_user) { User.where.not(id: organization.users.select(:id)).first }
+
+      it "does not take the real title of a document, a table or a person, and counts the mention as broken" do
+        expect([foreign_document, foreign_table, foreign_user]).to all(be_present)
+
+        blocks = [
+          mention_block(id: SecureRandom.uuid, entity: "document", entity_id: foreign_document.id, title: "As written D"),
+          mention_block(id: SecureRandom.uuid, entity: "table", entity_id: foreign_table.id, title: "As written T"),
+          mention_block(id: SecureRandom.uuid, entity: "user", entity_id: foreign_user.id, title: "As written U"),
+        ]
+
+        create_version(document, blocks)
+
+        references = ObjectReference.for_source(document).current
+        expect(references.map(&:title)).to match_array(["As written D", "As written T", "As written U"])
+        expect(references.map(&:target_id)).to all(be_nil)
+      end
+
+      it "still takes the real title of a target inside the organization" do
+        create_version(document, [mention_block(id: SecureRandom.uuid, entity: "document", entity_id: documents.published.id, title: "Stale")])
+
+        expect(ObjectReference.for_source(document).current.first.title).to eq(documents.published.title)
+      end
+    end
+
     it "creates object_references for table mentions" do
       uuid = SecureRandom.uuid
       table = Table.first

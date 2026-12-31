@@ -34,6 +34,19 @@ RSpec.describe "Api::V2::ImportSessions", type: :request do
       expect(response.parsed_body["type"]).to end_with("/unknown-fields")
     end
 
+    it "refuses a member who can see the space but may not change it, and registers and starts nothing" do
+      member = org.organization_memberships.detect { |candidate| !candidate.manager? }
+      read_only = org.spaces.create!(name: "Read only", access_mode: :restricted)
+      member_headers = {"Authorization" => "Bearer #{ApiToken.create!(organization: org, organization_membership: member, title: "member").encrypted_token}"}
+
+      expect {
+        post "/api/v2/import_sessions", params: {space_id: read_only.id}, as: :json, headers: member_headers
+      }.not_to change(ImportSession, :count)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.parsed_body["type"]).to end_with("/forbidden")
+    end
+
     it "creates once under an Idempotency-Key" do
       key = headers.merge("Idempotency-Key" => "import-1")
 
