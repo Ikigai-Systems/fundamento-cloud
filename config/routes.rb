@@ -221,7 +221,14 @@ Rails.application.routes.draw do
       resource :me, only: [:show], controller: "me"
       resources :spaces, only: [:index, :show, :create, :update]
       resource :search, only: [:show], controller: "search"
-      resources :documents, only: [:index, :show, :create, :update]
+      resources :documents, only: [:index, :show, :create, :update] do
+        resources :object_references, only: [:index]
+      end
+      resources :tables, only: [:index, :show, :update] do
+        get :rows, on: :member
+      end
+      resources :users, only: [:index, :show]
+      post "formulas/eval", to: "formulas#eval", as: :formulas_eval
       resources :attachments, only: [:show, :create] do
         get :content, on: :member
       end
