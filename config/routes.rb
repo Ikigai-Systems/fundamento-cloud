@@ -229,6 +229,9 @@ Rails.application.routes.draw do
       end
       resources :users, only: [:index, :show]
       post "formulas/eval", to: "formulas#eval", as: :formulas_eval
+      resources :automations, only: [] do
+        resources :invocations, controller: "automation_invocations", only: [:create, :show]
+      end
       resources :import_sessions, only: [:create, :show, :destroy] do
         member do
           post :start
