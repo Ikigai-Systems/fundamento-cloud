@@ -31,7 +31,11 @@
         permissions. Send it as a <code>Bearer</code> token in the <code>Authorization</code> header to:
       </p>
       <ul class="list-disc pl-5">
-        <li>call the REST API under <code>/api/v1</code>: spaces, documents, tables, formulas, imports, automations and packs;</li>
+        <li>
+          call the REST API under <code>/api/v2</code>: spaces, documents, attachments, tables, formulas, imports and automations
+          (<%= link_to "OpenAPI description", "/api/v2/openapi.json", class: "underline" %>,
+          <%= link_to "guide", Api::V2::BaseController::DOCUMENTATION_URL, class: "underline" %>);
+        </li>
         <li>sign in the <code>funcli</code> command-line client;</li>
         <li>connect an MCP client that sends a header instead of signing in.</li>
       </ul>

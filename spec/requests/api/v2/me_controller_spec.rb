@@ -52,4 +52,15 @@ RSpec.describe "Api::V2::Me", type: :request do
       expect(response.parsed_body).to include("type" => "https://docs.fundamento.it/api/v2/problems/invalid-token", "status" => 401, "request_id" => response.headers["X-Request-Id"])
     end
   end
+
+  describe "finding the description of the API" do
+    it "is in a Link header on every answer, errors included" do
+      get "/api/v2/me", headers: headers
+      expect(response.headers["Link"]).to include('</api/v2/openapi.json>; rel="service-desc"').and include('rel="service-doc"')
+
+      get "/api/v2/me"
+      expect(response).to have_http_status(:unauthorized)
+      expect(response.headers["Link"]).to include('rel="service-desc"')
+    end
+  end
 end
