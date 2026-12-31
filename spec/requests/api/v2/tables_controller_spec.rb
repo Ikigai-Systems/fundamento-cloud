@@ -21,6 +21,13 @@ RSpec.describe "Api::V2::Tables", type: :request do
       expect(response.parsed_body["data"]).to eq([])
     end
 
+    it "answers 304 to a repeat read with the ETag" do
+      get "/api/v2/tables", headers: headers
+      get "/api/v2/tables", headers: headers.merge("If-None-Match" => response.headers["ETag"])
+
+      expect(response).to have_http_status(:not_modified)
+    end
+
     it "answers 404 for a space the caller cannot see" do
       get "/api/v2/tables", params: {space_id: "nope"}, headers: headers
 
