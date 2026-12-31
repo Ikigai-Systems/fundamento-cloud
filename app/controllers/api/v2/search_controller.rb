@@ -19,10 +19,7 @@ module Api
         offset = offset_from_cursor
         result = ObjectSearch.call(pundit_user:, limit:, offset:, **filters)
 
-        next_offset = offset + limit
-        next_cursor = cursor_verifier.generate(next_offset, expires_in: CursorPagination::CURSOR_TTL) if next_offset < result[:total]
-
-        render json: {data: result[:objects], next_cursor: next_cursor}
+        render json: {data: result[:objects], next_cursor: next_offset_cursor(offset + limit, result[:total])}
       end
 
       private
@@ -39,15 +36,6 @@ module Api
       end
 
       def list(value) = value.to_s.split(",").map(&:strip).reject(&:blank?)
-
-      def offset_from_cursor
-        return 0 if params[:cursor].blank?
-
-        offset = cursor_verifier.verified(params[:cursor])
-        raise Problems::InvalidCursor unless offset.is_a?(Integer) && offset >= 0
-
-        offset
-      end
     end
   end
 end

@@ -8,6 +8,7 @@ module Api
     class BaseController < Api::ApiController
       include Problems
       include CursorPagination
+      include OffsetCursor
       include Etagged
       include Idempotent
       include RateLimited
