@@ -21,11 +21,11 @@ class ImportSessionPolicy < ApplicationPolicy
   end
 
   def create?
-    user_context.organization_membership.present?
+    user_context.organization_membership.present? && may_change_space?
   end
 
   def update?
-    owns_or_manages?
+    owns_or_manages? && may_change_space?
   end
 
   def destroy?
@@ -33,6 +33,13 @@ class ImportSessionPolicy < ApplicationPolicy
   end
 
   private
+
+  # An import creates documents and attachments in its space, so it needs what creating them by
+  # hand needs: the right to change the space, not only to see it. Checked again on every step
+  # (add files, start, retry), so losing the space also stops an import already under way.
+  def may_change_space?
+    SpacePolicy.new(user_context, record.space).update?
+  end
 
   def owns_or_manages?
     record.organization_membership == user_context.organization_membership ||

@@ -127,7 +127,7 @@ class ObjectReferenceReconciler
       next unless model
 
       ids = nodes.map { |n| n[:entity_id].to_s }.reject(&:blank?).uniq
-      records = model.where(id: ids)
+      records = scoped_to_organization(model).where(id: ids)
 
       targets[target_type] = records.each_with_object({}) do |record, h|
         title = case target_type
@@ -139,5 +139,12 @@ class ObjectReferenceReconciler
     end
 
     targets
+  end
+
+  # A mention may only resolve to something in the organization of the document it is in. The
+  # id comes from whoever wrote the content, so without this a mention of another tenant's
+  # document, table or person would store (and later show) that object's real title.
+  def scoped_to_organization(model)
+    (model == User) ? @organization.users : model.where(organization_id: @organization.id)
   end
 end

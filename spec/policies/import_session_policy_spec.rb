@@ -37,6 +37,36 @@ RSpec.describe ImportSessionPolicy, type: :model do
     end
   end
 
+  # An import creates documents and attachments in the space, so it needs what creating them
+  # by hand needs: the right to change the space, not only to see it.
+  describe "importing into a space the member can see but not change" do
+    let(:read_only_space) { org.spaces.create!(name: "Read only", access_mode: :restricted) }
+    let(:archived_space) { org.spaces.create!(name: "Closed", access_mode: :public, archived: true) }
+
+    def import_into(space, membership)
+      ImportSession.new(organization: org, space: space, organization_membership: membership)
+    end
+
+    it "denies creating one to a member of the organization who is not in a restricted space" do
+      expect(described_class.new(context_for(other_member), import_into(read_only_space, other_member)).create?).to be(false)
+    end
+
+    it "denies continuing one whose owner has since lost the space" do
+      started = ImportSession.create!(organization: org, space: read_only_space, organization_membership: other_member)
+
+      expect(described_class.new(context_for(other_member), started).update?).to be(false)
+    end
+
+    it "denies a member an archived space, which only a manager may change" do
+      expect(described_class.new(context_for(other_member), import_into(archived_space, other_member)).create?).to be(false)
+    end
+
+    it "allows a manager anywhere, and a member of a public space" do
+      expect(described_class.new(context_for(manager), import_into(read_only_space, manager)).create?).to be(true)
+      expect(described_class.new(context_for(other_member), import_into(spaces.hc_default, other_member)).create?).to be(true)
+    end
+  end
+
   describe "Scope" do
     it "shows a member only their own imports" do
       expect(visible_to(owner)).to include(session)

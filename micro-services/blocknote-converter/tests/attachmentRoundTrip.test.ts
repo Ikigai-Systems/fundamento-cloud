@@ -104,6 +104,74 @@ describe("attachment round-trip", () => {
     expect(blocks[0].content.find((c: any) => c.type === "link")).toBeUndefined();
   });
 
+  describe("a script URL cannot get in", () => {
+    // Every href and url the editor would follow, as a browser would read it: it ignores tabs,
+    // newlines and other control characters at the front of a URL and inside its scheme.
+    const followed = (node: any, out: string[] = []): string[] => {
+      if (Array.isArray(node)) node.forEach((item) => followed(item, out));
+      else if (node && typeof node === "object") {
+        if (node.type === "link" && typeof node.href === "string") out.push(node.href);
+        if (["file", "video", "audio"].includes(node.type) && node.props?.url) out.push(node.props.url);
+        Object.values(node).forEach((value) => followed(value, out));
+      }
+      return out;
+    };
+    // Not percent-decoded first: a browser reads the scheme before it decodes anything, so
+    // `%09javascript:` is a relative path, which is what the Markdown parser turns a leading tab into.
+    // eslint-disable-next-line no-control-regex
+    const asBrowserReads = (url: string) => url.replace(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g, "").toLowerCase();
+    const dangerous = /^(javascript|vbscript|data):/;
+
+    const sources: Array<[string, string]> = [
+      ["a Markdown link", "[click](javascript:alert(1))"],
+      ["a Markdown link behind a tab", "[click](<&#9;javascript:alert(1)>)"],
+      ["a Markdown link behind a control character", "[click](<&#1;javascript:alert(1)>)"],
+      ["an HTML anchor", '<a href="javascript:alert(1)">click</a>'],
+      ["an HTML anchor behind a tab", '<a href="&#9;javascript:alert(1)">click</a>'],
+      ["an HTML anchor with a newline in the scheme", '<a href="java&#10;script:alert(1)">click</a>'],
+      ["a Markdown file embed", "![name](javascript:alert(1))"],
+      ["a Markdown file embed behind a tab", "![name](<&#9;javascript:alert(1)>)"],
+      ["a Markdown video embed", "![name](javascript:alert(1).mp4)"],
+      ["a Markdown audio embed", "![name](vbscript:x.mp3)"],
+      ["an HTML file block", '<div data-content-type="file" data-url="javascript:alert(1)" data-name="x"></div>'],
+      ["an HTML file block behind a tab", '<div data-content-type="file" data-url="&#9;javascript:alert(1)" data-name="x"></div>'],
+      ["an HTML video block", '<div data-content-type="video" data-url="javascript:alert(1)"></div>'],
+      ["an HTML audio block", '<div data-content-type="audio" data-url="data:text/html,x"></div>'],
+    ];
+
+    it.each(sources)("leaves no script URL from %s", async (_label, markdown) => {
+      const blocks = await convertMarkdownToBlocks(markdown);
+
+      expect(followed(blocks).filter((url) => dangerous.test(asBrowserReads(url)))).toEqual([]);
+    });
+
+    it("keeps the link text and the file name when it drops the URL", async () => {
+      const link = await convertMarkdownToBlocks('before <a href="javascript:alert(1)">click here</a> after');
+      expect(JSON.stringify(link)).toContain("click here");
+
+      const file = await convertMarkdownToBlocks('<div data-content-type="file" data-url="javascript:alert(1)" data-name="report.csv"></div>');
+      expect(file.find((b: any) => b.type === "file")?.props.name).toBe("report.csv");
+    });
+
+    it("leaves the links and file URLs that are fine", async () => {
+      for (const [url, type] of [
+        ["https://example.com/report.pdf", "file"],
+        ["/files/report.pdf", "file"],
+        ["attachment:abc123.pdf", "file"],
+        ["onboardingContent:folder/clip.pdf", "file"],
+        ["https://example.com/clip.mp4", "video"],
+        ["https://example.com/clip.mp3", "audio"],
+      ]) {
+        const blocks = await convertMarkdownToBlocks(`![name](${url})`);
+
+        expect(blocks.find((b: any) => b.type === type)?.props.url, url).toBe(url);
+      }
+
+      const links = await convertMarkdownToBlocks("[a](https://example.com) [b](mailto:a@example.com) [c](attachment:abc123.png) [d](/relative) [e](#anchor)");
+      expect(followed(links)).toEqual(["https://example.com", "mailto:a@example.com", "attachment:abc123.png", "/relative", "#anchor"]);
+    });
+  });
+
   it("keeps image blocks on the embed form they already used", async () => {
     const image = {
       id: "b3",

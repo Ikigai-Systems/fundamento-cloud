@@ -52,8 +52,28 @@ const BLOCKNOTE_ALLOWED_URI =
   // eslint-disable-next-line no-useless-escape
   /^(?:(?:http|https|ftp|ftps|mailto|tel|callto|sms|cid|xmpp):|[^a-z]|[a-z0-9+.\-]+(?:[^a-z+.\-:]|$))/i;
 
+/**
+ * The characters a browser ignores at the front of a URL (and inside its scheme) before it
+ * reads the scheme, so `\tjavascript:` is the same URL as `javascript:`. BlockNote strips them
+ * before testing a link, and so must we, or the check is a different one from the browser's.
+ * Same set as tiptap's UNICODE_WHITESPACE_PATTERN.
+ */
+// eslint-disable-next-line no-control-regex
+const IGNORED_BY_BROWSERS = /[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g;
+
 export function isValidLink(href: string): boolean {
-  return BLOCKNOTE_ALLOWED_URI.test(href) || href.startsWith("attachment:");
+  const url = href.replace(IGNORED_BY_BROWSERS, "");
+
+  return BLOCKNOTE_ALLOWED_URI.test(url) || url.startsWith("attachment:");
+}
+
+/**
+ * Whether a file, video or audio block may point at +url+: anything a link may point at, plus
+ * the onboarding content the editor resolves itself. Images are not checked, because an image
+ * URL is only ever loaded, never followed.
+ */
+export function isValidMediaUrl(url: string): boolean {
+  return isValidLink(url) || /^onboardingContent:/.test(url);
 }
 
 function createServerBlockNoteEditor() {
@@ -810,7 +830,46 @@ export async function convertMarkdownToBlocks(markdown: string, options: Markdow
   const html = markdownToHtml(markdown);
   const blocks = await editor.tryParseHTMLToBlocks(html);
   restoreBlockIds(blocks, options.existingIds);
+  dropUnsafeUrls(blocks);
   return blocks;
+}
+
+const MEDIA_BLOCKS = new Set(["file", "video", "audio"]);
+
+/**
+ * Removes every URL the editor would follow on a click and that is not a safe one, from what
+ * came out of the markdown or HTML: an inline link becomes its plain text, and a file, video
+ * or audio block keeps its name and caption but loses its URL.
+ *
+ * The markdown can come from anyone who may write to a document (or from an imported file), and
+ * the raw HTML inside it is parsed as well, so `<div data-content-type="file" data-url=...>`
+ * reached a block's URL unchecked; that is the case this closes. Image URLs are only loaded,
+ * never followed, so they are left alone.
+ */
+function dropUnsafeUrls(node: unknown): void {
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length; i++) {
+      const item = node[i];
+      if (item && typeof item === "object" && (item as {type?: string}).type === "link" && !isValidLink(String((item as {href?: string}).href ?? ""))) {
+        const text = Array.isArray((item as {content?: unknown[]}).content) ? (item as {content: unknown[]}).content : [];
+        dropUnsafeUrls(text);
+        node.splice(i, 1, ...text);
+        i += text.length - 1;
+      } else {
+        dropUnsafeUrls(item);
+      }
+    }
+    return;
+  }
+
+  if (!node || typeof node !== "object") return;
+
+  const block = node as {type?: string; props?: {url?: string}};
+  if (MEDIA_BLOCKS.has(block.type ?? "") && block.props?.url && !isValidMediaUrl(block.props.url)) {
+    block.props.url = "";
+  }
+
+  for (const value of Object.values(node)) dropUnsafeUrls(value);
 }
 
 /**
