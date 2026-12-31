@@ -3,7 +3,7 @@ module Api
     # Evaluates a formula. A formula can run actions (it can change data), so this needs the write
     # scope and has a smaller budget than other writes.
     class FormulasController < BaseController
-      self.rate_limits = {read: 1200, write: 60}
+      self.rate_limits = {read: Limits::API_READS_PER_WINDOW, write: Limits::API_FORMULA_EVALS_PER_WINDOW}
 
       def current_change_source = "formula"
 

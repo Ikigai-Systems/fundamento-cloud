@@ -6,6 +6,8 @@ module Api
     # Whoever may see the document an attachment belongs to may see the attachment, and whoever
     # may change the document may add to it.
     class AttachmentsController < BaseController
+      include AttachmentUploadLimit
+
       idempotent :create
 
       def show
@@ -46,6 +48,10 @@ module Api
       end
 
       private
+
+      def upload_too_large!(max_bytes)
+        raise Problems::PayloadTooLarge.new(max_bytes)
+      end
 
       def find_attachment
         attachment = Attachment.resolve!(params[:id], scope: current_organization.attachments)

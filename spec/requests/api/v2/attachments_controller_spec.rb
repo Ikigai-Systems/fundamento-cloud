@@ -113,6 +113,35 @@ RSpec.describe "Api::V2::Attachments", type: :request do
       expect(attachment.file).to be_attached
     end
 
+    it "refuses a file over the upload limit with a 413 that names the limit, and stores nothing" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", file.size - 1)
+
+      expect {
+        post "/api/v2/attachments", params: {document_id: document.id, file: file}, headers: headers
+      }.not_to change { Attachment.count }
+
+      expect(response).to have_http_status(:content_too_large)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(response.parsed_body).to include("type" => "https://docs.fundamento.it/api/v2/problems/payload-too-large", "max_bytes" => file.size - 1)
+    end
+
+    it "accepts a file of exactly the limit" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", file.size)
+
+      post "/api/v2/attachments", params: {document_id: document.id, file: file}, headers: headers
+
+      expect(response).to have_http_status(:created)
+    end
+
+    it "refuses an upload whose headers already say it is too large, before reading it" do
+      stub_const("Limits::ATTACHMENT_UPLOAD_BYTES", 1)
+      stub_const("AttachmentUploadLimit::MULTIPART_OVERHEAD", 0)
+
+      post "/api/v2/attachments", params: {document_id: document.id, file: file}, headers: headers
+
+      expect(response).to have_http_status(:content_too_large)
+    end
+
     it "needs a document and a file" do
       post "/api/v2/attachments", params: {file: file}, headers: headers
       expect(response).to have_http_status(:unprocessable_content)

@@ -195,8 +195,8 @@ class User < ApplicationRecord
       errors.add(:avatar, 'must be a JPEG, PNG, GIF, WebP, or SVG image')
     end
     
-    if blob.byte_size > 5.megabytes
-      errors.add(:avatar, 'must be less than 5MB')
+    if blob.byte_size > Limits::AVATAR_BYTES
+      errors.add(:avatar, "must be less than #{Limits::AVATAR_BYTES / 1.megabyte}MB")
     end
   rescue => e
     Rails.logger.error "Avatar validation error: #{e.message}"

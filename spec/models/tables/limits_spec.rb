@@ -9,7 +9,7 @@ RSpec.describe "Table size limits", type: :model do
   let(:organization) { table.organization }
 
   describe "rows" do
-    before { stub_const("Table::MAX_ROWS", 3) }
+    before { stub_const("Limits::TABLE_ROWS", 3) }
 
     it "refuses a row beyond the ceiling" do
       expect { table.add_row }.to raise_error(Table::TooLarge, /50|3 rows/)
@@ -30,7 +30,7 @@ RSpec.describe "Table size limits", type: :model do
   end
 
   describe "columns" do
-    before { stub_const("Table::MAX_COLUMNS", 4) }
+    before { stub_const("Limits::TABLE_COLUMNS", 4) }
 
     it "refuses a column beyond the ceiling" do
       expect { table.ensure_room_for_columns!(1) }.to raise_error(Table::TooLarge, /more than 4 columns/)
@@ -45,7 +45,7 @@ RSpec.describe "Table size limits", type: :model do
   end
 
   describe "cell values" do
-    before { stub_const("Table::MAX_CELL_VALUE_LENGTH", 10) }
+    before { stub_const("Limits::TABLE_CELL_CHARS", 10) }
 
     it "refuses a value longer than the ceiling" do
       cell = tables_cells.projects_jira_key
@@ -65,7 +65,7 @@ RSpec.describe "Table size limits", type: :model do
     end
 
     it "refuses a file with too many rows" do
-      stub_const("Table::MAX_ROWS", 1)
+      stub_const("Limits::TABLE_ROWS", 1)
 
       expect { empty_table.import_from_csv(file_fixture("tables/projects.csv")) }
         .to raise_error(Table::TooLarge, /more than 1 rows/)
@@ -73,7 +73,7 @@ RSpec.describe "Table size limits", type: :model do
     end
 
     it "refuses a file with too many columns" do
-      stub_const("Table::MAX_COLUMNS", 2)
+      stub_const("Limits::TABLE_COLUMNS", 2)
 
       expect { empty_table.import_from_csv(file_fixture("tables/projects.csv")) }
         .to raise_error(Table::TooLarge, /maximum is 2/)

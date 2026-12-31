@@ -20,7 +20,7 @@ class SearchTool < ApplicationTool
       space_id: { type: :string, description: "Only search in this space." },
       updated_after: { type: :string, description: "ISO 8601 date or time. Only objects updated at or after it." },
       updated_before: { type: :string, description: "ISO 8601 date or time. Only objects updated at or before it." },
-      limit: { type: :integer, description: "Results per page, 1-#{ObjectSearch::MAX_LIMIT}. Defaults to 25." },
+      limit: { type: :integer, description: "Results per page, 1-#{Limits::SEARCH_PAGE_SIZE_MAX}. Defaults to 25." },
       offset: { type: :integer, description: "Results to skip, for paging. Defaults to 0." },
     }
   )

@@ -4,12 +4,7 @@ class Table < ApplicationRecord
   include NpiOrdering
   include Trashable
 
-  # Design ceilings for the versioning work: a snapshot of a table this size is roughly
-  # 10-20 MB gzipped, which the streaming snapshot builder handles and anything larger
-  # does not. Enforced at every entry point that can grow a table.
-  MAX_ROWS = 50_000
-  MAX_COLUMNS = 200
-  MAX_CELL_VALUE_LENGTH = 100_000
+  # The ceilings on its size are in Limits.
 
   include HasIcon
   has_icon derived_from: :name
@@ -144,7 +139,7 @@ class Table < ApplicationRecord
       self.transaction do
         CSV.read(csv_file, headers: true, return_headers: true, encoding: "#{file_encoding}:utf-8").each do |row|
           if row.header_row?
-            raise TooLarge, "CSV has #{row.size} columns, the maximum is #{MAX_COLUMNS}" if row.size > MAX_COLUMNS
+            raise TooLarge, "CSV has #{row.size} columns, the maximum is #{Limits::TABLE_COLUMNS}" if row.size > Limits::TABLE_COLUMNS
 
             row.each do |header, value|
               table_columns[header] = self.columns.
@@ -159,7 +154,7 @@ class Table < ApplicationRecord
             end
           else
             imported_rows += 1
-            raise TooLarge, "CSV has more than #{MAX_ROWS} rows" if imported_rows > MAX_ROWS
+            raise TooLarge, "CSV has more than #{Limits::TABLE_ROWS} rows" if imported_rows > Limits::TABLE_ROWS
 
             previous_row = self.rows.create!(
               previous_row: previous_row,
@@ -204,19 +199,19 @@ class Table < ApplicationRecord
     end
   end
 
-  # Raised when an operation would push a table past MAX_ROWS or MAX_COLUMNS.
+  # Raised when an operation would push a table past Limits::TABLE_ROWS or Limits::TABLE_COLUMNS.
   class TooLarge < StandardError; end
 
   def ensure_room_for_rows!(count)
-    return if rows.count + count <= MAX_ROWS
+    return if rows.count + count <= Limits::TABLE_ROWS
 
-    raise TooLarge, "table cannot have more than #{MAX_ROWS} rows"
+    raise TooLarge, "table cannot have more than #{Limits::TABLE_ROWS} rows"
   end
 
   def ensure_room_for_columns!(count)
-    return if columns.count + count <= MAX_COLUMNS
+    return if columns.count + count <= Limits::TABLE_COLUMNS
 
-    raise TooLarge, "table cannot have more than #{MAX_COLUMNS} columns"
+    raise TooLarge, "table cannot have more than #{Limits::TABLE_COLUMNS} columns"
   end
 
   private

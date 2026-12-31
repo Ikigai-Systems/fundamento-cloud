@@ -1,7 +1,6 @@
 # Finds documents and tables a user can see, by title, tags, space and update time. Shared by the
 # MCP Search tool and GET /api/v1/search so both rank and filter the same way.
 class ObjectSearch
-  MAX_LIMIT = 100
   TYPES = ["Document", "Table"].freeze
 
   # Raises ArgumentError for invalid input, ActiveRecord::RecordNotFound for an unknown space and
@@ -18,7 +17,7 @@ class ObjectSearch
     tags = Array(tags).map { |tag| tag.to_s.strip.downcase.sub(/\A#/, "") }.reject(&:blank?).uniq
     after = parse_time(updated_after, "updated_after")
     before = parse_time(updated_before, "updated_before")
-    limit = limit.to_i.clamp(1, MAX_LIMIT)
+    limit = limit.to_i.clamp(1, Limits::SEARCH_PAGE_SIZE_MAX)
     offset = [offset.to_i, 0].max
 
     if [query, tags.presence, space_id.presence, after, before].all?(&:nil?)

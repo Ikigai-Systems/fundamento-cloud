@@ -45,8 +45,7 @@ module PandocConverterService
       raise ConversionError.new("Unsupported file type: #{ext}")
     end
 
-    # Validate file size (50MB limit)
-    max_size = 50.megabytes
+    max_size = Limits::DOCUMENT_CONVERSION_BYTES
     if uploaded_file.size > max_size
       raise ConversionError.new("File exceeds #{max_size / 1.megabyte}MB limit")
     end

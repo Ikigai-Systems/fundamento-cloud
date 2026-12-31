@@ -345,7 +345,7 @@ paths:
       summary: Upload an attachment to a document
       description: |
         The answer's `embed` is the Markdown to paste into the document to show it. Accepts an
-        `Idempotency-Key`.
+        `Idempotency-Key`. A file over 50 MB is refused with a 413.
       operationId: createAttachment
       x-required-scope: write
       parameters:
@@ -368,6 +368,11 @@ paths:
           content:
             application/json:
               schema: {$ref: "#/components/schemas/Attachment"}
+        "413":
+          description: The file is larger than the upload limit (50 MB). `max_bytes` says what it is.
+          content:
+            application/problem+json:
+              schema: {$ref: "#/components/schemas/Problem"}
         4XX: {$ref: "#/components/responses/Problem"}
 
   /attachments/{id}:
@@ -823,13 +828,13 @@ components:
       description: The ETag the caller sent still matches (`If-None-Match`).
     Problem:
       description: |
-        An error. `type` is one of `https://fundamento.cloud/problems/<slug>`, for example
+        An error. `type` is one of `https://docs.fundamento.it/api/v2/problems/<slug>`, for example
         `invalid-token` (401), `insufficient-scope` (403), `forbidden` (403), `not-found` (404),
         `invalid-cursor`, `invalid-limit`, `invalid-parameter` (400), `unknown-fields`,
         `parameter-missing`, `validation-failed`, `invalid-request`, `sync-version-required`,
         `idempotency-key-reused` (422), `stale-content`, `import-session-state`,
-        `idempotency-key-in-use` (409), `not-acceptable` (406) and `rate-limited` (429, with
-        `Retry-After`).
+        `idempotency-key-in-use` (409), `not-acceptable` (406), `payload-too-large` (413) and
+        `rate-limited` (429, with `Retry-After`).
       content:
         application/problem+json:
           schema: {$ref: "#/components/schemas/Problem"}
@@ -850,6 +855,7 @@ components:
         errors: {type: object, description: On `validation-failed`, by field.}
         scope: {type: string, description: On `insufficient-scope`.}
         retry_after: {type: integer, description: On `rate-limited`.}
+        max_bytes: {type: integer, description: On `payload-too-large`, the largest upload accepted.}
 
     Timestamp: {type: string, format: date-time}
     NullableTimestamp: {type: [string, "null"], format: date-time}

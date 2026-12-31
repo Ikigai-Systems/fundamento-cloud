@@ -5,7 +5,7 @@ class Analytics::IngestController < ActionController::Base
   POSTHOG_ASSETS_HOST = "https://eu-assets.i.posthog.com"
 
   def proxy
-    if request.post? && request.content_length.to_i > 1.megabyte
+    if request.post? && request.content_length.to_i > Limits::ANALYTICS_BODY_BYTES
       return head :payload_too_large
     end
 

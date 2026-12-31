@@ -1,5 +1,5 @@
-# Per-user request budgets for the v2 API: a fixed one-minute window counted in the shared
-# cache (Redis in production), one budget for reads and a smaller one for writes.
+# Per-user request budgets for the v2 API: a fixed window counted in the shared cache (Redis
+# in production), one budget for reads and a smaller one for writes. The numbers are in Limits.
 #
 # Every response says where the caller stands (RateLimit-Limit, RateLimit-Remaining and
 # RateLimit-Reset, in seconds). Past the budget the answer is a 429 problem with Retry-After.
@@ -7,16 +7,14 @@
 #
 # An endpoint that costs more overrides the budgets:
 #
-#   self.rate_limits = {read: 1200, write: 60}
+#   self.rate_limits = {read: Limits::API_READS_PER_WINDOW, write: Limits::API_FORMULA_EVALS_PER_WINDOW}
 module Api
   module V2
     module RateLimited
       extend ActiveSupport::Concern
 
-      WINDOW = 1.minute
-
       included do
-        class_attribute :rate_limits, default: {read: 1200, write: 300}
+        class_attribute :rate_limits, default: {read: Limits::API_READS_PER_WINDOW, write: Limits::API_WRITES_PER_WINDOW}
         before_action :enforce_rate_limit
       end
 
@@ -25,11 +23,11 @@ module Api
       def enforce_rate_limit
         bucket = (request.get? || request.head?) ? :read : :write
         limit = rate_limits.fetch(bucket)
-        window = Time.current.to_i / WINDOW.to_i
-        reset = WINDOW.to_i - (Time.current.to_i % WINDOW.to_i)
+        window = Time.current.to_i / Limits::API_RATE_WINDOW.to_i
+        reset = Limits::API_RATE_WINDOW.to_i - (Time.current.to_i % Limits::API_RATE_WINDOW.to_i)
 
         # A cache without counters (the null store in tests) answers nil: no limit then.
-        count = Rails.cache.increment("api-v2-rate:#{bucket}:#{current_organization.id}:#{current_user.id}:#{window}", 1, expires_in: WINDOW * 2)
+        count = Rails.cache.increment("api-v2-rate:#{bucket}:#{current_organization.id}:#{current_user.id}:#{window}", 1, expires_in: Limits::API_RATE_WINDOW * 2)
 
         response.headers["RateLimit-Limit"] = limit.to_s
         response.headers["RateLimit-Remaining"] = [limit - count.to_i, 0].max.to_s
