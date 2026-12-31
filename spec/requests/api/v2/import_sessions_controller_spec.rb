@@ -215,7 +215,7 @@ RSpec.describe "Api::V2::ImportSessions", type: :request do
 
       get "/api/v2/import_sessions/#{others.id}", headers: {"Authorization" => "Bearer #{maria_token.encrypted_token}"}
 
-      expect(response).to have_http_status(:forbidden).or have_http_status(:not_found)
+      expect(response).to have_http_status(:not_found)
       expect(response.body).not_to include("relative_path")
     end
 
@@ -308,6 +308,32 @@ RSpec.describe "Api::V2::ImportSessions", type: :request do
         expect(partial.reload).to be_processing
         expect(partial.completed_processing_at).to be_nil
       end
+    end
+  end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 pinned and a v2 client still needs" do
+    it "says its id and when it expires, and an id for every file it registers" do
+      post "/api/v2/import_sessions", params: {space_id: space.id}, as: :json, headers: headers
+      expect(response.parsed_body).to include("id" => be_present, "expires_at" => be_present, "status" => "pending")
+
+      post "/api/v2/import_sessions/#{session.id}/files", params: {files: [{relative_path: "Notes/hello.md", checksum: "abc123", file_size: 1}]}, as: :json, headers: headers
+      expect(response.parsed_body["data"].first["id"]).to be_present
+    end
+
+    it "classifies a file by its path, whatever the client says of it" do
+      post "/api/v2/import_sessions/#{session.id}/files", as: :json, headers: headers, params: {files: [
+        {relative_path: "Osobiste/Outline.doc", checksum: "d1", file_size: 10, format: "doc", file_type: "document"},
+        {relative_path: "Notes/real.md", checksum: "d2", file_size: 10, format: "image", file_type: "attachment"}
+      ]}
+
+      expect(response).to have_http_status(:created)
+      outline = session.import_files.find_by(relative_path: "Osobiste/Outline.doc")
+      expect(outline).to be_attachment
+      expect(outline.format).to eq("other")
+      real = session.import_files.find_by(relative_path: "Notes/real.md")
+      expect(real).to be_document
+      expect(real.format).to eq("markdown")
     end
   end
 end

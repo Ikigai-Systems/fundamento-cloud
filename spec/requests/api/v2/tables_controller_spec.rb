@@ -135,6 +135,29 @@ RSpec.describe "Api::V2::Tables", type: :request do
       expect(seen.map { |row| row["id"] }).to eq(all.map { |row| row["id"] })
     end
 
+    it "keys the cells by column id, evaluates a formula column unless asked not to, and opens to a read-only token" do
+      price = table.columns.create!(name: "Price", kind: :number, previous_column: table.columns_in_order.last, organization_id: table.organization_id)
+      double = table.columns.create!(name: "Double", kind: :formula, formula: "1 + 1", previous_column: price, organization_id: table.organization_id)
+      read_only = ApiToken.create!(organization: organizations.is, organization_membership: organization_memberships.om_is_pawel, title: "read only", scopes: %w[read])
+
+      get "/api/v2/tables/#{table.id}/rows", headers: {"Authorization" => "Bearer #{read_only.encrypted_token}"}
+      expect(response).to have_http_status(:ok)
+      row = response.parsed_body["data"].first
+      expect(row.keys).to include("id", price.id, double.id)
+      expect(row[double.id]).to eq(2)
+
+      get "/api/v2/tables/#{table.id}/rows", params: {evaluate: "false"}, headers: headers
+      expect(response.parsed_body["data"].first[double.id]).not_to eq(2)
+    end
+
+    it "does not give the rows of a table the caller cannot see" do
+      other = spaces.hc_default.tables.create!(organization: organizations.hc, name: "In HC")
+
+      get "/api/v2/tables/#{other.id}/rows", headers: headers
+
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "rejects a tampered cursor" do
       get "/api/v2/tables/#{table.id}/rows", params: {cursor: "nonsense"}, headers: headers
 

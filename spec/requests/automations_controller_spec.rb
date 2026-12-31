@@ -69,6 +69,20 @@ RSpec.describe AutomationsController, type: :request do
         expect(response.body).to include(automation.title)
       end
 
+      it "tells the URL to call, and the call it describes works" do
+        get space_automation_path(public_space, automation)
+        url = response.body[%r{curl -X POST (\S+)}, 1]
+        expect(url).to include(automation.id)
+        cookies.delete("_fundamento_session") # the sender is not a browser
+
+        token = ApiToken.create!(organization: organization, organization_membership: organization_memberships.om_hc_pawel, title: "Webhook")
+        expect {
+          post URI(url).path, params: {test: 1}.to_json, headers: {"Content-Type" => "application/json", "Authorization" => "Bearer #{token.encrypted_token}"}
+        }.to change(AutomationInvocation, :count).by(1)
+
+        expect(response).to be_successful
+      end
+
       it "uses NPI in URL (string ID)" do
         automation_id = automation.id
         expect(automation_id).to be_a(String)

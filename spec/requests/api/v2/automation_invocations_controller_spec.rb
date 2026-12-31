@@ -112,4 +112,50 @@ RSpec.describe "Api::V2::AutomationInvocations", type: :request do
       expect(response).to have_http_status(:not_found)
     end
   end
+
+  # What the v1 specs pinned that a v2 client relies on as well.
+  describe "what v1 already did" do
+    before { seed "cases/automations/webhooks" }
+
+    let(:automation) { space.automations.create!(organization: organization, title: "Metabase", kind: "webhook", formula: "1 + 1") }
+    let(:webhook_body) { {"data" => {"raw_data" => {"rows" => [["a", "b"]]}}, "alert" => {"id" => 7}} }
+
+    def trigger(automation_id, as:)
+      sender = ApiToken.create!(organization: as.organization, organization_membership: as, title: "Webhook")
+      post "/api/v2/automations/#{automation_id}/invocations", params: {"test" => 1}.to_json,
+        headers: {"Content-Type" => "application/json", "Authorization" => "Bearer #{sender.encrypted_token}"}
+    end
+
+    it "records what it was given and runs exactly that invocation" do
+      expect {
+        post path, params: webhook_body.to_json, headers: headers.merge("Content-Type" => "application/json")
+      }.to change(AutomationInvocation, :count).by(1)
+
+      invocation = AutomationInvocation.last
+      expect(invocation).to have_attributes(automation: automation, organization: organization, space: space, kind: "webhook", formula: automation.formula, webhook: webhook_body.to_json)
+      expect(AutomationInvocationJob).to have_been_enqueued.with(invocation)
+    end
+
+    it "does not find an automation of another organization, and leaves nothing behind" do
+      expect { trigger(automations.hc_webhook_automation.id, as: organization_memberships.om_is_stefan) }.not_to change(AutomationInvocation, :count)
+
+      expect(response).to have_http_status(:not_found)
+      expect(AutomationInvocationJob).not_to have_been_enqueued
+    end
+
+    it "refuses a member who can see the automation's space but not change it" do
+      expect { trigger(automations.hc_restricted_automation.id, as: organization_memberships.om_hc_maria) }.not_to change(AutomationInvocation, :count)
+
+      expect(response).to have_http_status(:forbidden)
+      expect(response.media_type).to eq("application/problem+json")
+      expect(AutomationInvocationJob).not_to have_been_enqueued
+    end
+
+    it "accepts a member who can change the automation's space, and runs it as them" do
+      expect { trigger(automations.hc_webhook_automation.id, as: organization_memberships.om_hc_maria) }.to change(AutomationInvocation, :count).by(1)
+
+      expect(response).to have_http_status(:accepted)
+      expect(AutomationInvocation.last.run_as).to eq(organization_memberships.om_hc_maria)
+    end
+  end
 end
