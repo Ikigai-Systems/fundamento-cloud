@@ -21,7 +21,10 @@ content_blocks = [
         "props" => {
           "id" => SecureRandom.uuid,
           "entity" => "user",
-          "entityId" => user.id
+          "entityId" => user.id,
+          # The editor stores the name it showed when the mention was made; it is what a
+          # mention of someone who has since left the organization still shows.
+          "title" => user.display_name
         }
       },
       { "type" => "text", "text" => " check this out!" }

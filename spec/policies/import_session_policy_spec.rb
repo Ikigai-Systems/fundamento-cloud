@@ -61,6 +61,12 @@ RSpec.describe ImportSessionPolicy, type: :model do
       expect(described_class.new(context_for(other_member), import_into(archived_space, other_member)).create?).to be(false)
     end
 
+    it "lets a member open the form that starts an import, which has no space yet" do
+      form = org.import_sessions.new
+
+      expect(described_class.new(context_for(other_member), form).create?).to be(true)
+    end
+
     it "allows a manager anywhere, and a member of a public space" do
       expect(described_class.new(context_for(manager), import_into(read_only_space, manager)).create?).to be(true)
       expect(described_class.new(context_for(other_member), import_into(spaces.hc_default, other_member)).create?).to be(true)

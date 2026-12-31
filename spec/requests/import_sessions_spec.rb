@@ -22,6 +22,12 @@ RSpec.describe "ImportSessions", type: :request do
     post select_organization_path(org)
   end
 
+  it "opens the form that starts an import" do
+    get new_import_session_path
+
+    expect(response).to have_http_status(:ok)
+  end
+
   it "does not list another member's import" do
     get import_sessions_path
 

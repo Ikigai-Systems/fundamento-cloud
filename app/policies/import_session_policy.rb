@@ -37,8 +37,10 @@ class ImportSessionPolicy < ApplicationPolicy
   # An import creates documents and attachments in its space, so it needs what creating them by
   # hand needs: the right to change the space, not only to see it. Checked again on every step
   # (add files, start, retry), so losing the space also stops an import already under way.
+  # The form that starts an import has no space yet (it only lists the ones the member can
+  # change), so a session without one is allowed to be opened and is checked when it is created.
   def may_change_space?
-    SpacePolicy.new(user_context, record.space).update?
+    record.space.nil? || SpacePolicy.new(user_context, record.space).update?
   end
 
   def owns_or_manages?
